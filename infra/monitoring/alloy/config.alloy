@@ -129,7 +129,7 @@ prometheus.relabel "add_springboot_labels" {
 }
 
 // 4️⃣ Spring Boot Actuator Prometheus 엔드포인트 스크래프
-//    커스텀 메트릭(gemini.*, quiz.*, sse.*, document.*, file.upload.*)을 수집
+//    커스텀 메트릭(gemini.*, quiz.*, document.*, file.upload.*)을 수집
 //    management.server.port=9090에서 /actuator/prometheus로 노출
 prometheus.scrape "spring_boot_metrics" {
   targets = [{

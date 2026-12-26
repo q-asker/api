@@ -2,9 +2,6 @@
 q-asker:
   hashid:
     min-length: 8
-  sse:
-    # 최대 SSE 커넥션 open 시간
-    timeout-ms: 1200000
 
   # 파일 업로드 검증
   file-validation:

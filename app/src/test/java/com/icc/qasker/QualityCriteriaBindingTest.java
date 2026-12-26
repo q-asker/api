@@ -2,9 +2,9 @@ package com.icc.qasker;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.icc.qasker.ai.properties.QualityProperties;
-import com.icc.qasker.ai.service.quality.prompt.QualityCriterion;
-import com.icc.qasker.ai.service.quality.prompt.Strictness;
+import com.icc.qasker.config.properties.QualityProperties;
+import com.icc.qasker.domain.ai.application.quality.prompt.QualityCriterion;
+import com.icc.qasker.domain.ai.application.quality.prompt.Strictness;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

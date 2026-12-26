@@ -11,7 +11,7 @@
 # 리플레이 가능: 매 실행마다 합성 세트(problem_set_id > SET_BASE)를 DELETE→재시딩하므로
 #   off/on·재실행이 항상 동일 초기 상태에서 시작한다(마킹 잔재 없음, 재현 가능).
 #
-# 흐름: 해당 모드로 bootJar 빌드(quiz-set-impl clean 포함, 캐시 혼입 방지)
+# 흐름: 해당 모드로 bootJar 빌드(app clean 포함, 캐시 혼입 방지)
 #       → 인핸스 적용 여부를 클래스 멤버($$_hibernate)로 검증
 #       → local,mock 프로파일로 기동(쿼리 튜닝 스케일 DB에 연결)
 #       → problem_quality_log 리플레이 시딩(합성 세트 DELETE→INSERT, 세트당 BROKEN_PER_SET개 망가진 해설)
@@ -103,19 +103,19 @@ done
 # ═══════════════════════════════════════════════════════════════════════════
 # STEP 2 │ 모드별 bootJar 빌드 (off는 -PdisableHibernateEnhancement)
 # ═══════════════════════════════════════════════════════════════════════════
-# ON/OFF 어느 쪽이든 quiz-set-impl을 clean해 이전 모드의 계측 클래스가 섞이지 않게 한다
+# ON/OFF 어느 쪽이든 app을 clean해 이전 모드의 계측 클래스가 섞이지 않게 한다
 if [ "$MODE" = on ]; then
-  ./gradlew :quiz-set-impl:clean :app:bootJar -q
+  ./gradlew :app:clean :app:bootJar -q
 else
-  ./gradlew :quiz-set-impl:clean :app:bootJar -PdisableHibernateEnhancement -q
+  ./gradlew :app:clean :app:bootJar -PdisableHibernateEnhancement -q
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
 # STEP 3 │ 인핸스먼트 적용 여부 게이트 (javap로 $$_hibernate 멤버 검사)
 # ═══════════════════════════════════════════════════════════════════════════
 # 잘못된 빌드로 측정하는 사고 차단
-CNT=$(javap -p -cp modules/quiz-set/impl/build/classes/java/main \
-  com.icc.qasker.quizset.entity.ProblemQualityLog | grep -c '\$\$_hibernate' || true)
+CNT=$(javap -p -cp app/build/classes/java/main \
+  com.icc.qasker.domain.quizset.model.ProblemQualityLog | grep -c '\$\$_hibernate' || true)
 if [ "$MODE" = on ] && [ "$CNT" -eq 0 ]; then echo "🛑 on인데 인핸스 미적용 — 빌드 확인" >&2; exit 1; fi
 if [ "$MODE" = off ] && [ "$CNT" -gt 0 ]; then echo "🛑 off인데 인핸스 잔재 — clean 실패" >&2; exit 1; fi
 echo "[$MODE] 인핸스먼트 상태 확인 (\$\$_hibernate 멤버 ${CNT}개)"

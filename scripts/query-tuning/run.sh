@@ -6,12 +6,12 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE/../.."   # api 루트 — run_level/loadgen 의 상대경로(gradlew·app/…)·서브셸이 이 cwd 를 상속
 
 # ═══════════════════════════════════════════════════════════════════════════════════════
-# loadgen() │ 실 엔드포인트 부하 레시피 (구 loadgen.sh) — 읽기 GET + 실 write + 스케줄러 + refresh + SSE + 로그아웃
+# loadgen() │ 실 엔드포인트 부하 레시피 (구 loadgen.sh) — 읽기 GET + 실 write + 스케줄러 + refresh + 생성 폴링 + 로그아웃
 # ═══════════════════════════════════════════════════════════════════════════════════════
 #  mock 서비스가 write를 save→delete로 자기정리(순증 0)하므로 실 write 엔드포인트를 그대로 때린다.
 #   예외: POST /generation 은 실 저장(mock 픽스처 커밋, E2E 시드 겸용) — seed-vuser.sql 이 매 실행 vu 소유분을 정리.
 #  커버리지: admin(권한)·/local(하네스 인프라)·/upload-doc(multipart+외부IO, DB쿼리 없음)·/auth/test(레포 없음)를
-#  제외한 모든 엔드포인트가 요청된다. SSE 생성구독·로그아웃은 세션/토큰 미매칭이라 net 0로 조회 경로만 태운다.
+#  제외한 모든 엔드포인트가 요청된다. 생성 폴링·로그아웃은 세션/토큰 미매칭이라 net 0로 조회 경로만 태운다.
 #  균일 모델: "가상 유저(vu_loadtest) 1명, 각 엔드포인트를 CONC(기본 10)회 동시 요청"을 ROUNDS 라운드 반복.
 #   엔드포인트별 제각각이던 옛 버스트를 폐기 → trace_snapshot reqs 가 균일해 누락(깨진 엔드포인트) 탐지 쉬움.
 #   페이로드는 x1 원본 실측 크기(실측 avg 바이트) 고정 문자열. 전제: 앱이 local,mock 로 기동.
@@ -131,10 +131,10 @@ fire_templated() {
   done
   wait
 }
-# 쿠키 기반(-b)·SSE 는 fire(-d) 로 안 되어 전용 CONC 헬퍼. 각 요청 쿠키/uuid 는 달리해 현실적으로.
+# 요청마다 쿠키(-b)·uuid 가 달라 fire 로 안 되어 전용 CONC 헬퍼.
 refresh_conc() { local i; for ((i=0;i<CONC;i++)); do curl -s -o /dev/null --max-time 10 -X POST "$BASE/auth/refresh" -b "refresh_token=bogus-$RANDOM-$i" & done; wait; }
 logout_conc()  { local i; for ((i=0;i<CONC;i++)); do curl -s -o /dev/null --max-time 5  "${AUTH[@]}" -X POST "$BASE/auth/logout" -b "refresh_token=bogus-$RANDOM-$i" & done; wait; }
-sse_conc()     { local i; for ((i=0;i<CONC;i++)); do curl -s -o /dev/null --max-time 2  "${AUTH[@]}" "$BASE/generation/$(uuidgen | tr 'A-Z' 'a-z')/stream" & done; wait; }
+poll_conc()    { local i; for ((i=0;i<CONC;i++)); do curl -s -o /dev/null --max-time 2  "${AUTH[@]}" "$BASE/generation/$(uuidgen | tr 'A-Z' 'a-z')?after=0" & done; wait; }
 admin_burst() {  # 방법 B — admin 전용(ROLE_ADMIN 토큰) 전 엔드포인트를 mock net-0 로 태워 admin 레포를 §①(seed)에 편입.
   #  quality-review(GET·POST)=ProblemQualityLog 두 finder 읽기, board admin(POST/PUT/replies)=Board·Reply write.
   #  explanation-review(POST)=실 서비스(mock 없음) — findByProblemSetIdIn 배치 읽기 + 형식 미달분만 review UPDATE.
@@ -167,7 +167,7 @@ if [[ -n "${DRY_RUN:-}" ]]; then
   echo "── 균일 모델: 각 엔드포인트 CONC=$CONC 동시 × ROUNDS=$ROUNDS 라운드 (가상 유저 1명)"
   echo "── 읽기 GET: static ${STATIC[*]} / templated ${TEMPLATED[*]}"
   echo "── board: 목록 /boards?category={${BOARD_CATS[*]}} + 상세 /boards/{숫자 boardId}"
-  echo "── 실 write: ${#WRITES[@]}개 / 스케줄러·refresh·SSE·로그아웃 / admin 패스"
+  echo "── 실 write: ${#WRITES[@]}개 / 스케줄러·refresh·생성 폴링·로그아웃 / admin 패스"
   echo "[dry-run] 종료."; exit 0
 fi
 
@@ -186,10 +186,10 @@ for ((r=0; r<ROUNDS; r++)); do
     IFS='|' read -r m p b <<< "$e"; p="${p//__ID__/$IDH}"; p="${p//__BID__/$BID}"
     fire "$m" "$p" "$b"
   done
-  # ── 스케줄러·refresh·SSE·로그아웃·admin (각 CONC 동시) ──
+  # ── 스케줄러·refresh·생성 폴링·로그아웃·admin (각 CONC 동시) ──
   fire POST "/local/scheduler/stale-generation"
   refresh_conc
-  sse_conc
+  poll_conc
   logout_conc
   admin_burst
 done
@@ -204,11 +204,11 @@ run_level() (
 set -euo pipefail
 PORT="$1"; CONTAINER="$2"; LABEL="$3"
 # 최신 소스로 bootJar 재빌드 — build/libs 에 남은 이전(예: enhancement 하네스) jar 를 주워
-#  오염된 측정을 하지 않도록 한다. quiz-set-impl clean 은 이전 인핸스먼트 모드 클래스 잔재 제거용.
+#  오염된 측정을 하지 않도록 한다. app clean 은 이전 인핸스먼트 모드 클래스 잔재 제거용.
 #  run.sh 스윕은 앞단에서 한 번만 빌드하고 LT_SKIP_BUILD=1 로 레벨별 중복 빌드를 건너뛴다.
 if [ -z "${LT_SKIP_BUILD:-}" ]; then
   echo "[$LABEL] bootJar 재빌드"
-  ./gradlew :quiz-set-impl:clean :app:bootJar -q
+  ./gradlew :app:clean :app:bootJar -q
 fi
 # -plain.jar(Main-Class 없는 비실행 jar)는 제외 — 실행 가능한 bootJar 산출물만 고른다.
 JAR="$(ls -t app/build/libs/app-*.jar 2>/dev/null | grep -v -- '-plain\.jar$' | head -1)"
@@ -247,7 +247,7 @@ export SPRING_THREADS_VIRTUAL_ENABLED=false
 : > "$LOG"
 java -jar "$JAR" >> "$LOG" 2>&1 &
 APP_PID=$!
-# SIGKILL 로 즉시 종료 — SIGTERM(graceful)이면 loadgen이 열어둔 SSE 요청이 끝나길 기다려
+# SIGKILL 로 즉시 종료 — SIGTERM(graceful)이면 loadgen이 열어둔 요청이 끝나길 기다려
 #  app-common.yml 의 timeout-per-shutdown-phase(300s)를 매 레벨 다 채우고, 그동안 wait 가 블록돼
 #  스윕이 다음 레벨로 못 넘어간다. 일회용 부하 JVM + 일회용 분석 DB(생성 잔재는 seed-vuser 가 다음 실행에 정리)라 강제종료 안전.
 trap 'kill -9 $APP_PID 2>/dev/null || true; wait $APP_PID 2>/dev/null || true' EXIT
@@ -413,7 +413,7 @@ esac
 # 스윕 전 bootJar 1회 재빌드(최신 소스 반영) → 레벨별 run_level 은 LT_SKIP_BUILD 로 재빌드 생략.
 #  build/libs 에 남은 이전(예: enhancement 하네스) jar 오염을 원천 차단한다.
 echo "[run.sh] bootJar 재빌드(1회)"
-./gradlew :quiz-set-impl:clean :app:bootJar -q
+./gradlew :app:clean :app:bootJar -q
 export LT_SKIP_BUILD=1
 
 for spec in "${LEVELS[@]}"; do
