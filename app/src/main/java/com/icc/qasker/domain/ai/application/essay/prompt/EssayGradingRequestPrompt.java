@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.ai.application.essay.prompt;
 
-import com.icc.qasker.domain.ai.structure.GeminiEvidenceExtractionResponse;
+import com.icc.qasker.outbound.gemini.response.GeminiEvidenceExtractionResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

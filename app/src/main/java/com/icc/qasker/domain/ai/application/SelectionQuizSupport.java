@@ -1,11 +1,8 @@
 package com.icc.qasker.domain.ai.application;
 
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.mapper.GeminiQuestionMapper;
-import com.icc.qasker.domain.ai.structure.GeminiQuestion;
-import com.icc.qasker.domain.ai.structure.GeminiResponse;
-import com.icc.qasker.domain.ai.structure.GeminiResponseSchema;
-import java.util.List;
+import com.icc.qasker.outbound.gemini.response.GeminiQuestion;
+import com.icc.qasker.outbound.gemini.response.GeminiResponse;
+import com.icc.qasker.outbound.gemini.response.GeminiResponseSchema;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -24,10 +21,6 @@ public final class SelectionQuizSupport {
 
   public static boolean accept(GeminiQuestion question, int maxSelectionCount) {
     return question.selections() == null || question.selections().size() <= maxSelectionCount;
-  }
-
-  public static AIProblem toProblem(GeminiQuestion question, List<Integer> sourcePages) {
-    return GeminiQuestionMapper.toDto(List.of(question), sourcePages).quiz().getFirst();
   }
 
   public static Optional<GeminiQuestion> parseFirst(String text) {

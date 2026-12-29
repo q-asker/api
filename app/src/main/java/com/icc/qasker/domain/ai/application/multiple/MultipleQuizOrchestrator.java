@@ -9,8 +9,8 @@ import com.icc.qasker.domain.ai.application.multiple.prompt.MultipleGuideLine;
 import com.icc.qasker.domain.ai.application.multiple.prompt.MultipleRequestPrompt;
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
-import com.icc.qasker.domain.ai.structure.GeminiQuestion;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.response.GeminiQuestion;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -69,7 +69,7 @@ public class MultipleQuizOrchestrator
 
   @Override
   public AIProblem toProblem(GeminiQuestion question, List<Integer> sourcePages) {
-    return SelectionQuizSupport.toProblem(question, sourcePages);
+    return question.toProblem(sourcePages);
   }
 
   @Override

@@ -3,6 +3,7 @@ package com.icc.qasker.domain.quizset.model;
 import static jakarta.persistence.FetchType.LAZY;
 
 import com.icc.qasker.domain.common.model.CreatedAt;
+import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -67,6 +68,32 @@ public class Problem extends CreatedAt {
   @Column private Long originProblemSetId;
 
   @Column private Integer originNumber;
+
+  /** 생성된 문항을 세트에 담을 엔티티로 만든다. 품질/생성 근거는 problem_quality_log로 분리되어 여기서 다루지 않는다. */
+  public static Problem of(QuizGeneratedFromAI quiz, ProblemSet problemSet) {
+    Problem problem =
+        Problem.builder()
+            .id(ProblemId.builder().number(quiz.getNumber()).build())
+            .title(quiz.getTitle())
+            .problemSet(problemSet)
+            .build();
+    List<Selection> selections =
+        quiz.getSelections() == null
+            ? List.of()
+            : quiz.getSelections().stream()
+                .map(
+                    s ->
+                        new Selection(
+                            s.getContent(),
+                            s.getExplanation(),
+                            s.isCorrect(),
+                            s.getAcceptedAnswers()))
+                .toList();
+    problem.bindQuizData(selections, quiz.getReferencedPages());
+    problem.updateExplanation(quiz.getExplanation());
+    problem.updateAppliedInstruction(quiz.getAppliedInstruction());
+    return problem;
+  }
 
   // Phase 1: 문제 생성 시 선택지와 참조 페이지를 바인딩
   public void bindQuizData(List<Selection> selections, List<Integer> referencedPages) {

@@ -7,8 +7,8 @@ import com.icc.qasker.domain.ai.application.essay.prompt.EssayGradingRequestProm
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
 import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
-import com.icc.qasker.domain.ai.structure.GeminiEvidenceExtractionResponse;
-import com.icc.qasker.domain.ai.structure.GeminiGradingResponse;
+import com.icc.qasker.outbound.gemini.response.GeminiEvidenceExtractionResponse;
+import com.icc.qasker.outbound.gemini.response.GeminiGradingResponse;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -253,18 +253,7 @@ public class EssayGradingService {
   /** 채점 응답 파싱. 요소별 feedback과 종합 feedback을 포함한다. */
   private static EssayGradingResult parseGradingResponse(String responseText) {
     var converter = new BeanOutputConverter<>(GeminiGradingResponse.class);
-    GeminiGradingResponse response = converter.convert(responseText);
-
-    List<EssayGradingResult.ElementScore> scores =
-        response.elementScores().stream()
-            .map(
-                e ->
-                    new EssayGradingResult.ElementScore(
-                        e.element(), e.maxPoints(), e.earnedPoints(), e.level(), e.feedback()))
-            .toList();
-
-    return new EssayGradingResult(
-        scores, response.totalScore(), response.maxScore(), response.overallFeedback(), null);
+    return converter.convert(responseText).toResult();
   }
 
   /** Pass 1 증거를 JSON 문자열로 직렬화한다. 실패 시 null 반환. */

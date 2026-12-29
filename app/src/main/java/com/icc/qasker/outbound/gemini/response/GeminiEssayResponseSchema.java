@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.ai.structure;
+package com.icc.qasker.outbound.gemini.response;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

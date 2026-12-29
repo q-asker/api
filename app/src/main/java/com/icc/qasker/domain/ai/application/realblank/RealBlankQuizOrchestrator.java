@@ -8,11 +8,10 @@ import com.icc.qasker.domain.ai.application.realblank.prompt.RealBlankGuideLine;
 import com.icc.qasker.domain.ai.application.realblank.prompt.RealBlankRequestPrompt;
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
-import com.icc.qasker.domain.ai.mapper.GeminiRealBlankQuestionMapper;
-import com.icc.qasker.domain.ai.structure.GeminiRealBlankQuestion;
-import com.icc.qasker.domain.ai.structure.GeminiRealBlankResponse;
-import com.icc.qasker.domain.ai.structure.GeminiRealBlankResponseSchema;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.response.GeminiRealBlankQuestion;
+import com.icc.qasker.outbound.gemini.response.GeminiRealBlankResponse;
+import com.icc.qasker.outbound.gemini.response.GeminiRealBlankResponseSchema;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -76,7 +75,7 @@ public class RealBlankQuizOrchestrator
   @Override
   public AIProblem toProblem(GeminiRealBlankQuestion question, List<Integer> sourcePages) {
 
-    return GeminiRealBlankQuestionMapper.toDto(List.of(question), sourcePages).quiz().getFirst();
+    return question.toProblem(sourcePages);
   }
 
   @Override

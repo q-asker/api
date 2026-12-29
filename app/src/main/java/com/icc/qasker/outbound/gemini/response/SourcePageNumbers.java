@@ -1,62 +1,20 @@
-package com.icc.qasker.domain.ai.mapper;
+package com.icc.qasker.outbound.gemini.response;
 
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.AIProblemSet;
-import com.icc.qasker.domain.ai.dto.AISelection;
-import com.icc.qasker.domain.ai.structure.GeminiQuestion;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-/** GeminiQuestion → AIProblemSet 변환. 문제+선택지+해설 원본 데이터를 매핑한다. */
+/** Gemini 는 잘라 보낸 PDF 기준으로 쪽 번호를 답한다. 그 번호를 원본 문서의 쪽 번호로 되돌린다. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@Slf4j
-public class GeminiQuestionMapper {
+final class SourcePageNumbers {
 
   // [Np] > 패턴을 찾는 정규표현식. N을 그룹 1로 캡처한다.
   private static final Pattern PAGE_PATTERN = Pattern.compile("\\[(\\d+)p\\]\\s*>");
 
-  public static AIProblemSet toDto(List<GeminiQuestion> questions) {
-    return toDto(questions, null);
-  }
-
-  /**
-   * questions 목록을 AIProblemSet으로 변환한다.
-   *
-   * @param questions 파싱된 문제 목록
-   * @param sourcePages 슬라이싱 시 사용된 원본 페이지 매핑 정보 (null이면 변환 없음)
-   * @return 변환된 AIProblemSet
-   */
-  public static AIProblemSet toDto(List<GeminiQuestion> questions, List<Integer> sourcePages) {
-    List<AIProblem> result =
-        questions.stream()
-            .map(
-                q ->
-                    new AIProblem(
-                        q.content(),
-                        q.bloomsLevel(),
-                        q.selections() == null
-                            ? List.of()
-                            : q.selections().stream()
-                                .map(
-                                    s ->
-                                        new AISelection(
-                                            s.content(),
-                                            remapText(s.explanation(), sourcePages),
-                                            s.correct()))
-                                .toList(),
-                        remapPages(q.referencedPages(), sourcePages),
-                        remapText(q.appliedInstruction(), sourcePages)))
-            .toList();
-
-    return new AIProblemSet(result);
-  }
-
   /** 텍스트 내의 [Np] > 패턴을 찾아 원본 페이지 번호로 변환한다. 예: "[1p] >" -> "[10p] >" */
-  private static String remapText(String text, List<Integer> sourcePages) {
+  static String remapText(String text, List<Integer> sourcePages) {
     if (text == null || sourcePages == null || sourcePages.isEmpty()) {
       return text;
     }
@@ -92,7 +50,7 @@ public class GeminiQuestionMapper {
     return sb.toString();
   }
 
-  private static List<Integer> remapPages(List<Integer> aiPages, List<Integer> sourcePages) {
+  static List<Integer> remapPages(List<Integer> aiPages, List<Integer> sourcePages) {
     if (aiPages == null) return List.of();
     if (sourcePages == null || sourcePages.isEmpty()) return aiPages;
 

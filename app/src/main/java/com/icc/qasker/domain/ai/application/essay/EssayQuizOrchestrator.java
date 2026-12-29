@@ -8,11 +8,10 @@ import com.icc.qasker.domain.ai.application.essay.prompt.EssayRequestPrompt;
 import com.icc.qasker.domain.ai.application.i18n.GuideLines;
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
-import com.icc.qasker.domain.ai.mapper.GeminiEssayQuestionMapper;
-import com.icc.qasker.domain.ai.structure.GeminiEssayQuestion;
-import com.icc.qasker.domain.ai.structure.GeminiEssayResponse;
-import com.icc.qasker.domain.ai.structure.GeminiEssayResponseSchema;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.response.GeminiEssayQuestion;
+import com.icc.qasker.outbound.gemini.response.GeminiEssayResponse;
+import com.icc.qasker.outbound.gemini.response.GeminiEssayResponseSchema;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -74,8 +73,8 @@ public class EssayQuizOrchestrator
 
   @Override
   public AIProblem toProblem(GeminiEssayQuestion question, List<Integer> sourcePages) {
-    // 매퍼 결과를 그대로 보존(재조립 금지) — modelAnswer→선지.content, explanation→선지.explanation, correct=true.
-    return GeminiEssayQuestionMapper.toDto(List.of(question), sourcePages).quiz().getFirst();
+    // 변환 결과를 그대로 보존(재조립 금지) — modelAnswer→선지.content, explanation→선지.explanation, correct=true.
+    return question.toProblem(sourcePages);
   }
 
   @Override

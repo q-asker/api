@@ -4,7 +4,6 @@ import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
-import com.icc.qasker.domain.quizset.mapper.ProblemMapper;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
@@ -22,7 +21,6 @@ public class QuizCommandService {
 
   private final ProblemSetRepository problemSetRepository;
   private final ProblemRepository problemRepository;
-  private final ProblemMapper problemMapper;
 
   public Long initProblemSet(
       String userId,
@@ -70,9 +68,7 @@ public class QuizCommandService {
     ProblemSet problemSet = problemSetRepository.getReferenceById(problemSetId);
 
     List<Problem> problems =
-        generatedProblems.stream()
-            .map(quiz -> problemMapper.fromResponse(quiz, problemSet))
-            .toList();
+        generatedProblems.stream().map(quiz -> Problem.of(quiz, problemSet)).toList();
 
     List<Problem> savedProblems = problemRepository.saveAll(problems);
     return savedProblems.stream().map(problem -> problem.getId().getNumber()).toList();

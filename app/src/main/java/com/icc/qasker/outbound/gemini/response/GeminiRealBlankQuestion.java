@@ -1,7 +1,12 @@
-package com.icc.qasker.domain.ai.structure;
+package com.icc.qasker.outbound.gemini.response;
+
+import static com.icc.qasker.outbound.gemini.response.SourcePageNumbers.remapPages;
+import static com.icc.qasker.outbound.gemini.response.SourcePageNumbers.remapText;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import com.icc.qasker.domain.ai.dto.AIProblem;
+import com.icc.qasker.domain.ai.dto.AISelection;
 import java.util.List;
 
 /**
@@ -21,4 +26,24 @@ public record GeminiRealBlankQuestion(
                 + " 표기 차이(공백·대소문자·전각반각)는 자동 정규화되니 제외. 오탈자·인접 개념·상위/하위/부분 개념·뜻이 조금이라도 다른 표현은 절대 포함 금지(애매하면 제외).")
         List<List<String>> acceptedAnswers,
     @JsonPropertyDescription("해설 (정답 추론·근거)") String explanation,
-    @JsonPropertyDescription("사용자 지시 반영 결과") String appliedInstruction) {}
+    @JsonPropertyDescription("사용자 지시 반영 결과") String appliedInstruction) {
+
+  /**
+   * 정답은 인정 범위와 함께 정답 선택지 하나로 담는다. 오답 선택지는 없다(FR-008).
+   *
+   * @param sourcePages 잘라 보낸 PDF 의 각 쪽이 원본 문서의 몇 쪽인지. null 이면 쪽 번호를 바꾸지 않는다.
+   */
+  public AIProblem toProblem(List<Integer> sourcePages) {
+    List<AISelection> selections =
+        answer != null
+            ? List.of(
+                new AISelection(answer, remapText(explanation, sourcePages), true, acceptedAnswers))
+            : List.of();
+    return new AIProblem(
+        content,
+        bloomsLevel,
+        selections,
+        remapPages(referencedPages, sourcePages),
+        remapText(appliedInstruction, sourcePages));
+  }
+}

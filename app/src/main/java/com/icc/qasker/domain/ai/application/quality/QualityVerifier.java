@@ -8,9 +8,9 @@ import com.icc.qasker.domain.ai.dto.QualityVerdict;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Mode;
 import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
-import com.icc.qasker.domain.ai.structure.GeminiVerificationResponse;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
+import com.icc.qasker.outbound.gemini.response.GeminiVerificationResponse;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import java.time.Duration;
 import java.util.List;
@@ -102,7 +102,7 @@ public class QualityVerifier {
     if (parsed == null) {
       throw new IllegalStateException("검증 응답 파싱 실패");
     }
-    return parsed.passed() ? QualityVerdict.pass() : QualityVerdict.below(parsed.feedback());
+    return parsed.toVerdict();
   }
 
   /** 회로 차단·AI 오류 시 폴백 — 검증 불가로 처리한다(FR-010). 생성 흐름을 막지 않는다. */

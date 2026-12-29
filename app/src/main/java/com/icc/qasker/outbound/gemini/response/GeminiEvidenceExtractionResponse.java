@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.ai.structure;
+package com.icc.qasker.outbound.gemini.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
