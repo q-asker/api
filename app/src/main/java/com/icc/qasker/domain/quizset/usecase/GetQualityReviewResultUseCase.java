@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.admin.usecase;
+package com.icc.qasker.domain.quizset.usecase;
 
 import com.icc.qasker.domain.quizset.application.quality.QualityReviewService;
 import com.icc.qasker.domain.quizset.model.QualityReviewResult;

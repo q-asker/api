@@ -1,16 +1,16 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.admin.usecase.CreateUpdateLogUseCase;
-import com.icc.qasker.domain.admin.usecase.GetQualityReviewResultUseCase;
-import com.icc.qasker.domain.admin.usecase.ReplyUseCase;
-import com.icc.qasker.domain.admin.usecase.RequestExplanationReviewUseCase;
-import com.icc.qasker.domain.admin.usecase.RequestQualityReviewBulkUseCase;
-import com.icc.qasker.domain.admin.usecase.UpdateUpdateLogUseCase;
-import com.icc.qasker.domain.admin.usecase.UploadImageUseCase;
+import com.icc.qasker.domain.board.usecase.CreateUpdateLogUseCase;
+import com.icc.qasker.domain.board.usecase.ReplyUseCase;
+import com.icc.qasker.domain.board.usecase.UpdateUpdateLogUseCase;
+import com.icc.qasker.domain.board.usecase.UploadImageUseCase;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.quizset.model.ExplanationReviewResult;
 import com.icc.qasker.domain.quizset.model.QualityReviewResult;
+import com.icc.qasker.domain.quizset.usecase.GetQualityReviewResultUseCase;
+import com.icc.qasker.domain.quizset.usecase.RequestExplanationReviewUseCase;
+import com.icc.qasker.domain.quizset.usecase.RequestQualityReviewBulkUseCase;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.request.PostRequest;
 import com.icc.qasker.inbound.request.ReplyRequest;

@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.admin.usecase;
+package com.icc.qasker.domain.board.usecase;
 
 import com.icc.qasker.domain.oci.ObjectStorageService;
 import java.io.InputStream;

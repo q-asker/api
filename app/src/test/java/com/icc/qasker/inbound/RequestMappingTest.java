@@ -13,13 +13,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.icc.qasker.domain.admin.usecase.CreateUpdateLogUseCase;
-import com.icc.qasker.domain.admin.usecase.GetQualityReviewResultUseCase;
-import com.icc.qasker.domain.admin.usecase.ReplyUseCase;
-import com.icc.qasker.domain.admin.usecase.RequestExplanationReviewUseCase;
-import com.icc.qasker.domain.admin.usecase.RequestQualityReviewBulkUseCase;
-import com.icc.qasker.domain.admin.usecase.UpdateUpdateLogUseCase;
-import com.icc.qasker.domain.admin.usecase.UploadImageUseCase;
+import com.icc.qasker.domain.board.usecase.CreateUpdateLogUseCase;
+import com.icc.qasker.domain.board.usecase.ReplyUseCase;
+import com.icc.qasker.domain.board.usecase.UpdateUpdateLogUseCase;
+import com.icc.qasker.domain.board.usecase.UploadImageUseCase;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.application.wronganswer.WrongAnswerSetService;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
@@ -30,6 +27,9 @@ import com.icc.qasker.domain.quizmake.application.generation.GenerationCommandSe
 import com.icc.qasker.domain.quizmake.model.Language;
 import com.icc.qasker.domain.quizmake.usecase.GenerateQuizUseCase;
 import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase;
+import com.icc.qasker.domain.quizset.usecase.GetQualityReviewResultUseCase;
+import com.icc.qasker.domain.quizset.usecase.RequestExplanationReviewUseCase;
+import com.icc.qasker.domain.quizset.usecase.RequestQualityReviewBulkUseCase;
 import com.icc.qasker.inbound.handler.GlobalExceptionHandler;
 import com.icc.qasker.inbound.request.SaveHistoryRequest;
 import com.icc.qasker.inbound.request.UserAnswer;
