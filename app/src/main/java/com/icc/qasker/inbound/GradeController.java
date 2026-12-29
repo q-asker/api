@@ -1,10 +1,10 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.quizset.dto.ferequest.GradeRequest;
 import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
 import com.icc.qasker.domain.quizset.usecase.GradeUseCase.GradeResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.GradeRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -29,6 +29,7 @@ public class GradeController {
   @RateLimit(RateLimitTier.READ)
   @PostMapping("/grade")
   public ResponseEntity<GradeResponse> grade(@Valid @RequestBody GradeRequest request) {
-    return ResponseEntity.ok(gradeUseCase.invoke(request));
+    return ResponseEntity.ok(
+        gradeUseCase.invoke(request.problemSetId(), request.toSubmittedAnswers()));
   }
 }

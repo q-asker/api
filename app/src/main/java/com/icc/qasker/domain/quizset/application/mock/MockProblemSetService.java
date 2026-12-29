@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.application.mock;
 
 import com.icc.qasker.domain.quizset.application.query.ProblemSetService;
-import com.icc.qasker.domain.quizset.dto.ferequest.ChangeTitleRequest;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import com.icc.qasker.util.HashUtil;
@@ -42,8 +41,7 @@ public class MockProblemSetService extends ProblemSetService {
 
   @Override
   @Transactional
-  public String changeProblemSetTitle(
-      String userId, String problemSetId, ChangeTitleRequest request) {
+  public String changeProblemSetTitle(String userId, String problemSetId, String title) {
     ProblemSet throwaway =
         ProblemSet.builder()
             .userId(userId)
@@ -53,10 +51,10 @@ public class MockProblemSetService extends ProblemSetService {
             .fileUrl("mock")
             .build();
     problemSetRepository.save(throwaway); // INSERT (IDENTITY → 즉시 발화)
-    throwaway.updateTitle(request.title());
+    throwaway.updateTitle(title);
     problemSetRepository.saveAndFlush(throwaway); // UPDATE flush → 트레이스
     // 자기정리: 롤백으로 INSERT·UPDATE 를 되돌린다(트레이스엔 남고 DB엔 안 남음).
     TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-    return request.title();
+    return title;
   }
 }

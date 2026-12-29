@@ -1,7 +1,6 @@
 package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import com.icc.qasker.domain.board.usecase.CreatePostUseCase;
 import com.icc.qasker.domain.board.usecase.DeletePostUseCase;
 import com.icc.qasker.domain.board.usecase.GetPostUseCase;
@@ -12,6 +11,7 @@ import com.icc.qasker.domain.board.usecase.UpdatePostUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.PostRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -58,7 +58,7 @@ public class BoardController {
   @RateLimit(RateLimitTier.WRITE)
   @PostMapping()
   public ResponseEntity<?> createPost(@RequestBody PostRequest request, @UserId String userId) {
-    createPostUseCase.invoke(request, userId);
+    createPostUseCase.invoke(request.title(), request.content(), userId);
     return ResponseEntity.ok().build();
   }
 
@@ -67,7 +67,7 @@ public class BoardController {
   @PutMapping("/{boardId}")
   public ResponseEntity<?> updatePost(
       @PathVariable Long boardId, @RequestBody PostRequest request, @UserId String userId) {
-    updatePostUseCase.invoke(boardId, request, userId);
+    updatePostUseCase.invoke(boardId, request.title(), request.content(), userId);
     return ResponseEntity.ok().build();
   }
 

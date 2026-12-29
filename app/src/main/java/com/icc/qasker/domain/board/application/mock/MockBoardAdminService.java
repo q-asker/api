@@ -2,7 +2,6 @@ package com.icc.qasker.domain.board.application.mock;
 
 import com.icc.qasker.domain.board.application.BoardAdminService;
 import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import com.icc.qasker.domain.board.model.Board;
 import com.icc.qasker.domain.board.model.Reply;
 import com.icc.qasker.domain.board.repository.BoardRepository;
@@ -34,7 +33,7 @@ public class MockBoardAdminService extends BoardAdminService {
 
   @Override
   @Transactional
-  public void createUpdateLog(PostRequest request, String adminUserId) {
+  public void createUpdateLog(String title, String content, String adminUserId) {
     Board throwaway = updateLog(adminUserId);
     boardRepository.save(throwaway); // INSERT
     boardRepository.delete(throwaway); // 자기정리(순증 0)
@@ -42,7 +41,7 @@ public class MockBoardAdminService extends BoardAdminService {
 
   @Override
   @Transactional
-  public void updateUpdateLog(Long boardId, PostRequest request, String adminUserId) {
+  public void updateUpdateLog(Long boardId, String title, String content, String adminUserId) {
     Board throwaway = updateLog(adminUserId);
     boardRepository.save(throwaway); // INSERT
     throwaway.update("mock2", "mock2"); // UPDATE 대상 변경

@@ -3,9 +3,6 @@ package com.icc.qasker.domain.quizhistory.application;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.InitHistoryRequest;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.SaveHistoryRequest;
-import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
@@ -13,7 +10,6 @@ import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader;
 import com.icc.qasker.util.HashUtil;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -30,15 +26,11 @@ public class QuizHistoryCommandService {
   private final ProblemSetReadService problemSetReadService;
   private final HashUtil hashUtil;
 
-  public String initHistory(String userId, InitHistoryRequest request) {
+  public String initHistory(String userId, String encodedProblemSetId, String title) {
 
-    Long problemSetId = hashUtil.decode(request.problemSetId());
+    Long problemSetId = hashUtil.decode(encodedProblemSetId);
     QuizHistory quizHistory =
-        QuizHistory.builder()
-            .userId(userId)
-            .problemSetId(problemSetId)
-            .title(request.title())
-            .build();
+        QuizHistory.builder().userId(userId).problemSetId(problemSetId).title(title).build();
 
     try {
       quizHistoryRepository.save(quizHistory);
@@ -51,17 +43,12 @@ public class QuizHistoryCommandService {
     return hashUtil.encode(quizHistory.getId());
   }
 
-  public String saveHistory(String userId, SaveHistoryRequest request) {
-    Long problemSetId = hashUtil.decode(request.problemSetId());
-    List<AnswerSnapshot> snapshots =
-        request.userAnswers().stream()
-            .map(a -> new AnswerSnapshot(a.number(), a.userAnswer(), a.inReview(), a.textAnswer()))
-            .toList();
+  public String saveHistory(String userId, SaveHistoryCommand command) {
+    Long problemSetId = hashUtil.decode(command.problemSetId());
+    int score = resolveScore(problemSetId, command);
 
-    int score = resolveScore(problemSetId, request);
-
-    QuizHistory history = findOrCreateHistory(userId, problemSetId, request.title());
-    history.completeQuiz(snapshots, score, request.totalTime());
+    QuizHistory history = findOrCreateHistory(userId, problemSetId, command.title());
+    history.completeQuiz(command.answers(), score, command.totalTime());
     quizHistoryRepository.save(history);
     return hashUtil.encode(history.getId());
   }
@@ -99,13 +86,13 @@ public class QuizHistoryCommandService {
    * REAL_BLANK 세트는 서버 grader로 맞힌 문항 수를 재계산해 저장한다(클라 score 맹신 폐기, FR-006). 타 유형은 클라가 보낸 score를 그대로
    * 유지한다(채점 동작 불변, FR-007).
    */
-  private int resolveScore(Long problemSetId, SaveHistoryRequest request) {
+  private int resolveScore(Long problemSetId, SaveHistoryCommand command) {
     ProblemSetSummary summary = problemSetReadService.findProblemSetById(problemSetId).orElse(null);
     if (summary == null || summary.quizType() != QuizType.REAL_BLANK) {
-      return request.score();
+      return command.score();
     }
     Map<Integer, String> inputByNumber =
-        request.userAnswers().stream()
+        command.answers().stream()
             .collect(
                 Collectors.toMap(
                     a -> a.number(),

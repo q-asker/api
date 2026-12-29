@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizset.usecase;
 
 import com.icc.qasker.domain.quizset.application.grade.GradeService;
-import com.icc.qasker.domain.quizset.dto.ferequest.GradeRequest;
+import com.icc.qasker.domain.quizset.application.grade.SubmittedAnswer;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -13,9 +13,9 @@ public class GradeUseCase {
 
   private final GradeService gradeService;
 
-  public GradeResponse invoke(GradeRequest request) {
+  public GradeResponse invoke(String problemSetId, List<SubmittedAnswer> answers) {
     List<GradeResult> results =
-        gradeService.grade(request).entrySet().stream()
+        gradeService.grade(problemSetId, answers).entrySet().stream()
             .map(
                 e ->
                     new GradeResult(

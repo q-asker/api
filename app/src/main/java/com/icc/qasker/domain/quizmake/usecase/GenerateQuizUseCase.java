@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizmake.usecase;
 
+import com.icc.qasker.domain.quizmake.application.generation.GenerateQuizCommand;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationCommandService;
-import com.icc.qasker.domain.quizmake.dto.ferequest.GenerationRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +12,7 @@ public class GenerateQuizUseCase {
 
   private final GenerationCommandService generationCommandService;
 
-  public void invoke(String userId, GenerationRequest generationRequest) {
-    generationCommandService.triggerGeneration(userId, generationRequest);
+  public void invoke(String userId, GenerateQuizCommand command) {
+    generationCommandService.triggerGeneration(userId, command);
   }
 }

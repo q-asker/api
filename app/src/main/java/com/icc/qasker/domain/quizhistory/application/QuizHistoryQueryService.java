@@ -2,8 +2,8 @@ package com.icc.qasker.domain.quizhistory.application;
 
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.HistoryScope;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
+import com.icc.qasker.domain.quizhistory.model.HistoryScope;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;

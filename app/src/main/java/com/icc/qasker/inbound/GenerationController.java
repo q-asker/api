@@ -1,12 +1,12 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.quizmake.dto.ferequest.GenerationRequest;
 import com.icc.qasker.domain.quizmake.usecase.GenerateQuizUseCase;
 import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase;
 import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase.GenerationProgressResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.GenerationRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -39,7 +39,7 @@ public class GenerationController {
   @ResponseStatus(HttpStatus.ACCEPTED)
   public void generateQuiz(
       @UserId String userId, @Valid @RequestBody GenerationRequest generationRequest) {
-    generateQuizUseCase.invoke(userId, generationRequest);
+    generateQuizUseCase.invoke(userId, generationRequest.toCommand());
   }
 
   @Operation(summary = "세션의 생성 상태와 after 번호 뒤에 생성된 문제를 조회한다")

@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.board.usecase;
 
 import com.icc.qasker.domain.board.application.BoardService;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +11,7 @@ public class CreatePostUseCase {
 
   private final BoardService boardService;
 
-  public void invoke(PostRequest request, String userId) {
-    boardService.createPost(request, userId);
+  public void invoke(String title, String content, String userId) {
+    boardService.createPost(title, content, userId);
   }
 }

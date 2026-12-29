@@ -1,7 +1,5 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.quizhistory.dto.ferequest.CreateFolderRequest;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.RenameFolderRequest;
 import com.icc.qasker.domain.quizhistory.usecase.CreateFolderUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.CreateFolderUseCase.FolderResponse;
 import com.icc.qasker.domain.quizhistory.usecase.DeleteFolderUseCase;
@@ -11,6 +9,8 @@ import com.icc.qasker.domain.quizhistory.usecase.RenameFolderUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.CreateFolderRequest;
+import com.icc.qasker.inbound.request.RenameFolderRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

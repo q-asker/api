@@ -2,7 +2,6 @@ package com.icc.qasker.domain.quizmake.application.generation;
 
 import com.icc.qasker.domain.ai.QuizConsumer;
 import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.quizmake.dto.ferequest.GenerationRequest;
 import com.icc.qasker.domain.quizmake.mapper.AIProblemSetMapper;
 import com.icc.qasker.domain.quizmake.mapper.ExplanationMarkdownBuilder;
 import com.icc.qasker.domain.quizmake.model.SelectionArrangement;
@@ -33,7 +32,7 @@ import tools.jackson.databind.ObjectMapper;
 class GenerationBatchConsumer implements QuizConsumer {
 
   private final Long problemSetId;
-  private final GenerationRequest request;
+  private final GenerateQuizCommand command;
   private final QuizCommandService quizCommandService;
   private final QualityLogService qualityLogService;
   private final GenerationProgressStore progressStore;
@@ -47,12 +46,12 @@ class GenerationBatchConsumer implements QuizConsumer {
 
   GenerationBatchConsumer(
       Long problemSetId,
-      GenerationRequest request,
+      GenerateQuizCommand command,
       QuizCommandService quizCommandService,
       QualityLogService qualityLogService,
       GenerationProgressStore progressStore) {
     this.problemSetId = problemSetId;
-    this.request = request;
+    this.command = command;
     this.quizCommandService = quizCommandService;
     this.qualityLogService = qualityLogService;
     this.progressStore = progressStore;
@@ -65,11 +64,11 @@ class GenerationBatchConsumer implements QuizConsumer {
       QuizGeneratedFromAI quiz = AIProblemSetMapper.toQuiz(problem);
 
       // 해설 조립보다 먼저 — 해설이 선지 순서를 기준으로 정렬되므로 순서를 여기서 확정한다.
-      SelectionArrangement.arrange(quiz, request.quizType());
+      SelectionArrangement.arrange(quiz, command.quizType());
 
       // 선지에 인라인 해설이 있으면 즉시 마크다운으로 조립한다(현행 전 타입). 없으면 비워 둔다(방어).
       if (hasInlineExplanation(quiz)) {
-        quiz.setExplanation(ExplanationMarkdownBuilder.build(quiz, request.language()));
+        quiz.setExplanation(ExplanationMarkdownBuilder.build(quiz, command.language()));
       } else {
         quiz.setExplanation(null);
       }
@@ -78,7 +77,7 @@ class GenerationBatchConsumer implements QuizConsumer {
       quiz.setNumber(number);
 
       quizCommandService.saveBatch(List.of(quiz), problemSetId);
-      progressStore.addProblem(request.sessionId(), request.quizType(), quiz);
+      progressStore.addProblem(command.sessionId(), command.quizType(), quiz);
 
       generatedCount.incrementAndGet();
       firstConsumerNanos.compareAndSet(0, System.nanoTime());
@@ -94,7 +93,7 @@ class GenerationBatchConsumer implements QuizConsumer {
     // 첫 생성본(v1)을 품질 로그에 write-once 기록. 서빙(problem)과 분리된 별도 트랜잭션 best-effort — 실패해도 전파하지 않는다.
     try {
       QuizGeneratedFromAI quiz = AIProblemSetMapper.toQuiz(v1);
-      String explanation = ExplanationMarkdownBuilder.build(quiz, request.language());
+      String explanation = ExplanationMarkdownBuilder.build(quiz, command.language());
       String questionJson = serializeQuestion(v1);
       qualityLogService.upsertV1(
           new QualityLogEntry(problemSetId, number, questionJson, explanation, v1Feedback));
@@ -108,7 +107,7 @@ class GenerationBatchConsumer implements QuizConsumer {
     // 재생성 개선본(v2)을 품질 로그 행에 부착. best-effort — 실패해도 전파하지 않는다.
     try {
       QuizGeneratedFromAI quiz = AIProblemSetMapper.toQuiz(v2);
-      String explanation = ExplanationMarkdownBuilder.build(quiz, request.language());
+      String explanation = ExplanationMarkdownBuilder.build(quiz, command.language());
       String questionJson = serializeQuestion(v2);
       qualityLogService.attachV2(problemSetId, number, questionJson, explanation);
     } catch (Exception e) {

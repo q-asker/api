@@ -53,7 +53,7 @@ public class QAskerAiProperties {
 
   /**
    * 생성 세션 한 건이 동시에 띄우는 작업 수의 상한. 두 값 모두 quizCount 최대 30({@code
-   * GenerationRequest.DEFAULT_ALLOWED_COUNTS})을 덮도록 잡혀 있어, 기본값에서는 세마포어가 실제로 막지 않고 한 라운드에 소진된다.
+   * GenerateQuizCommand.DEFAULT_ALLOWED_COUNTS})을 덮도록 잡혀 있어, 기본값에서는 세마포어가 실제로 막지 않고 한 라운드에 소진된다.
    * Vertex 는 generateContent 에 동시성 쿼터를 두지 않으므로(제한은 RPM·TPM) 작업 개수가 곧 상한이다.
    *
    * <p>TODO: 이 값은 <b>세션 1건</b> 기준이다. 세마포어·익스큐터가 Session 인스턴스 필드라 동시 생성 요청 수만큼 곱해진다(3요청 → 최대 90). 전역

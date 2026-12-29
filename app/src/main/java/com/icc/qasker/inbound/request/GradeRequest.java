@@ -1,5 +1,6 @@
-package com.icc.qasker.domain.quizset.dto.ferequest;
+package com.icc.qasker.inbound.request;
 
+import com.icc.qasker.domain.quizset.application.grade.SubmittedAnswer;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -11,6 +12,12 @@ import java.util.List;
 public record GradeRequest(
     @NotBlank(message = "problemSetId가 null입니다.") String problemSetId,
     @NotNull(message = "answers가 null입니다.") List<GradeAnswer> answers) {
+
+  public List<SubmittedAnswer> toSubmittedAnswers() {
+    return answers.stream()
+        .map(answer -> new SubmittedAnswer(answer.number(), answer.textAnswer()))
+        .toList();
+  }
 
   /** {@code textAnswer}는 다중 빈칸이면 U+001F로 결합된 직렬화 문자열, 단일 빈칸이면 raw 입력이다. */
   public record GradeAnswer(int number, String textAnswer) {}

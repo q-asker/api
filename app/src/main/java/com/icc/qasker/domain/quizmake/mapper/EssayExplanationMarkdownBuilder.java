@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.quizmake.mapper;
 
-import com.icc.qasker.domain.quizmake.dto.ferequest.enums.Language;
+import com.icc.qasker.domain.quizmake.model.Language;
 import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI.SelectionsOfAI;
 import lombok.AccessLevel;

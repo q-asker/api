@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.board.application;
 
 import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import com.icc.qasker.domain.board.model.Board;
 import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.model.Reply;
@@ -23,11 +22,11 @@ public class BoardAdminService {
 
   /** 업데이트 로그 게시글을 작성한다. */
   @Transactional
-  public void createUpdateLog(PostRequest request, String adminUserId) {
+  public void createUpdateLog(String title, String content, String adminUserId) {
     Board board =
         Board.builder()
-            .title(request.title())
-            .content(request.content())
+            .title(title)
+            .content(content)
             .userId(adminUserId)
             .category(BoardCategory.UPDATE_LOG)
             .build();
@@ -48,7 +47,7 @@ public class BoardAdminService {
 
   /** 업데이트 로그 게시글을 수정한다. */
   @Transactional
-  public void updateUpdateLog(Long boardId, PostRequest request, String adminUserId) {
+  public void updateUpdateLog(Long boardId, String title, String content, String adminUserId) {
     Board board =
         boardRepository
             .findById(boardId)
@@ -56,6 +55,6 @@ public class BoardAdminService {
     if (board.getCategory() != BoardCategory.UPDATE_LOG) {
       throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
     }
-    board.update(request.title(), request.content());
+    board.update(title, content);
   }
 }

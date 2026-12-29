@@ -7,13 +7,14 @@ import com.icc.qasker.domain.admin.usecase.RequestExplanationReviewUseCase;
 import com.icc.qasker.domain.admin.usecase.RequestQualityReviewBulkUseCase;
 import com.icc.qasker.domain.admin.usecase.UpdateUpdateLogUseCase;
 import com.icc.qasker.domain.admin.usecase.UploadImageUseCase;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
-import com.icc.qasker.domain.board.dto.request.ReplyRequest;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.quizset.model.ExplanationReviewResult;
 import com.icc.qasker.domain.quizset.model.QualityReviewResult;
 import com.icc.qasker.inbound.annotation.UserId;
+import com.icc.qasker.inbound.request.PostRequest;
+import com.icc.qasker.inbound.request.ReplyRequest;
+import com.icc.qasker.inbound.request.ReviewProblemSetsRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -50,9 +51,8 @@ public class AdminController {
 
   @Operation(summary = "여러 세트 품질 재검토를 일괄 요청한다(Pass 2, 비동기)")
   @PostMapping("/problem-sets/quality-review")
-  public ResponseEntity<?> requestQualityReviewBulk(@RequestBody Map<String, List<Long>> body) {
-    List<Long> setIds = body.getOrDefault("setIds", List.of());
-    requestQualityReviewBulkUseCase.invoke(setIds);
+  public ResponseEntity<?> requestQualityReviewBulk(@RequestBody ReviewProblemSetsRequest request) {
+    requestQualityReviewBulkUseCase.invoke(request.setIds());
     return ResponseEntity.accepted().build();
   }
 
@@ -68,16 +68,15 @@ public class AdminController {
   @Operation(summary = "여러 세트 해설 형식 검증(정규식)을 일괄 수행한다")
   @PostMapping("/problem-sets/explanation-review")
   public ResponseEntity<List<ExplanationReviewResult>> requestExplanationReview(
-      @RequestBody Map<String, List<Long>> body) {
-    List<Long> setIds = body.getOrDefault("setIds", List.of());
-    return ResponseEntity.ok(requestExplanationReviewUseCase.invoke(setIds));
+      @RequestBody ReviewProblemSetsRequest request) {
+    return ResponseEntity.ok(requestExplanationReviewUseCase.invoke(request.setIds()));
   }
 
   @Operation(summary = "업데이트 로그를 작성한다")
   @PostMapping("/boards/update-logs")
   public ResponseEntity<?> createUpdateLog(
       @RequestBody PostRequest request, @UserId String userId) {
-    createUpdateLogUseCase.invoke(request, userId);
+    createUpdateLogUseCase.invoke(request.title(), request.content(), userId);
     return ResponseEntity.ok().build();
   }
 
@@ -85,7 +84,7 @@ public class AdminController {
   @PutMapping("/boards/update-logs/{boardId}")
   public ResponseEntity<?> updateUpdateLog(
       @PathVariable Long boardId, @Valid @RequestBody PostRequest request, @UserId String userId) {
-    updateUpdateLogUseCase.invoke(boardId, request, userId);
+    updateUpdateLogUseCase.invoke(boardId, request.title(), request.content(), userId);
     return ResponseEntity.ok().build();
   }
 

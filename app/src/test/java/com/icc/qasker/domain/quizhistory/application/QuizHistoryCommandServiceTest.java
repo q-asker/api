@@ -7,7 +7,6 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.SaveHistoryRequest;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory.QuizHistoryStatus;
@@ -107,7 +106,7 @@ class QuizHistoryCommandServiceTest {
         .thenReturn(existing);
     when(hashUtil.encode(7L)).thenReturn("encHist");
 
-    SaveHistoryRequest request = new SaveHistoryRequest("enc", "t", List.of(), 3, "00:01:00");
+    SaveHistoryCommand request = new SaveHistoryCommand("enc", "t", List.of(), 3, "00:01:00");
 
     // 충돌을 던지지 않고(=500 없음) 기존 행으로 흡수해 완료 처리한다.
     String result = service.saveHistory("u1", request);
@@ -130,7 +129,7 @@ class QuizHistoryCommandServiceTest {
     when(hashUtil.encode(7L)).thenReturn("encHist");
 
     String result =
-        service.saveHistory("u1", new SaveHistoryRequest("enc", "t", List.of(), 5, "00:02:00"));
+        service.saveHistory("u1", new SaveHistoryCommand("enc", "t", List.of(), 5, "00:02:00"));
 
     assertThat(result).isEqualTo("encHist");
     assertThat(existing.getStatus()).isEqualTo(QuizHistoryStatus.COMPLETED);

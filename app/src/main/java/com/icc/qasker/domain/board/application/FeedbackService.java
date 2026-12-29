@@ -1,6 +1,5 @@
 package com.icc.qasker.domain.board.application;
 
-import com.icc.qasker.domain.board.dto.request.PostFeedbackRequest;
 import com.icc.qasker.domain.board.model.FeedbackBoard;
 import com.icc.qasker.domain.board.repository.FeedbackBoardRepository;
 import com.icc.qasker.outbound.github.GithubIssueClient;
@@ -23,9 +22,8 @@ public class FeedbackService {
   private final GithubIssueClient githubIssueClient;
   private final SlackNotifier slackNotifier;
 
-  public void postFeedback(String userId, PostFeedbackRequest request) {
-    FeedbackBoard feedbackBoard =
-        FeedbackBoard.builder().userId(userId).content(request.content()).build();
+  public void postFeedback(String userId, String content) {
+    FeedbackBoard feedbackBoard = FeedbackBoard.builder().userId(userId).content(content).build();
     FeedbackBoard saved = feedbackBoardRepository.save(feedbackBoard);
 
     // 이슈 생성이 끝나면 그 링크로 Slack 알림을 쏜다. 이슈 생성이 비활성/실패면 링크가 null이라 Slack은 건너뛴다.

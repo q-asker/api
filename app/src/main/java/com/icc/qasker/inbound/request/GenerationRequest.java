@@ -1,13 +1,13 @@
-package com.icc.qasker.domain.quizmake.dto.ferequest;
+package com.icc.qasker.inbound.request;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizmake.dto.ferequest.enums.Language;
+import com.icc.qasker.domain.quizmake.application.generation.GenerateQuizCommand;
+import com.icc.qasker.domain.quizmake.model.Language;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
-import java.util.Set;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.UUID;
 
@@ -27,18 +27,15 @@ public record GenerationRequest(
             pageNumbers,
     Language language) {
 
-  private static final Set<Integer> ESSAY_ALLOWED_COUNTS = Set.of(5, 10);
-  private static final Set<Integer> DEFAULT_ALLOWED_COUNTS = Set.of(5, 10, 15, 20, 25, 30);
-
-  public GenerationRequest {
-    Set<Integer> allowed =
-        quizType == QuizType.ESSAY ? ESSAY_ALLOWED_COUNTS : DEFAULT_ALLOWED_COUNTS;
-    if (!allowed.contains(quizCount)) {
-      throw new IllegalArgumentException(
-          "quizCount는 " + quizType + " 타입에서 " + allowed + " 중 하나여야 합니다. 입력값: " + quizCount);
-    }
-    if (language == null) {
-      language = Language.KO;
-    }
+  public GenerateQuizCommand toCommand() {
+    return new GenerateQuizCommand(
+        customInstruction,
+        sessionId,
+        uploadedUrl,
+        title,
+        quizCount,
+        quizType,
+        pageNumbers,
+        language);
   }
 }

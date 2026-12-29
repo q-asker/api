@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.board.application.mock;
 
 import com.icc.qasker.domain.board.application.FeedbackService;
-import com.icc.qasker.domain.board.dto.request.PostFeedbackRequest;
 import com.icc.qasker.domain.board.model.FeedbackBoard;
 import com.icc.qasker.domain.board.repository.FeedbackBoardRepository;
 import com.icc.qasker.outbound.github.GithubIssueClient;
@@ -32,9 +31,8 @@ public class MockFeedbackService extends FeedbackService {
 
   @Override
   @Transactional
-  public void postFeedback(String userId, PostFeedbackRequest request) {
-    FeedbackBoard feedbackBoard =
-        FeedbackBoard.builder().userId(userId).content(request.content()).build();
+  public void postFeedback(String userId, String content) {
+    FeedbackBoard feedbackBoard = FeedbackBoard.builder().userId(userId).content(content).build();
     feedbackBoardRepository.save(feedbackBoard);
     feedbackBoardRepository.delete(feedbackBoard);
   }

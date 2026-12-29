@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizhistory.usecase;
 
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryCommandService;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.SaveHistoryRequest;
+import com.icc.qasker.domain.quizhistory.application.SaveHistoryCommand;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +12,7 @@ public class SaveHistoryUseCase {
 
   private final QuizHistoryCommandService quizHistoryCommandService;
 
-  public String invoke(String userId, SaveHistoryRequest request) {
-    return quizHistoryCommandService.saveHistory(userId, request);
+  public String invoke(String userId, SaveHistoryCommand command) {
+    return quizHistoryCommandService.saveHistory(userId, command);
   }
 }

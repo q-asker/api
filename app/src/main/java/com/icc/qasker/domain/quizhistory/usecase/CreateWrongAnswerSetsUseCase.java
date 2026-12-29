@@ -2,11 +2,11 @@ package com.icc.qasker.domain.quizhistory.usecase;
 
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.application.wronganswer.WrongAnswerSetService;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.CreateWrongAnswerSetRequest;
 import com.icc.qasker.domain.quizhistory.model.WrongAnswerSetResult;
 import com.icc.qasker.domain.quizhistory.model.WrongAnswerSetResult.EmptyReason;
 import com.icc.qasker.util.HashUtil;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -19,12 +19,15 @@ public class CreateWrongAnswerSetsUseCase {
   private final HashUtil hashUtil;
 
   /**
-   * @param idempotencyKey 한 번의 사용자 조작을 가리키는 값. 같은 값으로 다시 들어오면 새로 만들지 않고 먼저 만들어진 것을 돌려준다.
+   * @param idempotencyKey 한 번의 사용자 조작을 가리키는 값. 같은 값으로 다시 들어오면 새로 만들지 않고 먼저 만들어진 것을 돌려준다. 없으면 멱등 보장
+   *     없이 매번 새로 만든다.
    */
-  public WrongAnswerSetResponse invoke(
-      String userId, CreateWrongAnswerSetRequest request, String idempotencyKey) {
-    WrongAnswerSetResult result =
-        wrongAnswerSetService.createFromFolder(userId, request, idempotencyKey);
+  public WrongAnswerSetResponse invoke(String userId, String folderId, String idempotencyKey) {
+    String key =
+        (idempotencyKey == null || idempotencyKey.isBlank())
+            ? UUID.randomUUID().toString()
+            : idempotencyKey;
+    WrongAnswerSetResult result = wrongAnswerSetService.createFromFolder(userId, folderId, key);
     List<CreatedSet> createdSets =
         result.createdSets().stream()
             .map(

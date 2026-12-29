@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.auth.dto.request;
+package com.icc.qasker.inbound.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

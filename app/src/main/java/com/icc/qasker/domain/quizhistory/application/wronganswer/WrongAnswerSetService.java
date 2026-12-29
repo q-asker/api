@@ -3,7 +3,6 @@ package com.icc.qasker.domain.quizhistory.application.wronganswer;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.CreateWrongAnswerSetRequest;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshotView;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
@@ -53,10 +52,10 @@ public class WrongAnswerSetService {
    * @param idempotencyKey 한 번의 사용자 조작을 가리키는 값. 같은 값으로 다시 들어오면 새로 만들지 않고 먼저 만들어진 것을 돌려준다.
    */
   public WrongAnswerSetResult createFromFolder(
-      String userId, CreateWrongAnswerSetRequest request, String idempotencyKey) {
+      String userId, String encodedFolderId, String idempotencyKey) {
     QuizFolder folder =
         quizFolderRepository
-            .findByIdAndUserId(hashUtil.decode(request.folderId()), userId)
+            .findByIdAndUserId(hashUtil.decode(encodedFolderId), userId)
             .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND));
 
     Scope scope = scope(userId, folder.getId());

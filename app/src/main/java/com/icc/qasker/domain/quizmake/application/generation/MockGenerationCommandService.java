@@ -6,7 +6,6 @@ import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.quizmake.adapter.AIServerAdapter;
-import com.icc.qasker.domain.quizmake.dto.ferequest.GenerationRequest;
 import com.icc.qasker.domain.quizset.application.QualityLogService;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -52,42 +51,42 @@ public class MockGenerationCommandService extends GenerationCommandService {
   }
 
   @Override
-  public void triggerGeneration(String userId, GenerationRequest request) {
+  public void triggerGeneration(String userId, GenerateQuizCommand command) {
     Long problemSetId;
     try {
       problemSetId =
           quizCommandService.initProblemSet(
               userId,
-              request.sessionId(),
-              request.title(),
-              request.quizCount(),
-              request.quizType(),
-              request.uploadedUrl(),
-              request.customInstruction(),
-              request.pageNumbers(),
-              request.language().name());
+              command.sessionId(),
+              command.title(),
+              command.quizCount(),
+              command.quizType(),
+              command.uploadedUrl(),
+              command.customInstruction(),
+              command.pageNumbers(),
+              command.language().name());
     } catch (DataIntegrityViolationException e) {
       throw new CustomException(ExceptionMessage.AI_DUPLICATED_GENERATION);
     }
 
-    progressStore.start(request.sessionId(), problemSetId);
+    progressStore.start(command.sessionId(), problemSetId);
 
     GenerationBatchConsumer batchConsumer =
         new GenerationBatchConsumer(
-            problemSetId, request, quizCommandService, qualityLogService, progressStore);
+            problemSetId, command, quizCommandService, qualityLogService, progressStore);
 
     aiServerAdapter.streamRequest(
         GenerationRequestToAI.builder()
-            .fileUrl(request.uploadedUrl())
-            .quizType(request.quizType())
-            .language(request.language().name())
-            .quizCount(request.quizCount())
-            .referencePages(request.pageNumbers())
-            .customInstruction(request.customInstruction())
+            .fileUrl(command.uploadedUrl())
+            .quizType(command.quizType())
+            .language(command.language().name())
+            .quizCount(command.quizCount())
+            .referencePages(command.pageNumbers())
+            .customInstruction(command.customInstruction())
             .consumer(batchConsumer)
             .build());
 
     quizCommandService.updateStatus(problemSetId, COMPLETED);
-    progressStore.complete(request.sessionId());
+    progressStore.complete(command.sessionId());
   }
 }

@@ -1,11 +1,7 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.quizhistory.dto.ferequest.AssignFolderRequest;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.ChangeHistoryTitleRequest;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.HistoryScope;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.InitHistoryRequest;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.SaveHistoryRequest;
 import com.icc.qasker.domain.quizhistory.dto.feresponse.HistoryIdResponse;
+import com.icc.qasker.domain.quizhistory.model.HistoryScope;
 import com.icc.qasker.domain.quizhistory.usecase.AssignFolderUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.CheckHistoryUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.CheckHistoryUseCase.HistoryCheckResponse;
@@ -23,6 +19,10 @@ import com.icc.qasker.domain.quizhistory.usecase.UpdateHistoryTitleUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.AssignFolderRequest;
+import com.icc.qasker.inbound.request.ChangeHistoryTitleRequest;
+import com.icc.qasker.inbound.request.InitHistoryRequest;
+import com.icc.qasker.inbound.request.SaveHistoryRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -67,7 +67,7 @@ public class QuizHistoryController {
   @PostMapping("/init")
   public ResponseEntity<HistoryIdResponse> initHistory(
       @UserId String userId, @Valid @RequestBody InitHistoryRequest request) {
-    String historyId = initHistoryUseCase.invoke(userId, request);
+    String historyId = initHistoryUseCase.invoke(userId, request.problemSetId(), request.title());
     return ResponseEntity.status(HttpStatus.CREATED).body(new HistoryIdResponse(historyId));
   }
 
@@ -76,7 +76,7 @@ public class QuizHistoryController {
   @PostMapping
   public ResponseEntity<HistoryIdResponse> saveHistory(
       @UserId String userId, @Valid @RequestBody SaveHistoryRequest request) {
-    String historyId = saveHistoryUseCase.invoke(userId, request);
+    String historyId = saveHistoryUseCase.invoke(userId, request.toCommand());
     return ResponseEntity.status(HttpStatus.CREATED).body(new HistoryIdResponse(historyId));
   }
 

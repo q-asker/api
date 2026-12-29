@@ -17,13 +17,13 @@ import com.icc.qasker.domain.admin.usecase.RequestQualityReviewBulkUseCase;
 import com.icc.qasker.domain.admin.usecase.UpdateUpdateLogUseCase;
 import com.icc.qasker.domain.admin.usecase.UploadImageUseCase;
 import com.icc.qasker.domain.board.application.BoardAdminService;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
-import com.icc.qasker.domain.board.dto.request.ReplyRequest;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.oci.ObjectStorageService;
 import com.icc.qasker.domain.quizset.application.quality.ExplanationReviewService;
 import com.icc.qasker.domain.quizset.application.quality.QualityReviewService;
+import com.icc.qasker.inbound.request.PostRequest;
+import com.icc.qasker.inbound.request.ReplyRequest;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Map;
@@ -110,7 +110,7 @@ class AdminControllerTest {
 
       adminController.createUpdateLog(request, "admin-1");
 
-      verify(boardAdminService).createUpdateLog(request, "admin-1");
+      verify(boardAdminService).createUpdateLog("제목", "내용", "admin-1");
     }
 
     @Test
@@ -120,7 +120,7 @@ class AdminControllerTest {
 
       adminController.updateUpdateLog(7L, request, "admin-1");
 
-      verify(boardAdminService).updateUpdateLog(7L, request, "admin-1");
+      verify(boardAdminService).updateUpdateLog(7L, "제목", "내용", "admin-1");
     }
 
     @Test

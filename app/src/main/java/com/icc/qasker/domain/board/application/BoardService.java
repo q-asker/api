@@ -2,7 +2,6 @@ package com.icc.qasker.domain.board.application;
 
 import com.icc.qasker.domain.auth.application.UserService;
 import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import com.icc.qasker.domain.board.model.Board;
 import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.repository.BoardRepository;
@@ -42,23 +41,22 @@ public class BoardService {
   }
 
   @Transactional
-  public void createPost(PostRequest request, String userId) {
+  public void createPost(String title, String content, String userId) {
     requireUserId(userId);
     userService.checkUserExists(userId);
-    Board board =
-        Board.builder().title(request.title()).content(request.content()).userId(userId).build();
+    Board board = Board.builder().title(title).content(content).userId(userId).build();
     boardRepository.save(board);
   }
 
   @Transactional
-  public void updatePost(Long boardId, PostRequest request, String userId) {
+  public void updatePost(Long boardId, String title, String content, String userId) {
     requireUserId(userId);
     Board board =
         boardRepository
             .findById(boardId)
             .orElseThrow(() -> new CustomException(ExceptionMessage.POST_NOT_FOUND));
     board.ensureModifiableBy(userId);
-    board.update(request.title(), request.content());
+    board.update(title, content);
   }
 
   @Transactional

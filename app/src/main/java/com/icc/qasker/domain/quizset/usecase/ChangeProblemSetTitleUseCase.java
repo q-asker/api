@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.usecase;
 
 import com.icc.qasker.domain.quizset.application.query.ProblemSetService;
-import com.icc.qasker.domain.quizset.dto.ferequest.ChangeTitleRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,10 +11,9 @@ public class ChangeProblemSetTitleUseCase {
 
   private final ProblemSetService problemSetService;
 
-  public ChangeTitleResponse invoke(
-      String userId, String problemSetId, ChangeTitleRequest request) {
+  public ChangeTitleResponse invoke(String userId, String problemSetId, String title) {
     return new ChangeTitleResponse(
-        problemSetService.changeProblemSetTitle(userId, problemSetId, request));
+        problemSetService.changeProblemSetTitle(userId, problemSetId, title));
   }
 
   public record ChangeTitleResponse(String title) {}

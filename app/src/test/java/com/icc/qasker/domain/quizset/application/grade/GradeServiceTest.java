@@ -8,8 +8,6 @@ import static org.mockito.Mockito.when;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ferequest.GradeRequest;
-import com.icc.qasker.domain.quizset.dto.ferequest.GradeRequest.GradeAnswer;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
@@ -56,7 +54,7 @@ class GradeServiceTest {
 
   private GradeResponse grade(int number, String textAnswer) {
     return new GradeUseCase(gradeService)
-        .invoke(new GradeRequest("enc", List.of(new GradeAnswer(number, textAnswer))));
+        .invoke("enc", List.of(new SubmittedAnswer(number, textAnswer)));
   }
 
   @Test

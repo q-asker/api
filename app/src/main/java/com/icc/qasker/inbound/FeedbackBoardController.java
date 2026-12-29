@@ -1,10 +1,10 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.board.dto.request.PostFeedbackRequest;
 import com.icc.qasker.domain.board.usecase.PostFeedbackUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.PostFeedbackRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -28,7 +28,7 @@ public class FeedbackBoardController {
   @PostMapping
   public ResponseEntity<Void> postFeedback(
       @UserId String userId, @Valid @RequestBody PostFeedbackRequest request) {
-    postFeedbackUseCase.invoke(userId, request);
+    postFeedbackUseCase.invoke(userId, request.content());
     return ResponseEntity.accepted().build();
   }
 }

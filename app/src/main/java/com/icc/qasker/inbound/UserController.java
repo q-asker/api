@@ -1,8 +1,8 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.auth.dto.request.NicknameChangeRequest;
 import com.icc.qasker.domain.auth.usecase.ChangeNickNameUseCase;
 import com.icc.qasker.inbound.annotation.UserId;
+import com.icc.qasker.inbound.request.NicknameChangeRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

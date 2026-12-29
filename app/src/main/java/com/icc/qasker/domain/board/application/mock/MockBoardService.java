@@ -3,7 +3,6 @@ package com.icc.qasker.domain.board.application.mock;
 import com.icc.qasker.domain.auth.application.UserService;
 import com.icc.qasker.domain.board.application.BoardService;
 import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import com.icc.qasker.domain.board.model.Board;
 import com.icc.qasker.domain.board.repository.BoardRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -48,15 +47,15 @@ public class MockBoardService extends BoardService {
 
   @Override
   @Transactional
-  public void createPost(PostRequest request, String userId) {
+  public void createPost(String title, String content, String userId) {
     // 요청 바디(제목·본문)를 그대로 태워 실측 크기의 INSERT 비용을 반영한다(자유텍스트 SAFE 실측).
-    selfCleanWrite(userId, request.title(), request.content());
+    selfCleanWrite(userId, title, content);
   }
 
   @Override
   @Transactional
-  public void updatePost(Long boardId, PostRequest request, String userId) {
-    selfCleanWrite(userId, request.title(), request.content());
+  public void updatePost(Long boardId, String title, String content, String userId) {
+    selfCleanWrite(userId, title, content);
   }
 
   @Override

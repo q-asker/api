@@ -1,15 +1,14 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.quizhistory.dto.ferequest.CreateWrongAnswerSetRequest;
 import com.icc.qasker.domain.quizhistory.usecase.CreateWrongAnswerSetsUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.CreateWrongAnswerSetsUseCase.WrongAnswerSetResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.CreateWrongAnswerSetRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,11 +38,7 @@ public class WrongAnswerSetController {
       @UserId String userId,
       @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
       @Valid @RequestBody CreateWrongAnswerSetRequest request) {
-    // 키가 없으면 멱등 보장 없이 매번 새로 만든다. 연타·재시도를 흡수하려면 한 번의 조작에 같은 키를 보내야 한다.
-    String key =
-        (idempotencyKey == null || idempotencyKey.isBlank())
-            ? UUID.randomUUID().toString()
-            : idempotencyKey;
-    return ResponseEntity.ok(createWrongAnswerSetsUseCase.invoke(userId, request, key));
+    return ResponseEntity.ok(
+        createWrongAnswerSetsUseCase.invoke(userId, request.folderId(), idempotencyKey));
   }
 }

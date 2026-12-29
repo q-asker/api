@@ -13,7 +13,6 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.CreateWrongAnswerSetRequest;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
@@ -122,7 +121,7 @@ class WrongAnswerSetServiceTest {
   }
 
   private WrongAnswerSetResult run() {
-    return service.createFromFolder(USER, new CreateWrongAnswerSetRequest(FOLDER_HASH), KEY);
+    return service.createFromFolder(USER, FOLDER_HASH, KEY);
   }
 
   @Test

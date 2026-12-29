@@ -8,7 +8,6 @@ import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
-import com.icc.qasker.domain.quizset.dto.ferequest.ChangeTitleRequest;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
@@ -48,7 +47,7 @@ class ProblemSetServiceTest {
     when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy("user-1")));
 
-    String title = service.changeProblemSetTitle("user-1", "enc", new ChangeTitleRequest("new"));
+    String title = service.changeProblemSetTitle("user-1", "enc", "new");
 
     assertThat(title).isEqualTo("new");
   }
@@ -59,8 +58,7 @@ class ProblemSetServiceTest {
     when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy("owner")));
 
-    assertThatThrownBy(
-            () -> service.changeProblemSetTitle("intruder", "enc", new ChangeTitleRequest("x")))
+    assertThatThrownBy(() -> service.changeProblemSetTitle("intruder", "enc", "x"))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
   }
@@ -71,8 +69,7 @@ class ProblemSetServiceTest {
     when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy(null)));
 
-    assertThatThrownBy(
-            () -> service.changeProblemSetTitle("user-1", "enc", new ChangeTitleRequest("x")))
+    assertThatThrownBy(() -> service.changeProblemSetTitle("user-1", "enc", "x"))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
   }

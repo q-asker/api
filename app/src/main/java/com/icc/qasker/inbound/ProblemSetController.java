@@ -1,6 +1,5 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.quizset.dto.ferequest.ChangeTitleRequest;
 import com.icc.qasker.domain.quizset.usecase.ChangeProblemSetTitleUseCase;
 import com.icc.qasker.domain.quizset.usecase.ChangeProblemSetTitleUseCase.ChangeTitleResponse;
 import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase;
@@ -10,6 +9,7 @@ import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase.Reg
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.ChangeTitleRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -39,7 +39,8 @@ public class ProblemSetController {
       @UserId String userId,
       @PathVariable("id") String problemSetId,
       @Valid @RequestBody ChangeTitleRequest request) {
-    return ResponseEntity.ok(changeProblemSetTitleUseCase.invoke(userId, problemSetId, request));
+    return ResponseEntity.ok(
+        changeProblemSetTitleUseCase.invoke(userId, problemSetId, request.title()));
   }
 
   @Operation(summary = "문제세트를 가져온다")

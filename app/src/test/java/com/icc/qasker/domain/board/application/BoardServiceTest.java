@@ -8,7 +8,6 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.auth.application.UserService;
 import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import com.icc.qasker.domain.board.model.Board;
 import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.model.Reply;
@@ -246,7 +245,7 @@ class BoardServiceTest {
     @Test
     @DisplayName("userId=null → UNAUTHORIZED 예외")
     void nullUserId_unauthorized() {
-      assertThatThrownBy(() -> boardService.createPost(new PostRequest("제목", "내용"), null))
+      assertThatThrownBy(() -> boardService.createPost("제목", "내용", null))
           .isInstanceOf(CustomException.class)
           .hasMessageContaining(ExceptionMessage.UNAUTHORIZED.getMessage());
     }
@@ -254,7 +253,7 @@ class BoardServiceTest {
     @Test
     @DisplayName("정상 저장 — boardRepository.save가 호출된다")
     void success() {
-      boardService.createPost(new PostRequest("제목", "내용"), "user1");
+      boardService.createPost("제목", "내용", "user1");
 
       verify(boardRepository).save(any(Board.class));
     }
@@ -264,12 +263,10 @@ class BoardServiceTest {
   @DisplayName("updatePost — 게시글 수정")
   class UpdatePost {
 
-    private final PostRequest updateRequest = new PostRequest("수정제목", "수정내용");
-
     @Test
     @DisplayName("userId=null → UNAUTHORIZED 예외")
     void nullUserId_unauthorized() {
-      assertThatThrownBy(() -> boardService.updatePost(1L, updateRequest, null))
+      assertThatThrownBy(() -> boardService.updatePost(1L, "수정제목", "수정내용", null))
           .isInstanceOf(CustomException.class)
           .hasMessageContaining(ExceptionMessage.UNAUTHORIZED.getMessage());
     }
@@ -279,7 +276,7 @@ class BoardServiceTest {
     void updateLog_notEnoughAccess() {
       when(boardRepository.findById(2L)).thenReturn(Optional.of(updateLogBoard("admin1")));
 
-      assertThatThrownBy(() -> boardService.updatePost(2L, updateRequest, "admin1"))
+      assertThatThrownBy(() -> boardService.updatePost(2L, "수정제목", "수정내용", "admin1"))
           .isInstanceOf(CustomException.class)
           .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
     }
@@ -291,7 +288,7 @@ class BoardServiceTest {
       board.changeStatus(BoardStatus.ANSWERED);
       when(boardRepository.findById(1L)).thenReturn(Optional.of(board));
 
-      assertThatThrownBy(() -> boardService.updatePost(1L, updateRequest, "user1"))
+      assertThatThrownBy(() -> boardService.updatePost(1L, "수정제목", "수정내용", "user1"))
           .isInstanceOf(CustomException.class)
           .hasMessageContaining(ExceptionMessage.ALREADY_ANSWERED.getMessage());
     }
@@ -301,7 +298,7 @@ class BoardServiceTest {
     void nonOwner_notEnoughAccess() {
       when(boardRepository.findById(1L)).thenReturn(Optional.of(inquiryBoard("user1")));
 
-      assertThatThrownBy(() -> boardService.updatePost(1L, updateRequest, "other-user"))
+      assertThatThrownBy(() -> boardService.updatePost(1L, "수정제목", "수정내용", "other-user"))
           .isInstanceOf(CustomException.class)
           .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
     }
@@ -312,7 +309,7 @@ class BoardServiceTest {
       Board board = inquiryBoard("user1");
       when(boardRepository.findById(1L)).thenReturn(Optional.of(board));
 
-      boardService.updatePost(1L, updateRequest, "user1");
+      boardService.updatePost(1L, "수정제목", "수정내용", "user1");
 
       assertThat(board.getTitle()).isEqualTo("수정제목");
       assertThat(board.getContent()).isEqualTo("수정내용");

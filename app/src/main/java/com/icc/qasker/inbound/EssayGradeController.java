@@ -1,11 +1,11 @@
 package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.EssayGradeRequest;
 import com.icc.qasker.domain.quizhistory.usecase.GradeEssayUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.request.EssayGradeRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

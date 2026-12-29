@@ -4,13 +4,12 @@ import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ferequest.GradeRequest;
-import com.icc.qasker.domain.quizset.dto.ferequest.GradeRequest.GradeAnswer;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader;
 import com.icc.qasker.util.HashUtil;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +27,9 @@ public class GradeService {
   private final HashUtil hashUtil;
 
   /** 문항 번호 → 채점 결과. 순서는 세트의 문항 순서를 따른다. */
-  public Map<Integer, RealBlankGrader.GradeOutcome> grade(GradeRequest request) {
-    Long problemSetId = hashUtil.decode(request.problemSetId());
+  public Map<Integer, RealBlankGrader.GradeOutcome> grade(
+      String encodedProblemSetId, List<SubmittedAnswer> answers) {
+    Long problemSetId = hashUtil.decode(encodedProblemSetId);
     ProblemSetSummary summary =
         problemSetReadService
             .findProblemSetById(problemSetId)
@@ -39,10 +39,10 @@ public class GradeService {
     }
 
     Map<Integer, String> inputByNumber =
-        request.answers().stream()
+        answers.stream()
             .collect(
                 Collectors.toMap(
-                    GradeAnswer::number, a -> a.textAnswer() == null ? "" : a.textAnswer()));
+                    SubmittedAnswer::number, a -> a.textAnswer() == null ? "" : a.textAnswer()));
 
     Map<Integer, RealBlankGrader.GradeOutcome> outcomes = new LinkedHashMap<>();
     for (ProblemDetail problem : problemSetReadService.findProblemsByProblemSetId(problemSetId)) {

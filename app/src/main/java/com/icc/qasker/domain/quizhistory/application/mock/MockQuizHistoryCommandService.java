@@ -1,8 +1,7 @@
 package com.icc.qasker.domain.quizhistory.application.mock;
 
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryCommandService;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.InitHistoryRequest;
-import com.icc.qasker.domain.quizhistory.dto.ferequest.SaveHistoryRequest;
+import com.icc.qasker.domain.quizhistory.application.SaveHistoryCommand;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
@@ -41,13 +40,13 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
   }
 
   @Override
-  public String initHistory(String userId, InitHistoryRequest request) {
-    return selfCleanWrite(userId, request.title());
+  public String initHistory(String userId, String encodedProblemSetId, String title) {
+    return selfCleanWrite(userId, title);
   }
 
   @Override
-  public String saveHistory(String userId, SaveHistoryRequest request) {
-    return selfCleanWrite(userId, request.title());
+  public String saveHistory(String userId, SaveHistoryCommand command) {
+    return selfCleanWrite(userId, command.title());
   }
 
   @Override

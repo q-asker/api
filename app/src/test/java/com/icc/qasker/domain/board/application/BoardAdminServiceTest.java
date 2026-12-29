@@ -7,7 +7,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.board.dto.request.PostRequest;
 import com.icc.qasker.domain.board.model.Board;
 import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.repository.BoardRepository;
@@ -86,8 +85,7 @@ class BoardAdminServiceTest {
     void nonUpdateLog_notEnoughAccess() {
       when(boardRepository.findById(1L)).thenReturn(Optional.of(inquiryBoard()));
 
-      assertThatThrownBy(
-              () -> boardAdminService.updateUpdateLog(1L, new PostRequest("제목", "내용"), "admin1"))
+      assertThatThrownBy(() -> boardAdminService.updateUpdateLog(1L, "제목", "내용", "admin1"))
           .isInstanceOf(CustomException.class)
           .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
     }
@@ -98,7 +96,7 @@ class BoardAdminServiceTest {
       Board board = updateLogBoard();
       when(boardRepository.findById(2L)).thenReturn(Optional.of(board));
 
-      boardAdminService.updateUpdateLog(2L, new PostRequest("새제목", "새내용"), "admin1");
+      boardAdminService.updateUpdateLog(2L, "새제목", "새내용", "admin1");
 
       assertThat(board.getTitle()).isEqualTo("새제목");
       assertThat(board.getContent()).isEqualTo("새내용");

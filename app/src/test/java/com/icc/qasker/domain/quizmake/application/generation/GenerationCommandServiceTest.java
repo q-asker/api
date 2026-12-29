@@ -23,9 +23,8 @@ import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.adapter.AIServerAdapter;
-import com.icc.qasker.domain.quizmake.dto.ferequest.GenerationRequest;
-import com.icc.qasker.domain.quizmake.dto.ferequest.enums.Language;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress;
+import com.icc.qasker.domain.quizmake.model.Language;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
 import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
@@ -69,7 +68,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("REAL_BLANK 요청은 DB에는 REAL_BLANK 그대로 저장한다")
   void real_blank_request_persists_real_blank_to_db() {
-    GenerationRequest request = request(QuizType.REAL_BLANK);
+    GenerateQuizCommand request = request(QuizType.REAL_BLANK);
 
     service.triggerGeneration("user-1", request);
 
@@ -89,7 +88,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("문제 저장: saveProblem 호출마다 1..n 순차 번호를 부여한다")
   void save_problem_assigns_sequential_numbers() {
-    GenerationRequest request = request(QuizType.MULTIPLE);
+    GenerateQuizCommand request = request(QuizType.MULTIPLE);
     stubSink(2);
 
     service.triggerGeneration("user-1", request);
@@ -107,7 +106,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("문제 저장: 선택지 집합은 보존된다 (셔플은 오케스트레이터 책임으로 이관)")
   void save_problem_preserves_selection_set() {
-    GenerationRequest request = request(QuizType.MULTIPLE);
+    GenerateQuizCommand request = request(QuizType.MULTIPLE);
     stubSink(1);
 
     service.triggerGeneration("user-1", request);
@@ -125,7 +124,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("finalize: 생성 수가 0이면 FAILED 상태로 마감하고 에러를 기록한다")
   void finalize_marks_failed_when_nothing_generated() {
-    GenerationRequest request = request(QuizType.MULTIPLE);
+    GenerateQuizCommand request = request(QuizType.MULTIPLE);
     // streamRequest는 아무 문항도 전달하지 않는다(mock 기본 no-op) → generatedCount 0 → FAILED
 
     service.triggerGeneration("user-1", request);
@@ -137,7 +136,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("finalize: 생성 수가 요청 수와 같으면 COMPLETED + 성공 기록")
   void finalize_marks_completed_on_full_success() {
-    GenerationRequest request = request(QuizType.MULTIPLE); // quizCount=5
+    GenerateQuizCommand request = request(QuizType.MULTIPLE); // quizCount=5
     stubSink(5);
 
     service.triggerGeneration("user-1", request);
@@ -150,7 +149,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("finalize: 일부만 생성되면 COMPLETED + 부분 성공 기록")
   void finalize_marks_partial_success() {
-    GenerationRequest request = request(QuizType.MULTIPLE); // quizCount=5
+    GenerateQuizCommand request = request(QuizType.MULTIPLE); // quizCount=5
     stubSink(3);
 
     service.triggerGeneration("user-1", request);
@@ -163,7 +162,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("finalize: 스트림 예외 발생 시 FAILED 상태로 마감한다")
   void finalize_marks_failed_when_stream_throws() {
-    GenerationRequest request = request(QuizType.MULTIPLE);
+    GenerateQuizCommand request = request(QuizType.MULTIPLE);
     doThrow(new RuntimeException("boom")).when(aiServerAdapter).streamRequest(any());
 
     service.triggerGeneration("user-1", request);
@@ -205,7 +204,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("멱등: 같은 sessionId 재-POST(중복 제약 위반)는 예외 없이 무시하고 새 생성을 시작하지 않는다")
   void duplicate_session_repost_is_idempotent_noop() {
-    GenerationRequest request = request(QuizType.REAL_BLANK);
+    GenerateQuizCommand request = request(QuizType.REAL_BLANK);
     when(quizCommandService.initProblemSet(
             any(), any(), any(), anyInt(), any(), any(), any(), any(), any()))
         .thenThrow(new org.springframework.dao.DataIntegrityViolationException("dup sessionId"));
@@ -221,7 +220,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("진행 상황: 저장한 문항과 완료 상태를 폴링이 메모리에서 읽을 수 있다")
   void exposes_progress_without_db() {
-    GenerationRequest request = request(QuizType.MULTIPLE);
+    GenerateQuizCommand request = request(QuizType.MULTIPLE);
     stubSink(5);
 
     service.triggerGeneration("user-1", request);
@@ -239,7 +238,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("진행 상황: REAL_BLANK는 정답이 드러나는 선택지를 메모리에도 담지 않는다")
   void hides_real_blank_selections_in_progress() {
-    GenerationRequest request = request(QuizType.REAL_BLANK);
+    GenerateQuizCommand request = request(QuizType.REAL_BLANK);
     stubSink(5);
 
     service.triggerGeneration("user-1", request);
@@ -254,7 +253,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("진행 상황: 실패하면 사유가 메모리에도 반영된다")
   void exposes_failure_reason_without_db() {
-    GenerationRequest request = request(QuizType.MULTIPLE);
+    GenerateQuizCommand request = request(QuizType.MULTIPLE);
 
     service.triggerGeneration("user-1", request);
 
@@ -266,7 +265,7 @@ class GenerationCommandServiceTest {
   @Test
   @DisplayName("진행 상황: 마감 저장에 실패하면 메모리에서 비워 생성 중으로 남지 않는다")
   void discards_progress_when_finalize_fails() {
-    GenerationRequest request = request(QuizType.MULTIPLE);
+    GenerateQuizCommand request = request(QuizType.MULTIPLE);
     doThrow(new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND))
         .when(quizCommandService)
         .markFailed(anyLong(), any());
@@ -313,8 +312,8 @@ class GenerationCommandServiceTest {
         null);
   }
 
-  private GenerationRequest request(QuizType quizType) {
-    return new GenerationRequest(
+  private GenerateQuizCommand request(QuizType quizType) {
+    return new GenerateQuizCommand(
         null,
         UUID.randomUUID().toString(),
         "https://example.com/file.pdf",

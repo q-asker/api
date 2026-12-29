@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizset.dto.ferequest;
+package com.icc.qasker.inbound.request;
 
 import jakarta.validation.constraints.Size;
 
