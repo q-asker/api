@@ -95,4 +95,16 @@ public class Board extends CreatedAt {
       throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
     }
   }
+
+  /** 관리자 답변을 단다. 답변이 달린 글은 답변 완료가 된다. */
+  public Reply answerBy(String adminId, String content) {
+    this.status = BoardStatus.ANSWERED;
+    return Reply.builder().board(this).adminId(adminId).content(content).build();
+  }
+
+  public void ensureUpdateLog() {
+    if (category != BoardCategory.UPDATE_LOG) {
+      throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
+    }
+  }
 }

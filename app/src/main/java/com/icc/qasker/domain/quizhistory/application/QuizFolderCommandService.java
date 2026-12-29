@@ -2,6 +2,7 @@ package com.icc.qasker.domain.quizhistory.application;
 
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizhistory.model.FolderName;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
@@ -14,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class QuizFolderCommandService {
 
   private static final int MAX_FOLDERS = 100;
-  private static final int MAX_NAME_LENGTH = 50;
 
   private final QuizFolderRepository quizFolderRepository;
   private final QuizHistoryRepository quizHistoryRepository;
@@ -22,19 +22,19 @@ public class QuizFolderCommandService {
   @Transactional
   /** 이름을 검증·trim 해 폴더를 만들고 저장된 폴더를 돌려준다. */
   public QuizFolder createFolder(String userId, String name) {
-    String trimmed = validateName(name);
+    FolderName folderName = new FolderName(name);
     if (quizFolderRepository.countByUserId(userId) >= MAX_FOLDERS) {
       throw new CustomException(ExceptionMessage.FOLDER_LIMIT_EXCEEDED);
     }
-    QuizFolder folder = QuizFolder.builder().userId(userId).name(trimmed).build();
+    QuizFolder folder = QuizFolder.builder().userId(userId).name(folderName.value()).build();
     return quizFolderRepository.save(folder);
   }
 
   @Transactional
   public void renameFolder(String userId, long folderId, String name) {
-    String trimmed = validateName(name);
+    FolderName folderName = new FolderName(name);
     QuizFolder folder = loadOwnedFolder(userId, folderId);
-    folder.rename(trimmed);
+    folder.rename(folderName);
   }
 
   @Transactional
@@ -48,16 +48,5 @@ public class QuizFolderCommandService {
     return quizFolderRepository
         .findByIdAndUserId(folderId, userId)
         .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND));
-  }
-
-  private String validateName(String name) {
-    if (name == null) {
-      throw new CustomException(ExceptionMessage.FOLDER_NAME_INVALID);
-    }
-    String trimmed = name.trim();
-    if (trimmed.isEmpty() || trimmed.length() > MAX_NAME_LENGTH) {
-      throw new CustomException(ExceptionMessage.FOLDER_NAME_INVALID);
-    }
-    return trimmed;
   }
 }

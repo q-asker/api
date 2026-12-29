@@ -32,7 +32,7 @@ public class QuizFolder extends CreatedAt {
   @Column(nullable = false, length = 50)
   private String name;
 
-  public void rename(String name) {
-    this.name = name;
+  public void rename(FolderName name) {
+    this.name = name.value();
   }
 }

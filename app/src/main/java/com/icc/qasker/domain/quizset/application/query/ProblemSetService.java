@@ -25,10 +25,7 @@ public class ProblemSetService {
   @Transactional
   public String changeProblemSetTitle(String userId, long problemSetId, String title) {
     ProblemSet ps = getProblemSet(problemSetId);
-    if (ps.getUserId() == null || !ps.getUserId().equals(userId)) {
-      throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
-    }
-    ps.updateTitle(title);
+    ps.changeTitle(userId, title);
     return ps.getTitle();
   }
 }

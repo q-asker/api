@@ -1,5 +1,6 @@
 package com.icc.qasker.domain.quizset.model;
 
+import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.CreatedAt;
 import com.icc.qasker.domain.common.model.QuizType;
@@ -110,7 +111,11 @@ public class ProblemSet extends CreatedAt {
     return quizType == QuizType.REAL_BLANK;
   }
 
-  public void updateTitle(String title) {
+  /** 소유자만 제목을 바꿀 수 있다. 소유자가 없는 세트는 아무도 바꾸지 못한다. */
+  public void changeTitle(String userId, String title) {
+    if (this.userId == null || !this.userId.equals(userId)) {
+      throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
+    }
     this.title = title;
   }
 }

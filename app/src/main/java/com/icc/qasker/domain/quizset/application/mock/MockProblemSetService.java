@@ -49,7 +49,7 @@ public class MockProblemSetService extends ProblemSetService {
             .fileUrl("mock")
             .build();
     problemSetRepository.save(throwaway); // INSERT (IDENTITY → 즉시 발화)
-    throwaway.updateTitle(title);
+    throwaway.changeTitle(userId, title);
     problemSetRepository.saveAndFlush(throwaway); // UPDATE flush → 트레이스
     // 자기정리: 롤백으로 INSERT·UPDATE 를 되돌린다(트레이스엔 남고 DB엔 안 남음).
     TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
