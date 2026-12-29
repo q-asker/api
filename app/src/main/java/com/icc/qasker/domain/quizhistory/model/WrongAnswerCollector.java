@@ -1,8 +1,8 @@
 package com.icc.qasker.domain.quizhistory.model;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemLineage;
+import com.icc.qasker.domain.quizset.dto.ProblemDetail;
+import com.icc.qasker.domain.quizset.dto.ProblemLineage;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;

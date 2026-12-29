@@ -26,7 +26,7 @@ import com.icc.qasker.domain.quizmake.adapter.AIServerAdapter;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress;
 import com.icc.qasker.domain.quizmake.model.Language;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
-import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;

@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.ai.dto;
+package com.icc.qasker.outbound.gemini.response;
 
 /** 파일 업로드 응답 매핑. */
 public record GeminiFileUploadResponse(FileMetadata file) {

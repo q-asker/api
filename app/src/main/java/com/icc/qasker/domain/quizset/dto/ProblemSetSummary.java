@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizset.dto.readonly;
+package com.icc.qasker.domain.quizset.dto;
 
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.model.ProblemSetOrigin;

@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizset.dto.readonly;
+package com.icc.qasker.domain.quizset.dto;
 
 import java.util.List;
 

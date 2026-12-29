@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.auth.application;
 
-import com.icc.qasker.domain.auth.dto.response.UserInfoResponse;
+import com.icc.qasker.domain.auth.dto.UserInfoResponse;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.repository.UserRepository;
 import com.icc.qasker.domain.common.error.CustomException;

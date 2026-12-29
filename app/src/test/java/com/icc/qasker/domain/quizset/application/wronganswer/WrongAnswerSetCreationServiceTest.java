@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizset.dto.ProblemLineage;
 import com.icc.qasker.domain.quizset.dto.WrongAnswerSetCreation;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemLineage;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemId;

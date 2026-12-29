@@ -4,7 +4,7 @@ import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryQueryService;
 import com.icc.qasker.domain.quizhistory.model.HistoryScope;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.ProblemSetOrigin;
 import java.time.Instant;
 import java.util.List;

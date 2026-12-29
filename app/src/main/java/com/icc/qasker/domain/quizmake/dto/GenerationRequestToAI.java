@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizmake.dto.airequest;
+package com.icc.qasker.domain.quizmake.dto;
 
 import com.icc.qasker.domain.common.model.QuizType;
 import java.util.List;

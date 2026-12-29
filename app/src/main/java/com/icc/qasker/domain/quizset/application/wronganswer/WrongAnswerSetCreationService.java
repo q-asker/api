@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizset.application.wronganswer;
 
+import com.icc.qasker.domain.quizset.dto.ProblemLineage;
 import com.icc.qasker.domain.quizset.dto.WrongAnswerSetCreation;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemLineage;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemId;

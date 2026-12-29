@@ -1,10 +1,10 @@
-package com.icc.qasker.domain.quizset.dto.airesponse;
+package com.icc.qasker.domain.quizset.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.AISelection;
-import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

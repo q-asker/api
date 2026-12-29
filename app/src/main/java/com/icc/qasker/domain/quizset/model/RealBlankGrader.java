@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.quizset.model;
 
-import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
+import com.icc.qasker.domain.quizset.dto.SelectionDetail;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;

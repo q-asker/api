@@ -16,7 +16,7 @@ import com.icc.qasker.domain.quizhistory.model.WrongAnswerSetResult.EmptyReason;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

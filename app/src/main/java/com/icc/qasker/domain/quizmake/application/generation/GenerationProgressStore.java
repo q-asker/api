@@ -7,7 +7,7 @@ import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress.GeneratedProblem;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress.GeneratedSelection;
-import com.icc.qasker.domain.quizset.dto.airesponse.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import java.time.Duration;

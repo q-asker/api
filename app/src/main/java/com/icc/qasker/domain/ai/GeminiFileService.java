@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.ai;
 
-import com.icc.qasker.domain.ai.dto.GeminiFileUploadResponse.FileMetadata;
+import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import java.nio.file.Path;
 
 public interface GeminiFileService {

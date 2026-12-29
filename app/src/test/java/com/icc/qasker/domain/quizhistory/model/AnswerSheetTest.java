@@ -3,8 +3,8 @@ package com.icc.qasker.domain.quizhistory.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
+import com.icc.qasker.domain.quizset.dto.ProblemDetail;
+import com.icc.qasker.domain.quizset.dto.SelectionDetail;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

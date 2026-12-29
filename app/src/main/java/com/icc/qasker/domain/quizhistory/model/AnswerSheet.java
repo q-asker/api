@@ -1,8 +1,8 @@
 package com.icc.qasker.domain.quizhistory.model;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
+import com.icc.qasker.domain.quizset.dto.ProblemDetail;
+import com.icc.qasker.domain.quizset.dto.SelectionDetail;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader;
 import java.util.List;
 import java.util.Map;

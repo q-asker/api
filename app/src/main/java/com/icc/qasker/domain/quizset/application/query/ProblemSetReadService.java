@@ -1,8 +1,8 @@
 package com.icc.qasker.domain.quizset.application.query;
 
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
-import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
+import com.icc.qasker.domain.quizset.dto.ProblemDetail;
+import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.dto.SelectionDetail;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;

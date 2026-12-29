@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizset.dto.airesponse;
+package com.icc.qasker.domain.quizset.dto;
 
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.AISelection;
