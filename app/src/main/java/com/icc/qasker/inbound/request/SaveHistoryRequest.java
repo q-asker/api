@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.request;
 
-import com.icc.qasker.domain.quizhistory.application.SaveHistoryCommand;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
+import com.icc.qasker.domain.quizhistory.usecase.SaveHistoryUseCase;
 import com.icc.qasker.util.HashUtil;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -15,11 +15,12 @@ public record SaveHistoryRequest(
     int score,
     String totalTime) {
 
-  public SaveHistoryCommand toCommand(HashUtil hashUtil) {
+  public SaveHistoryUseCase.Input toInput(String userId, HashUtil hashUtil) {
     List<AnswerSnapshot> answers =
         userAnswers.stream()
             .map(a -> new AnswerSnapshot(a.number(), a.userAnswer(), a.inReview(), a.textAnswer()))
             .toList();
-    return new SaveHistoryCommand(hashUtil.decode(problemSetId), title, answers, score, totalTime);
+    return new SaveHistoryUseCase.Input(
+        userId, hashUtil.decode(problemSetId), title, answers, score, totalTime);
   }
 }

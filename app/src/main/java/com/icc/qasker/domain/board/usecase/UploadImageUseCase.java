@@ -12,9 +12,17 @@ public class UploadImageUseCase {
 
   private final ObjectStorageService objectStorageService;
 
-  public String invoke(
-      InputStream inputStream, long contentLength, String contentType, String originalFileName) {
-    return objectStorageService.uploadImage(
-        inputStream, contentLength, contentType, originalFileName);
+  public Output invoke(Input input) {
+    return new Output(
+        objectStorageService.uploadImage(
+            input.inputStream(),
+            input.contentLength(),
+            input.contentType(),
+            input.originalFileName()));
   }
+
+  public record Input(
+      InputStream inputStream, long contentLength, String contentType, String originalFileName) {}
+
+  public record Output(String imageUrl) {}
 }

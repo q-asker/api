@@ -41,7 +41,7 @@ public class GenerationController {
   @ResponseStatus(HttpStatus.ACCEPTED)
   public void generateQuiz(
       @UserId String userId, @Valid @RequestBody GenerationRequest generationRequest) {
-    generateQuizUseCase.invoke(userId, generationRequest.toCommand());
+    generateQuizUseCase.invoke(generationRequest.toInput(userId));
   }
 
   @Operation(summary = "세션의 생성 상태와 after 번호 뒤에 생성된 문제를 조회한다")
@@ -53,6 +53,8 @@ public class GenerationController {
         .cacheControl(CacheControl.noStore())
         .body(
             GenerationProgressResponse.from(
-                getGenerationProgressUseCase.invoke(sessionId, after), hashUtil));
+                getGenerationProgressUseCase.invoke(
+                    new GetGenerationProgressUseCase.Input(sessionId, after)),
+                hashUtil));
   }
 }

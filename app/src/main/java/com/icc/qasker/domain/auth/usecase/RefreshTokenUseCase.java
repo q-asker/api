@@ -12,7 +12,16 @@ public class RefreshTokenUseCase {
 
   private final TokenRotationService tokenRotationService;
 
-  public RotatedTokens invoke(String refreshToken) {
-    return tokenRotationService.rotateTokens(refreshToken);
+  public Output invoke(Input input) {
+    return Output.from(tokenRotationService.rotateTokens(input.refreshToken()));
+  }
+
+  public record Input(String refreshToken) {}
+
+  public record Output(String accessToken, String refreshToken) {
+
+    private static Output from(RotatedTokens tokens) {
+      return new Output(tokens.accessToken(), tokens.refreshToken());
+    }
   }
 }

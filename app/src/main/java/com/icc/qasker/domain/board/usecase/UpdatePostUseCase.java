@@ -11,7 +11,9 @@ public class UpdatePostUseCase {
 
   private final BoardService boardService;
 
-  public void invoke(Long boardId, String title, String content, String userId) {
-    boardService.updatePost(boardId, title, content, userId);
+  public void invoke(Input input) {
+    boardService.updatePost(input.boardId(), input.title(), input.content(), input.userId());
   }
+
+  public record Input(Long boardId, String title, String content, String userId) {}
 }

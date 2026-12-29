@@ -13,7 +13,19 @@ public class CheckHistoryUseCase {
 
   private final QuizHistoryQueryService quizHistoryQueryService;
 
-  public Optional<QuizHistory> invoke(String userId, long problemSetId) {
-    return quizHistoryQueryService.findHistory(userId, problemSetId);
+  public Output invoke(Input input) {
+    return Output.from(quizHistoryQueryService.findHistory(input.userId(), input.problemSetId()));
+  }
+
+  public record Input(String userId, long problemSetId) {}
+
+  /** 기록이 없으면 historyId 와 title 은 null 이다. */
+  public record Output(boolean exists, Long historyId, String title) {
+
+    private static Output from(Optional<QuizHistory> history) {
+      return history
+          .map(h -> new Output(true, h.getId(), h.getTitle()))
+          .orElse(new Output(false, null, null));
+    }
   }
 }

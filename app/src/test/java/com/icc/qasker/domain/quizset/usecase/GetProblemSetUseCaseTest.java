@@ -11,7 +11,6 @@ import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.model.Selection;
-import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.ProblemSetDetail;
 import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.Question;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +34,7 @@ class GetProblemSetUseCaseTest {
   void maps_set_fields() {
     givenSet(QuizType.MULTIPLE);
 
-    ProblemSetDetail response = useCase.invoke(10L);
+    GetProblemSetUseCase.Output response = useCase.invoke(new GetProblemSetUseCase.Input(10L));
 
     assertThat(response.sessionId()).isEqualTo("sess-1");
     assertThat(response.problemSetId()).isEqualTo(10L);
@@ -50,7 +49,7 @@ class GetProblemSetUseCaseTest {
   void maps_question_fields() {
     givenSet(QuizType.MULTIPLE);
 
-    Question quiz = useCase.invoke(10L).questions().get(0);
+    Question quiz = useCase.invoke(new GetProblemSetUseCase.Input(10L)).questions().get(0);
 
     assertThat(quiz.number()).isEqualTo(3);
     assertThat(quiz.title()).isEqualTo("문항 제목");
@@ -67,7 +66,8 @@ class GetProblemSetUseCaseTest {
   void hides_selections_for_real_blank() {
     givenSet(QuizType.REAL_BLANK);
 
-    assertThat(useCase.invoke(10L).questions().get(0).selections()).isEmpty();
+    assertThat(useCase.invoke(new GetProblemSetUseCase.Input(10L)).questions().get(0).selections())
+        .isEmpty();
   }
 
   private void givenSet(QuizType type) {

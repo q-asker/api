@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound.response;
 
-import com.icc.qasker.domain.ai.model.EssayGradingResult;
+import com.icc.qasker.domain.quizhistory.usecase.GradeEssayUseCase;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
@@ -8,7 +8,7 @@ import java.util.List;
 public record EssayGradingResponse(
     List<ElementScore> elementScores, int totalScore, int maxScore, String overallFeedback) {
 
-  public static EssayGradingResponse from(EssayGradingResult result) {
+  public static EssayGradingResponse from(GradeEssayUseCase.Output result) {
     return new EssayGradingResponse(
         result.elementScores().stream()
             .map(

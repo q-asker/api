@@ -46,7 +46,7 @@ public class QuizFolderController {
   public ResponseEntity<FolderResponse> createFolder(
       @UserId String userId, @RequestBody CreateFolderRequest request) {
     FolderResponse response =
-        FolderResponse.from(createFolderUseCase.invoke(userId, request.name()), hashUtil);
+        FolderResponse.from(createFolderUseCase.invoke(request.toInput(userId)), hashUtil);
     return ResponseEntity.status(HttpStatus.CREATED).body(response);
   }
 
@@ -58,7 +58,7 @@ public class QuizFolderController {
       @UserId String userId,
       @PathVariable String folderId,
       @RequestBody RenameFolderRequest request) {
-    renameFolderUseCase.invoke(userId, hashUtil.decode(folderId), request.name());
+    renameFolderUseCase.invoke(request.toInput(userId, folderId, hashUtil));
   }
 
   @Operation(summary = "폴더를 삭제한다 (소속 기록은 미분류로 이동)")
@@ -66,12 +66,14 @@ public class QuizFolderController {
   @DeleteMapping("/{folderId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteFolder(@UserId String userId, @PathVariable String folderId) {
-    deleteFolderUseCase.invoke(userId, hashUtil.decode(folderId));
+    deleteFolderUseCase.invoke(new DeleteFolderUseCase.Input(userId, hashUtil.decode(folderId)));
   }
 
   @Operation(summary = "내 폴더 목록과 폴더별/미분류 기록 수를 조회한다")
   @GetMapping
   public ResponseEntity<FolderListResponse> getFolders(@UserId String userId) {
-    return ResponseEntity.ok(FolderListResponse.from(getFoldersUseCase.invoke(userId), hashUtil));
+    return ResponseEntity.ok(
+        FolderListResponse.from(
+            getFoldersUseCase.invoke(new GetFoldersUseCase.Input(userId)), hashUtil));
   }
 }

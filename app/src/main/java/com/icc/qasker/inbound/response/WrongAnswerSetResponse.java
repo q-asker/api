@@ -3,6 +3,7 @@ package com.icc.qasker.inbound.response;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.model.WrongAnswerSetResult;
 import com.icc.qasker.domain.quizhistory.model.WrongAnswerSetResult.EmptyReason;
+import com.icc.qasker.domain.quizhistory.usecase.CreateWrongAnswerSetsUseCase;
 import com.icc.qasker.util.HashUtil;
 import java.util.List;
 
@@ -14,7 +15,8 @@ public record WrongAnswerSetResponse(
     List<QuizType> failedTypes,
     EmptyReason emptyReason) {
 
-  public static WrongAnswerSetResponse from(WrongAnswerSetResult result, HashUtil hashUtil) {
+  public static WrongAnswerSetResponse from(
+      CreateWrongAnswerSetsUseCase.Output result, HashUtil hashUtil) {
     return new WrongAnswerSetResponse(
         result.createdSets().stream().map(set -> CreatedSet.from(set, hashUtil)).toList(),
         result.excludedEssayCount(),

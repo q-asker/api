@@ -16,9 +16,9 @@ public class GetFoldersUseCase {
   private final QuizFolderQueryService quizFolderQueryService;
 
   @Transactional(readOnly = true)
-  public FolderList invoke(String userId) {
-    List<QuizFolder> folders = quizFolderQueryService.findFolders(userId);
-    Map<Long, Long> countMap = quizFolderQueryService.countHistoriesByFolder(userId);
+  public Output invoke(Input input) {
+    List<QuizFolder> folders = quizFolderQueryService.findFolders(input.userId());
+    Map<Long, Long> countMap = quizFolderQueryService.countHistoriesByFolder(input.userId());
 
     List<FolderSummary> summaries =
         folders.stream()
@@ -27,12 +27,14 @@ public class GetFoldersUseCase {
                     new FolderSummary(f.getId(), f.getName(), countMap.getOrDefault(f.getId(), 0L)))
             .toList();
 
-    long unclassifiedCount = quizFolderQueryService.countUnclassifiedHistories(userId);
-    return new FolderList(summaries, unclassifiedCount);
+    long unclassifiedCount = quizFolderQueryService.countUnclassifiedHistories(input.userId());
+    return new Output(summaries, unclassifiedCount);
   }
 
+  public record Input(String userId) {}
+
   /** 폴더 목록. unclassifiedCount는 어느 폴더에도 속하지 않은 기록 수(미분류). */
-  public record FolderList(List<FolderSummary> folders, long unclassifiedCount) {}
+  public record Output(List<FolderSummary> folders, long unclassifiedCount) {}
 
   /** 폴더 목록 항목. count는 해당 폴더에 속한 기록 수. */
   public record FolderSummary(Long folderId, String name, long count) {}

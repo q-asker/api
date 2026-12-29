@@ -10,7 +10,6 @@ import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressReader;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressStore;
-import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase.NewProblems;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizQueryService;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
@@ -49,7 +48,8 @@ class GetGenerationProgressUseCaseTest {
     givenSet(GenerationStatus.GENERATING, QuizType.OX);
     when(problemRepository.findRemainingProblems(7L, 3)).thenReturn(List.of(problem(4)));
 
-    NewProblems response = useCase.invoke("sess", 3);
+    GetGenerationProgressUseCase.Output response =
+        useCase.invoke(new GetGenerationProgressUseCase.Input("sess", 3));
 
     assertThat(response.problemSetId()).isEqualTo(7L);
     assertThat(response.status()).isEqualTo(GenerationStatus.GENERATING);
@@ -74,18 +74,24 @@ class GetGenerationProgressUseCaseTest {
     givenSet(GenerationStatus.GENERATING, QuizType.REAL_BLANK);
     when(problemRepository.findRemainingProblems(7L, 0)).thenReturn(List.of(problem(1)));
 
-    assertThat(useCase.invoke("sess", 0).problems().get(0).selections()).isEmpty();
+    assertThat(
+            useCase
+                .invoke(new GetGenerationProgressUseCase.Input("sess", 0))
+                .problems()
+                .get(0)
+                .selections())
+        .isEmpty();
   }
 
   @Test
   @DisplayName("실패한 세트는 저장된 사유를, 사유가 없으면 기본 실패 문구를 돌려준다")
   void returns_failure_reason() {
     ProblemSet set = givenSet(GenerationStatus.FAILED, QuizType.OX);
-    assertThat(useCase.invoke("sess", 0).errorMessage())
+    assertThat(useCase.invoke(new GetGenerationProgressUseCase.Input("sess", 0)).errorMessage())
         .isEqualTo(ExceptionMessage.AI_GENERATION_FAILED.getMessage());
 
     set.failGeneration(ExceptionMessage.UPLOADED_FILE_DELETED);
-    assertThat(useCase.invoke("sess", 0).errorMessage())
+    assertThat(useCase.invoke(new GetGenerationProgressUseCase.Input("sess", 0)).errorMessage())
         .isEqualTo(ExceptionMessage.UPLOADED_FILE_DELETED.getMessage());
   }
 
@@ -95,7 +101,8 @@ class GetGenerationProgressUseCaseTest {
     when(problemSetRepository.findFirstBySessionIdOrderByCreatedAtDesc("nope"))
         .thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> useCase.invoke("nope", 0)).isInstanceOf(CustomException.class);
+    assertThatThrownBy(() -> useCase.invoke(new GetGenerationProgressUseCase.Input("nope", 0)))
+        .isInstanceOf(CustomException.class);
   }
 
   private ProblemSet givenSet(GenerationStatus status, QuizType type) {

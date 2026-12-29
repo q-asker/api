@@ -13,7 +13,6 @@ import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase;
-import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase.ProblemSetExplanation;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,7 +54,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of());
     when(problemSetRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> useCase.invoke(1L))
+    assertThatThrownBy(() -> useCase.invoke(new GetExplanationUseCase.Input(1L)))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.PROBLEM_SET_NOT_FOUND.getMessage());
   }
@@ -66,7 +65,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of());
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setWithFileUrl()));
 
-    assertThatThrownBy(() -> useCase.invoke(1L))
+    assertThatThrownBy(() -> useCase.invoke(new GetExplanationUseCase.Input(1L)))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.PROBLEM_NOT_FOUND.getMessage());
   }
@@ -88,7 +87,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(readySet));
 
-    ProblemSetExplanation response = useCase.invoke(1L);
+    GetExplanationUseCase.Output response = useCase.invoke(new GetExplanationUseCase.Input(1L));
 
     assertThat(response.generationStatus())
         .isEqualTo(com.icc.qasker.domain.quizset.model.GenerationStatus.GENERATING);
@@ -112,7 +111,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(generatingSet));
 
-    ProblemSetExplanation response = useCase.invoke(1L);
+    GetExplanationUseCase.Output response = useCase.invoke(new GetExplanationUseCase.Input(1L));
 
     assertThat(response.results().get(0).explanation()).isEqualTo("해설 준비 중입니다. 잠시 후 기다려 주세요.");
   }
@@ -124,7 +123,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setWithFileUrl()));
 
-    ProblemSetExplanation response = useCase.invoke(1L);
+    GetExplanationUseCase.Output response = useCase.invoke(new GetExplanationUseCase.Input(1L));
 
     assertThat(response.generationStatus())
         .isEqualTo(com.icc.qasker.domain.quizset.model.GenerationStatus.COMPLETED);
@@ -139,7 +138,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setWithFileUrl()));
 
-    ProblemSetExplanation response = useCase.invoke(1L);
+    GetExplanationUseCase.Output response = useCase.invoke(new GetExplanationUseCase.Input(1L));
 
     assertThat(response.results()).hasSize(1);
     assertThat(response.results().get(0).explanation()).isEqualTo("해설 없음");

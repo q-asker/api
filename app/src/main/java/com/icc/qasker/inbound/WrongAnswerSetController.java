@@ -42,8 +42,7 @@ public class WrongAnswerSetController {
       @Valid @RequestBody CreateWrongAnswerSetRequest request) {
     return ResponseEntity.ok(
         WrongAnswerSetResponse.from(
-            createWrongAnswerSetsUseCase.invoke(
-                userId, hashUtil.decode(request.folderId()), idempotencyKey),
+            createWrongAnswerSetsUseCase.invoke(request.toInput(userId, idempotencyKey, hashUtil)),
             hashUtil));
   }
 }

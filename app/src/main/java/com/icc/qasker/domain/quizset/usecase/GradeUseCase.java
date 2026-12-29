@@ -15,8 +15,14 @@ public class GradeUseCase {
 
   private final GradeService gradeService;
 
-  /** 문항 번호 → 채점 결과. 순서는 세트의 문항 순서를 따른다. */
-  public Map<Integer, GradeOutcome> invoke(long problemSetId, List<SubmittedAnswer> answers) {
-    return gradeService.grade(problemSetId, answers);
+  public Output invoke(Input input) {
+    return new Output(gradeService.grade(input.problemSetId(), input.answers()));
   }
+
+  public record Input(long problemSetId, List<SubmittedAnswer> answers) {}
+
+  /**
+   * @param outcomes 문항 번호 → 채점 결과. 순서는 세트의 문항 순서를 따른다.
+   */
+  public record Output(Map<Integer, GradeOutcome> outcomes) {}
 }

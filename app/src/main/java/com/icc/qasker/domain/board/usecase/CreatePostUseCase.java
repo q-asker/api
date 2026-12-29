@@ -11,7 +11,9 @@ public class CreatePostUseCase {
 
   private final BoardService boardService;
 
-  public void invoke(String title, String content, String userId) {
-    boardService.createPost(title, content, userId);
+  public void invoke(Input input) {
+    boardService.createPost(input.title(), input.content(), input.userId());
   }
+
+  public record Input(String title, String content, String userId) {}
 }

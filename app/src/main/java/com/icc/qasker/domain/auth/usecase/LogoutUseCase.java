@@ -11,7 +11,9 @@ public class LogoutUseCase {
 
   private final LogoutService logoutService;
 
-  public void invoke(String refreshToken) {
-    logoutService.logout(refreshToken);
+  public void invoke(Input input) {
+    logoutService.logout(input.refreshToken());
   }
+
+  public record Input(String refreshToken) {}
 }

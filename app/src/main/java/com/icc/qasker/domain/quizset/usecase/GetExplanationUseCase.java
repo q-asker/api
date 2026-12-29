@@ -19,9 +19,9 @@ public class GetExplanationUseCase {
   private final ExplanationService explanationService;
 
   @Transactional(readOnly = true)
-  public ProblemSetExplanation invoke(long problemSetId) {
-    List<Problem> problems = explanationService.findProblemsWithExplanation(problemSetId);
-    ProblemSet problemSet = explanationService.getProblemSet(problemSetId);
+  public Output invoke(Input input) {
+    List<Problem> problems = explanationService.findProblemsWithExplanation(input.problemSetId());
+    ProblemSet problemSet = explanationService.getProblemSet(input.problemSetId());
     if (problems.isEmpty()) {
       throw new CustomException(ExceptionMessage.PROBLEM_NOT_FOUND);
     }
@@ -30,7 +30,7 @@ public class GetExplanationUseCase {
     List<ProblemExplanation> results =
         problems.stream().map(problem -> toProblemExplanation(problem, status)).toList();
 
-    return new ProblemSetExplanation(results, problemSet.getFileUrl(), status);
+    return new Output(results, problemSet.getFileUrl(), status);
   }
 
   /**
@@ -49,11 +49,13 @@ public class GetExplanationUseCase {
         problem.getId().getNumber(), explanation, problem.getReferencedPages());
   }
 
+  public record Input(long problemSetId) {}
+
   /**
    * 세트 전체 해설. 아직 진행 중(GENERATING)인데 해설이 없는 문항은 "해설 준비 중"으로, 생성이 종결(COMPLETED·FAILED)됐는데도 해설이 없는 문항은
    * "해설 없음"으로 표기된다.
    */
-  public record ProblemSetExplanation(
+  public record Output(
       List<ProblemExplanation> results, String fileUrl, GenerationStatus generationStatus) {}
 
   public record ProblemExplanation(int number, String explanation, List<Integer> referencedPages) {}

@@ -1,6 +1,7 @@
 package com.icc.qasker.inbound.response;
 
 import com.icc.qasker.domain.quizset.application.bench.ExplanationReviewBench.Measurement;
+import com.icc.qasker.domain.quizset.usecase.RunProjectionBenchUseCase;
 import java.util.Map;
 
 /**
@@ -17,7 +18,8 @@ public record BenchProjectionRunResponse(
     long heapDeltaBytes,
     Map<String, Long> dbDelta) {
 
-  public static BenchProjectionRunResponse from(Measurement m) {
+  public static BenchProjectionRunResponse from(RunProjectionBenchUseCase.Output output) {
+    Measurement m = output.measurement();
     return new BenchProjectionRunResponse(
         m.iterations(),
         m.reviewedPerCall(),

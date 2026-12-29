@@ -14,7 +14,11 @@ public class RunBenchUseCase {
 
   private final ExplanationReviewBench explanationReviewBench;
 
-  public Measurement invoke(long setId, int iterations) {
-    return explanationReviewBench.run(setId, iterations);
+  public Output invoke(Input input) {
+    return new Output(explanationReviewBench.run(input.setId(), input.iterations()));
   }
+
+  public record Input(long setId, int iterations) {}
+
+  public record Output(Measurement measurement) {}
 }

@@ -24,10 +24,10 @@ public class GetPostsUseCase {
   private final UserService userService;
 
   @Transactional(readOnly = true)
-  public PostPage invoke(BoardCategory category, Pageable pageable) {
-    Page<Board> boards = boardService.findPosts(category, pageable);
+  public Output invoke(Input input) {
+    Page<Board> boards = boardService.findPosts(input.category(), input.pageable());
 
-    if (category == BoardCategory.UPDATE_LOG) {
+    if (input.category() == BoardCategory.UPDATE_LOG) {
       List<PostSummary> posts = boards.map(board -> toPost(board, null)).getContent();
       return toPage(boards, posts);
     }
@@ -56,8 +56,8 @@ public class GetPostsUseCase {
         board.getCategory().name());
   }
 
-  private static PostPage toPage(Page<Board> boards, List<PostSummary> posts) {
-    return new PostPage(
+  private static Output toPage(Page<Board> boards, List<PostSummary> posts) {
+    return new Output(
         posts,
         boards.getTotalElements(),
         boards.getTotalPages(),
@@ -65,7 +65,9 @@ public class GetPostsUseCase {
         boards.getNumber());
   }
 
-  public record PostPage(
+  public record Input(BoardCategory category, Pageable pageable) {}
+
+  public record Output(
       List<PostSummary> posts, long totalElements, int totalPages, int size, int number) {}
 
   public record PostSummary(

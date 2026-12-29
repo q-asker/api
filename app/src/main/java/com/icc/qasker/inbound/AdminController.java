@@ -52,7 +52,7 @@ public class AdminController {
   @Operation(summary = "여러 세트 품질 재검토를 일괄 요청한다(Pass 2, 비동기)")
   @PostMapping("/problem-sets/quality-review")
   public ResponseEntity<?> requestQualityReviewBulk(@RequestBody ReviewProblemSetsRequest request) {
-    requestQualityReviewBulkUseCase.invoke(request.setIds());
+    requestQualityReviewBulkUseCase.invoke(request.toQualityReviewInput());
     return ResponseEntity.accepted().build();
   }
 
@@ -60,7 +60,8 @@ public class AdminController {
   @GetMapping("/problem-sets/{setId}/quality-review")
   public ResponseEntity<QualityReviewResponse> getQualityReviewResult(@PathVariable Long setId) {
     return getQualityReviewResultUseCase
-        .invoke(setId)
+        .invoke(new GetQualityReviewResultUseCase.Input(setId))
+        .result()
         .map(QualityReviewResponse::from)
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.status(HttpStatus.NO_CONTENT).build());
@@ -71,7 +72,10 @@ public class AdminController {
   public ResponseEntity<List<ExplanationReviewResponse>> requestExplanationReview(
       @RequestBody ReviewProblemSetsRequest request) {
     return ResponseEntity.ok(
-        requestExplanationReviewUseCase.invoke(request.setIds()).stream()
+        requestExplanationReviewUseCase
+            .invoke(request.toExplanationReviewInput())
+            .reviews()
+            .stream()
             .map(ExplanationReviewResponse::from)
             .toList());
   }
@@ -80,7 +84,7 @@ public class AdminController {
   @PostMapping("/boards/update-logs")
   public ResponseEntity<?> createUpdateLog(
       @RequestBody PostRequest request, @UserId String userId) {
-    createUpdateLogUseCase.invoke(request.title(), request.content(), userId);
+    createUpdateLogUseCase.invoke(request.toCreateUpdateLogInput(userId));
     return ResponseEntity.ok().build();
   }
 
@@ -88,7 +92,7 @@ public class AdminController {
   @PutMapping("/boards/update-logs/{boardId}")
   public ResponseEntity<?> updateUpdateLog(
       @PathVariable Long boardId, @Valid @RequestBody PostRequest request, @UserId String userId) {
-    updateUpdateLogUseCase.invoke(boardId, request.title(), request.content(), userId);
+    updateUpdateLogUseCase.invoke(request.toUpdateUpdateLogInput(boardId, userId));
     return ResponseEntity.ok().build();
   }
 
@@ -96,7 +100,7 @@ public class AdminController {
   @PostMapping("/boards/{boardId}/replies")
   public ResponseEntity<?> reply(
       @RequestBody ReplyRequest replyRequest, @PathVariable Long boardId, @UserId String userId) {
-    replyUseCase.invoke(boardId, userId, replyRequest.content());
+    replyUseCase.invoke(replyRequest.toInput(boardId, userId));
     return ResponseEntity.ok().build();
   }
 
@@ -104,13 +108,14 @@ public class AdminController {
   @PostMapping(value = "/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<Map<String, String>> uploadImage(@RequestParam("file") MultipartFile file) {
     try {
-      String url =
+      UploadImageUseCase.Output output =
           uploadImageUseCase.invoke(
-              file.getInputStream(),
-              file.getSize(),
-              file.getContentType(),
-              file.getOriginalFilename());
-      return ResponseEntity.ok(Map.of("url", url));
+              new UploadImageUseCase.Input(
+                  file.getInputStream(),
+                  file.getSize(),
+                  file.getContentType(),
+                  file.getOriginalFilename()));
+      return ResponseEntity.ok(Map.of("url", output.imageUrl()));
     } catch (IOException e) {
       throw new CustomException(ExceptionMessage.FILE_UPLOAD_FAILED);
     }

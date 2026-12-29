@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.response;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase.RegenerationCondition;
+import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase;
 import java.util.List;
 
 /**
@@ -18,7 +18,8 @@ public record RegenerationConditionResponse(
     String title,
     boolean documentAvailable) {
 
-  public static RegenerationConditionResponse from(RegenerationCondition condition) {
+  public static RegenerationConditionResponse from(
+      GetRegenerationConditionUseCase.Output condition) {
     return new RegenerationConditionResponse(
         condition.quizType(),
         condition.quizCount(),

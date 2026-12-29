@@ -1,6 +1,8 @@
 package com.icc.qasker.inbound.request;
 
 import com.icc.qasker.domain.quizset.application.grade.SubmittedAnswer;
+import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
+import com.icc.qasker.util.HashUtil;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -13,10 +15,12 @@ public record GradeRequest(
     @NotBlank(message = "problemSetId가 null입니다.") String problemSetId,
     @NotNull(message = "answers가 null입니다.") List<GradeAnswer> answers) {
 
-  public List<SubmittedAnswer> toSubmittedAnswers() {
-    return answers.stream()
-        .map(answer -> new SubmittedAnswer(answer.number(), answer.textAnswer()))
-        .toList();
+  public GradeUseCase.Input toInput(HashUtil hashUtil) {
+    List<SubmittedAnswer> submittedAnswers =
+        answers.stream()
+            .map(answer -> new SubmittedAnswer(answer.number(), answer.textAnswer()))
+            .toList();
+    return new GradeUseCase.Input(hashUtil.decode(problemSetId), submittedAnswers);
   }
 
   /** {@code textAnswer}는 다중 빈칸이면 U+001F로 결합된 직렬화 문자열, 단일 빈칸이면 raw 입력이다. */

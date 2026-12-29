@@ -29,6 +29,8 @@ public class ExplanationController {
   public ResponseEntity<ExplanationResponse> getExplanation(
       @PathVariable("id") String problemSetId) {
     return ResponseEntity.ok(
-        ExplanationResponse.from(getExplanationUseCase.invoke(hashUtil.decode(problemSetId))));
+        ExplanationResponse.from(
+            getExplanationUseCase.invoke(
+                new GetExplanationUseCase.Input(hashUtil.decode(problemSetId)))));
   }
 }

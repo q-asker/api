@@ -3,7 +3,7 @@ package com.icc.qasker.inbound.response;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSetOrigin;
-import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.ProblemSetDetail;
+import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase;
 import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.Question;
 import com.icc.qasker.util.HashUtil;
 import java.util.List;
@@ -19,7 +19,7 @@ public record ProblemSetResponse(
     ProblemSetOrigin origin,
     List<QuizForFe> quiz) {
 
-  public static ProblemSetResponse from(ProblemSetDetail problemSet, HashUtil hashUtil) {
+  public static ProblemSetResponse from(GetProblemSetUseCase.Output problemSet, HashUtil hashUtil) {
     return new ProblemSetResponse(
         problemSet.sessionId(),
         hashUtil.encode(problemSet.problemSetId()),

@@ -13,7 +13,12 @@ public class GetQualityReviewResultUseCase {
 
   private final QualityReviewService qualityReviewService;
 
-  public Optional<QualityReviewResult> invoke(Long setId) {
-    return qualityReviewService.latestResult(setId);
+  public Output invoke(Input input) {
+    return new Output(qualityReviewService.latestResult(input.setId()));
   }
+
+  public record Input(Long setId) {}
+
+  /** 재검토한 적이 없으면 result 는 비어 있다. */
+  public record Output(Optional<QualityReviewResult> result) {}
 }

@@ -11,7 +11,9 @@ public class PostFeedbackUseCase {
 
   private final FeedbackService feedbackService;
 
-  public void invoke(String userId, String content) {
-    feedbackService.postFeedback(userId, content);
+  public void invoke(Input input) {
+    feedbackService.postFeedback(input.userId(), input.content());
   }
+
+  public record Input(String userId, String content) {}
 }

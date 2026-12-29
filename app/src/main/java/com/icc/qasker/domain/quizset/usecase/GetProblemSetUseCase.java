@@ -20,14 +20,14 @@ public class GetProblemSetUseCase {
   private final ProblemSetService problemSetService;
 
   @Transactional(readOnly = true)
-  public ProblemSetDetail invoke(long problemSetId) {
-    ProblemSet problemSet = problemSetService.getProblemSet(problemSetId);
+  public Output invoke(Input input) {
+    ProblemSet problemSet = problemSetService.getProblemSet(input.problemSetId());
     List<Question> questions =
         problemSet.getProblems().stream()
             .map(problem -> toQuestion(problem, problemSet.hidesSelections()))
             .toList();
 
-    return new ProblemSetDetail(
+    return new Output(
         problemSet.getSessionId(),
         problemSet.getId(),
         problemSet.getTitle(),
@@ -47,7 +47,9 @@ public class GetProblemSetUseCase {
         problem.getAppliedInstruction());
   }
 
-  public record ProblemSetDetail(
+  public record Input(long problemSetId) {}
+
+  public record Output(
       String sessionId,
       Long problemSetId,
       String title,

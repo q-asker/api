@@ -1,8 +1,8 @@
 package com.icc.qasker.inbound.response;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
-import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase.EssayHistoryDetail;
+import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase;
+import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase.EssayGrade;
 import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase.GradedEssay;
 import com.icc.qasker.util.HashUtil;
 import java.time.Instant;
@@ -19,7 +19,8 @@ public record EssayHistoryDetailResponse(
     Instant takenAt,
     List<EssayProblemWithGrade> problems) {
 
-  public static EssayHistoryDetailResponse from(EssayHistoryDetail history, HashUtil hashUtil) {
+  public static EssayHistoryDetailResponse from(
+      GetEssayHistoryDetailUseCase.Output history, HashUtil hashUtil) {
     return new EssayHistoryDetailResponse(
         hashUtil.encode(history.historyId()),
         hashUtil.encode(history.problemSetId()),
@@ -49,7 +50,7 @@ public record EssayHistoryDetailResponse(
           essay.textAnswer(),
           essay.inReview(),
           selections,
-          GradeResult.from(essay.gradeLog()));
+          GradeResult.from(essay.grade()));
     }
   }
 
@@ -61,22 +62,19 @@ public record EssayHistoryDetailResponse(
       String overallFeedback,
       List<ElementScoreDetail> elementScores) {
 
-    private static GradeResult from(EssayGradeLog gradeLog) {
-      if (gradeLog == null) {
+    private static GradeResult from(EssayGrade grade) {
+      if (grade == null) {
         return null;
       }
       List<ElementScoreDetail> elementScores =
-          gradeLog.getElementScores().stream()
+          grade.elementScores().stream()
               .map(
                   e ->
                       new ElementScoreDetail(
                           e.element(), e.maxPoints(), e.earnedPoints(), e.level(), e.feedback()))
               .toList();
       return new GradeResult(
-          gradeLog.getTotalScore(),
-          gradeLog.getMaxScore(),
-          gradeLog.getOverallFeedback(),
-          elementScores);
+          grade.totalScore(), grade.maxScore(), grade.overallFeedback(), elementScores);
     }
   }
 

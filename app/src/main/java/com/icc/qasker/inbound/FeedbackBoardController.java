@@ -28,7 +28,7 @@ public class FeedbackBoardController {
   @PostMapping
   public ResponseEntity<Void> postFeedback(
       @UserId String userId, @Valid @RequestBody PostFeedbackRequest request) {
-    postFeedbackUseCase.invoke(userId, request.content());
+    postFeedbackUseCase.invoke(request.toInput(userId));
     return ResponseEntity.accepted().build();
   }
 }

@@ -31,9 +31,6 @@ public class GradeController {
   @RateLimit(RateLimitTier.READ)
   @PostMapping("/grade")
   public ResponseEntity<GradeResponse> grade(@Valid @RequestBody GradeRequest request) {
-    return ResponseEntity.ok(
-        GradeResponse.from(
-            gradeUseCase.invoke(
-                hashUtil.decode(request.problemSetId()), request.toSubmittedAnswers())));
+    return ResponseEntity.ok(GradeResponse.from(gradeUseCase.invoke(request.toInput(hashUtil))));
   }
 }

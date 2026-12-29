@@ -42,9 +42,8 @@ public class ProblemSetController {
       @PathVariable("id") String problemSetId,
       @Valid @RequestBody ChangeTitleRequest request) {
     return ResponseEntity.ok(
-        new ChangeTitleResponse(
-            changeProblemSetTitleUseCase.invoke(
-                userId, hashUtil.decode(problemSetId), request.title())));
+        ChangeTitleResponse.from(
+            changeProblemSetTitleUseCase.invoke(request.toInput(userId, problemSetId, hashUtil))));
   }
 
   @Operation(summary = "문제세트를 가져온다")
@@ -52,7 +51,9 @@ public class ProblemSetController {
   public ResponseEntity<ProblemSetResponse> getProblemSet(@PathVariable("id") String problemSetId) {
     return ResponseEntity.ok(
         ProblemSetResponse.from(
-            getProblemSetUseCase.invoke(hashUtil.decode(problemSetId)), hashUtil));
+            getProblemSetUseCase.invoke(
+                new GetProblemSetUseCase.Input(hashUtil.decode(problemSetId))),
+            hashUtil));
   }
 
   @Operation(summary = "세트의 생성 조건을 되돌려준다(동일 재현·이어풀기용)")
@@ -61,6 +62,7 @@ public class ProblemSetController {
       @PathVariable("id") String problemSetId) {
     return ResponseEntity.ok(
         RegenerationConditionResponse.from(
-            getRegenerationConditionUseCase.invoke(hashUtil.decode(problemSetId))));
+            getRegenerationConditionUseCase.invoke(
+                new GetRegenerationConditionUseCase.Input(hashUtil.decode(problemSetId)))));
   }
 }

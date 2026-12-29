@@ -11,7 +11,9 @@ public class DeletePostUseCase {
 
   private final BoardService boardService;
 
-  public void invoke(Long boardId, String userId) {
-    boardService.deletePost(boardId, userId);
+  public void invoke(Input input) {
+    boardService.deletePost(input.boardId(), input.userId());
   }
+
+  public record Input(Long boardId, String userId) {}
 }

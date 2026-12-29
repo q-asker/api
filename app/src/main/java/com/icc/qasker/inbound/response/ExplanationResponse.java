@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.response;
 
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
-import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase.ProblemSetExplanation;
+import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase;
 import java.util.List;
 
 /**
@@ -11,7 +11,7 @@ import java.util.List;
 public record ExplanationResponse(
     List<ResultResponse> results, String fileUrl, GenerationStatus generationStatus) {
 
-  public static ExplanationResponse from(ProblemSetExplanation explanation) {
+  public static ExplanationResponse from(GetExplanationUseCase.Output explanation) {
     return new ExplanationResponse(
         explanation.results().stream()
             .map(r -> new ResultResponse(r.number(), r.explanation(), r.referencedPages()))

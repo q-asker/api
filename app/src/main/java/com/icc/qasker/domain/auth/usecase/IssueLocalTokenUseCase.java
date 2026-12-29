@@ -16,8 +16,13 @@ public class IssueLocalTokenUseCase {
   private final UserRepository userRepository;
   private final JwtProvider jwtProvider;
 
-  /** 기존 User의 액세스 토큰을 발급한다. User가 없으면 빈 값을 돌려준다. */
-  public Optional<String> invoke(String userId) {
-    return userRepository.findById(userId).map(jwtProvider::sign);
+  /** 기존 User의 액세스 토큰을 발급한다. */
+  public Output invoke(Input input) {
+    return new Output(userRepository.findById(input.userId()).map(jwtProvider::sign));
   }
+
+  public record Input(String userId) {}
+
+  /** 사용자가 없으면 accessToken 은 비어 있다. */
+  public record Output(Optional<String> accessToken) {}
 }

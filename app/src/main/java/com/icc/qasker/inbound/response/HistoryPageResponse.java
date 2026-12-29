@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.response;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase.HistoryPage;
+import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase.HistorySummary;
 import com.icc.qasker.domain.quizset.model.ProblemSetOrigin;
 import com.icc.qasker.util.HashUtil;
@@ -16,7 +16,7 @@ public record HistoryPageResponse(
     int currentPage,
     int size) {
 
-  public static HistoryPageResponse from(HistoryPage page, HashUtil hashUtil) {
+  public static HistoryPageResponse from(GetHistoryListUseCase.Output page, HashUtil hashUtil) {
     return new HistoryPageResponse(
         page.content().stream().map(h -> HistorySummaryResponse.from(h, hashUtil)).toList(),
         page.totalCount(),

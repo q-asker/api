@@ -1,5 +1,6 @@
 package com.icc.qasker.domain.quizhistory.usecase;
 
+import com.icc.qasker.domain.ai.model.EssayGradingResult.ElementScore;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryQueryService;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshotView;
@@ -23,20 +24,21 @@ public class GetEssayHistoryDetailUseCase {
   private final QuizHistoryQueryService quizHistoryQueryService;
 
   @Transactional(readOnly = true)
-  public EssayHistoryDetail invoke(String userId, long historyId) {
-    QuizHistory history = quizHistoryQueryService.getOwnedHistory(userId, historyId);
+  public Output invoke(Input input) {
+    QuizHistory history =
+        quizHistoryQueryService.getOwnedHistory(input.userId(), input.historyId());
     Long problemSetId = history.getProblemSetId();
     ProblemSetSummary problemSet = quizHistoryQueryService.getProblemSet(problemSetId);
     List<ProblemDetail> problems = quizHistoryQueryService.findProblems(problemSetId);
 
     AnswerSnapshotView answers = AnswerSnapshotView.from(history.getAnswers());
     Map<Integer, EssayGradeLog> gradeLogMap =
-        quizHistoryQueryService.findLatestGradeLogs(userId, problemSetId);
+        quizHistoryQueryService.findLatestGradeLogs(input.userId(), problemSetId);
 
     List<GradedEssay> essayProblems =
         problems.stream().map(p -> toGradedEssay(p, answers, gradeLogMap.get(p.number()))).toList();
 
-    return new EssayHistoryDetail(
+    return new Output(
         history.getId(),
         problemSetId,
         problemSet.quizType(),
@@ -54,11 +56,13 @@ public class GetEssayHistoryDetailUseCase {
         answers.textAnswer(problem.number()),
         answers.inReview(problem.number()),
         problem.selections(),
-        gradeLog);
+        EssayGrade.from(gradeLog));
   }
 
+  public record Input(String userId, long historyId) {}
+
   /** ESSAY 히스토리 상세. 문제별 최신 채점 결과를 포함한다. */
-  public record EssayHistoryDetail(
+  public record Output(
       Long historyId,
       Long problemSetId,
       QuizType quizType,
@@ -68,7 +72,7 @@ public class GetEssayHistoryDetailUseCase {
       List<GradedEssay> problems) {}
 
   /**
-   * @param gradeLog 최신 채점 기록. 채점한 적이 없으면 null.
+   * @param grade 최신 채점 결과. 채점한 적이 없으면 null.
    */
   public record GradedEssay(
       int number,
@@ -76,5 +80,20 @@ public class GetEssayHistoryDetailUseCase {
       String textAnswer,
       boolean inReview,
       List<SelectionDetail> selections,
-      EssayGradeLog gradeLog) {}
+      EssayGrade grade) {}
+
+  public record EssayGrade(
+      int totalScore, int maxScore, String overallFeedback, List<ElementScore> elementScores) {
+
+    private static EssayGrade from(EssayGradeLog gradeLog) {
+      if (gradeLog == null) {
+        return null;
+      }
+      return new EssayGrade(
+          gradeLog.getTotalScore(),
+          gradeLog.getMaxScore(),
+          gradeLog.getOverallFeedback(),
+          gradeLog.getElementScores());
+    }
+  }
 }

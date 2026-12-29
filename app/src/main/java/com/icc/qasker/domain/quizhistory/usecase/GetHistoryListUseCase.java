@@ -23,13 +23,14 @@ public class GetHistoryListUseCase {
   private final QuizHistoryQueryService quizHistoryQueryService;
 
   @Transactional(readOnly = true)
-  public HistoryPage invoke(String userId, HistoryScope scope, Long folderId, int page, int size) {
+  public Output invoke(Input input) {
     Page<QuizHistory> historyPage =
-        quizHistoryQueryService.findHistoryPage(userId, scope, folderId, page, size);
+        quizHistoryQueryService.findHistoryPage(
+            input.userId(), input.scope(), input.folderId(), input.page(), input.size());
 
     List<QuizHistory> histories = historyPage.getContent();
     if (histories.isEmpty()) {
-      return new HistoryPage(
+      return new Output(
           List.of(),
           historyPage.getTotalElements(),
           historyPage.getTotalPages(),
@@ -68,7 +69,7 @@ public class GetHistoryListUseCase {
             .filter(Objects::nonNull)
             .toList();
 
-    return new HistoryPage(
+    return new Output(
         content,
         historyPage.getTotalElements(),
         historyPage.getTotalPages(),
@@ -104,7 +105,9 @@ public class GetHistoryListUseCase {
         problemSet.origin());
   }
 
-  public record HistoryPage(
+  public record Input(String userId, HistoryScope scope, Long folderId, int page, int size) {}
+
+  public record Output(
       List<HistorySummary> content, long totalCount, int totalPages, int currentPage, int size) {}
 
   public record HistorySummary(

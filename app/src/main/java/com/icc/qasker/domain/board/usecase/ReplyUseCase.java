@@ -11,7 +11,9 @@ public class ReplyUseCase {
 
   private final BoardAdminService boardAdminService;
 
-  public void invoke(Long boardId, String userId, String content) {
-    boardAdminService.reply(boardId, userId, content);
+  public void invoke(Input input) {
+    boardAdminService.reply(input.boardId(), input.userId(), input.content());
   }
+
+  public record Input(Long boardId, String userId, String content) {}
 }

@@ -17,13 +17,10 @@ import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase.EssayHistoryDetail;
 import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase.GradedEssay;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase.AnsweredProblem;
-import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase.HistoryDetail;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase.HistoryPage;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
@@ -104,7 +101,8 @@ class QuizHistoryQueryServiceTest {
             "expl-2");
     when(problemSetReadService.findProblemsByProblemSetId(100L)).thenReturn(List.of(p1, p2));
 
-    HistoryDetail response = new GetHistoryDetailUseCase(service).invoke(userId, 10L);
+    GetHistoryDetailUseCase.Output response =
+        new GetHistoryDetailUseCase(service).invoke(new GetHistoryDetailUseCase.Input(userId, 10L));
 
     assertThat(response.problems()).hasSize(2);
     AnsweredProblem first = response.problems().get(0);
@@ -146,7 +144,8 @@ class QuizHistoryQueryServiceTest {
             "expl");
     when(problemSetReadService.findProblemsByProblemSetId(101L)).thenReturn(List.of(p1));
 
-    HistoryDetail response = new GetHistoryDetailUseCase(service).invoke(userId, 11L);
+    GetHistoryDetailUseCase.Output response =
+        new GetHistoryDetailUseCase(service).invoke(new GetHistoryDetailUseCase.Input(userId, 11L));
 
     assertThat(response.problems().get(0).correct()).isFalse();
   }
@@ -192,23 +191,25 @@ class QuizHistoryQueryServiceTest {
     when(essayGradeLogRepository.findLatestByUserIdAndProblemSetId(userId, 200L))
         .thenReturn(List.of(log));
 
-    EssayHistoryDetail response = new GetEssayHistoryDetailUseCase(service).invoke(userId, 20L);
+    GetEssayHistoryDetailUseCase.Output response =
+        new GetEssayHistoryDetailUseCase(service)
+            .invoke(new GetEssayHistoryDetailUseCase.Input(userId, 20L));
 
     assertThat(response.problems()).hasSize(2);
     GradedEssay first = response.problems().get(0);
     assertThat(first.textAnswer()).isEqualTo("answer-1");
     assertThat(first.inReview()).isTrue();
     assertThat(first.selections()).hasSize(1);
-    assertThat(first.gradeLog()).isNotNull();
-    assertThat(first.gradeLog().getTotalScore()).isEqualTo(8);
-    assertThat(first.gradeLog().getMaxScore()).isEqualTo(10);
-    assertThat(first.gradeLog().getOverallFeedback()).isEqualTo("good");
-    assertThat(first.gradeLog().getElementScores()).hasSize(1);
-    assertThat(first.gradeLog().getElementScores().get(0).element()).isEqualTo("정확성");
-    assertThat(first.gradeLog().getElementScores().get(0).earnedPoints()).isEqualTo(4);
+    assertThat(first.grade()).isNotNull();
+    assertThat(first.grade().totalScore()).isEqualTo(8);
+    assertThat(first.grade().maxScore()).isEqualTo(10);
+    assertThat(first.grade().overallFeedback()).isEqualTo("good");
+    assertThat(first.grade().elementScores()).hasSize(1);
+    assertThat(first.grade().elementScores().get(0).element()).isEqualTo("정확성");
+    assertThat(first.grade().elementScores().get(0).earnedPoints()).isEqualTo(4);
 
     GradedEssay second = response.problems().get(1);
-    assertThat(second.gradeLog()).isNull();
+    assertThat(second.grade()).isNull();
     assertThat(second.inReview()).isFalse();
   }
 
@@ -228,8 +229,9 @@ class QuizHistoryQueryServiceTest {
     when(problemSetReadService.findProblemSetsByIds(List.of(100L, 200L)))
         .thenReturn(List.of(summary(100L, QuizType.MULTIPLE, 3)));
 
-    HistoryPage response =
-        new GetHistoryListUseCase(service).invoke(userId, HistoryScope.ALL, null, 0, 10);
+    GetHistoryListUseCase.Output response =
+        new GetHistoryListUseCase(service)
+            .invoke(new GetHistoryListUseCase.Input(userId, HistoryScope.ALL, null, 0, 10));
 
     assertThat(response.content()).hasSize(1);
     assertThat(response.content().get(0).title()).isEqualTo("kept");
@@ -262,8 +264,9 @@ class QuizHistoryQueryServiceTest {
                     .name("수학")
                     .build()));
 
-    HistoryPage response =
-        new GetHistoryListUseCase(service).invoke(userId, HistoryScope.FOLDER, 5L, 0, 10);
+    GetHistoryListUseCase.Output response =
+        new GetHistoryListUseCase(service)
+            .invoke(new GetHistoryListUseCase.Input(userId, HistoryScope.FOLDER, 5L, 0, 10));
 
     assertThat(response.content()).hasSize(1);
     assertThat(response.content().get(0).folderId()).isEqualTo(5L);
@@ -284,8 +287,10 @@ class QuizHistoryQueryServiceTest {
     when(problemSetReadService.findProblemSetsByIds(List.of(100L)))
         .thenReturn(List.of(summary(100L, QuizType.MULTIPLE, 3)));
 
-    HistoryPage response =
-        new GetHistoryListUseCase(service).invoke(userId, HistoryScope.UNCLASSIFIED, null, 0, 10);
+    GetHistoryListUseCase.Output response =
+        new GetHistoryListUseCase(service)
+            .invoke(
+                new GetHistoryListUseCase.Input(userId, HistoryScope.UNCLASSIFIED, null, 0, 10));
 
     assertThat(response.content()).hasSize(1);
     assertThat(response.content().get(0).folderId()).isNull();
@@ -298,7 +303,8 @@ class QuizHistoryQueryServiceTest {
     assertThatThrownBy(
             () ->
                 new GetHistoryListUseCase(service)
-                    .invoke("user1", HistoryScope.FOLDER, null, 0, 10))
+                    .invoke(
+                        new GetHistoryListUseCase.Input("user1", HistoryScope.FOLDER, null, 0, 10)))
         .isInstanceOf(CustomException.class)
         .extracting(e -> ((CustomException) e).getHttpStatus())
         .isEqualTo(org.springframework.http.HttpStatus.BAD_REQUEST);
@@ -310,7 +316,10 @@ class QuizHistoryQueryServiceTest {
     QuizHistory history = QuizHistory.builder().id(30L).userId("owner").problemSetId(300L).build();
     when(quizHistoryRepository.findById(30L)).thenReturn(Optional.of(history));
 
-    assertThatThrownBy(() -> new GetHistoryDetailUseCase(service).invoke("intruder", 30L))
+    assertThatThrownBy(
+            () ->
+                new GetHistoryDetailUseCase(service)
+                    .invoke(new GetHistoryDetailUseCase.Input("intruder", 30L)))
         .isInstanceOf(CustomException.class)
         .extracting(e -> ((CustomException) e).getMessage())
         .isEqualTo(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND.getMessage());

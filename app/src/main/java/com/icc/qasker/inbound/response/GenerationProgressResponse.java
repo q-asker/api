@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.response;
 
 import com.icc.qasker.domain.quizmake.model.GenerationProgress.GeneratedProblem;
-import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase.NewProblems;
+import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.util.HashUtil;
 import java.util.List;
@@ -17,7 +17,8 @@ public record GenerationProgressResponse(
     String errorMessage,
     List<GeneratedQuiz> quiz) {
 
-  public static GenerationProgressResponse from(NewProblems progress, HashUtil hashUtil) {
+  public static GenerationProgressResponse from(
+      GetGenerationProgressUseCase.Output progress, HashUtil hashUtil) {
     return new GenerationProgressResponse(
         hashUtil.encode(progress.problemSetId()),
         progress.status(),

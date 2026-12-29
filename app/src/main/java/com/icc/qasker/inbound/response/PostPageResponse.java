@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound.response;
 
-import com.icc.qasker.domain.board.usecase.GetPostsUseCase.PostPage;
+import com.icc.qasker.domain.board.usecase.GetPostsUseCase;
 import com.icc.qasker.domain.board.usecase.GetPostsUseCase.PostSummary;
 import java.time.Instant;
 import java.util.List;
@@ -8,7 +8,7 @@ import java.util.List;
 public record PostPageResponse(
     List<PostResponse> posts, long totalElements, int totalPages, int size, int number) {
 
-  public static PostPageResponse from(PostPage page) {
+  public static PostPageResponse from(GetPostsUseCase.Output page) {
     return new PostPageResponse(
         page.posts().stream().map(PostResponse::from).toList(),
         page.totalElements(),

@@ -23,8 +23,9 @@ public class GetHistoryDetailUseCase {
   private final QuizHistoryQueryService quizHistoryQueryService;
 
   @Transactional(readOnly = true)
-  public HistoryDetail invoke(String userId, long historyId) {
-    QuizHistory history = quizHistoryQueryService.getOwnedHistory(userId, historyId);
+  public Output invoke(Input input) {
+    QuizHistory history =
+        quizHistoryQueryService.getOwnedHistory(input.userId(), input.historyId());
     Long problemSetId = history.getProblemSetId();
     ProblemSetSummary problemSet = quizHistoryQueryService.getProblemSet(problemSetId);
     List<ProblemDetail> problems = quizHistoryQueryService.findProblems(problemSetId);
@@ -33,7 +34,7 @@ public class GetHistoryDetailUseCase {
     List<AnsweredProblem> problemWithAnswers =
         problems.stream().map(p -> toAnsweredProblem(p, answers, problemSet.quizType())).toList();
 
-    return new HistoryDetail(
+    return new Output(
         history.getId(),
         problemSetId,
         problemSet.quizType(),
@@ -79,7 +80,9 @@ public class GetHistoryDetailUseCase {
         outcome.answer());
   }
 
-  public record HistoryDetail(
+  public record Input(String userId, long historyId) {}
+
+  public record Output(
       Long historyId,
       Long problemSetId,
       QuizType quizType,

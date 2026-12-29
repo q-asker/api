@@ -12,7 +12,6 @@ import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase;
-import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase.RegenerationCondition;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -88,7 +87,9 @@ class ProblemSetServiceTest {
             .build();
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(set));
 
-    RegenerationCondition response = new GetRegenerationConditionUseCase(service).invoke(1L);
+    GetRegenerationConditionUseCase.Output response =
+        new GetRegenerationConditionUseCase(service)
+            .invoke(new GetRegenerationConditionUseCase.Input(1L));
 
     assertThat(response.quizType()).isEqualTo(QuizType.REAL_BLANK);
     assertThat(response.quizCount()).isEqualTo(10);
@@ -118,7 +119,9 @@ class ProblemSetServiceTest {
             .build();
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(legacy));
 
-    RegenerationCondition response = new GetRegenerationConditionUseCase(service).invoke(1L);
+    GetRegenerationConditionUseCase.Output response =
+        new GetRegenerationConditionUseCase(service)
+            .invoke(new GetRegenerationConditionUseCase.Input(1L));
 
     assertThat(response.pageNumbers()).isNull();
     assertThat(response.language()).isNull();
@@ -130,7 +133,10 @@ class ProblemSetServiceTest {
   void throws_when_set_not_found_for_regeneration_condition() {
     when(problemSetRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> new GetRegenerationConditionUseCase(service).invoke(1L))
+    assertThatThrownBy(
+            () ->
+                new GetRegenerationConditionUseCase(service)
+                    .invoke(new GetRegenerationConditionUseCase.Input(1L)))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.PROBLEM_SET_NOT_FOUND.getMessage());
   }

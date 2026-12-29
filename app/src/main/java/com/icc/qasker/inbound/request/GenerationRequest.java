@@ -1,8 +1,8 @@
 package com.icc.qasker.inbound.request;
 
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizmake.application.generation.GenerateQuizCommand;
 import com.icc.qasker.domain.quizmake.model.Language;
+import com.icc.qasker.domain.quizmake.usecase.GenerateQuizUseCase;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -27,8 +27,9 @@ public record GenerationRequest(
             pageNumbers,
     Language language) {
 
-  public GenerateQuizCommand toCommand() {
-    return new GenerateQuizCommand(
+  public GenerateQuizUseCase.Input toInput(String userId) {
+    return new GenerateQuizUseCase.Input(
+        userId,
         customInstruction,
         sessionId,
         uploadedUrl,

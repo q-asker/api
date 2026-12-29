@@ -23,6 +23,6 @@ public class LocalSchedulerController {
 
   @PostMapping("/stale-generation")
   public ResponseEntity<Integer> purgeStale() {
-    return ResponseEntity.ok(purgeStaleProblemSetsUseCase.invoke());
+    return ResponseEntity.ok(purgeStaleProblemSetsUseCase.invoke().purged());
   }
 }

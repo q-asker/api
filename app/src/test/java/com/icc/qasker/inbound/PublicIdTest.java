@@ -2,10 +2,6 @@ package com.icc.qasker.inbound;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -17,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.model.HistoryScope;
-import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.usecase.AssignFolderUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.CheckHistoryUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.CreateFolderUseCase;
@@ -28,7 +23,6 @@ import com.icc.qasker.domain.quizhistory.usecase.GetEssayHistoryDetailUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase.HistoryPage;
 import com.icc.qasker.domain.quizhistory.usecase.InitHistoryUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.RenameFolderUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.SaveHistoryUseCase;
@@ -36,13 +30,12 @@ import com.icc.qasker.domain.quizhistory.usecase.UpdateHistoryTitleUseCase;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSetOrigin;
 import com.icc.qasker.domain.quizset.model.Selection;
-import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.ProblemSetDetail;
+import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase;
 import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.Question;
 import com.icc.qasker.inbound.handler.GlobalExceptionHandler;
 import com.icc.qasker.inbound.response.ProblemSetResponse;
 import com.icc.qasker.util.HashUtil;
 import java.util.List;
-import java.util.Optional;
 import org.assertj.core.groups.Tuple;
 import org.hashids.Hashids;
 import org.junit.jupiter.api.DisplayName;
@@ -88,8 +81,7 @@ class PublicIdTest {
   @Test
   @DisplayName("유스케이스에는 내부 번호를 넘기고 응답에는 공개 ID 를 담는다")
   void decodesRequestAndEncodesResponse() throws Exception {
-    when(checkHistory.invoke(any(), anyLong()))
-        .thenReturn(Optional.of(QuizHistory.builder().id(7L).title("제목").build()));
+    when(checkHistory.invoke(any())).thenReturn(new CheckHistoryUseCase.Output(true, 7L, "제목"));
 
     mvc.perform(get("/history/check/" + hashUtil.encode(10L)))
         .andExpect(status().isOk())
@@ -97,7 +89,7 @@ class PublicIdTest {
         .andExpect(jsonPath("$.historyId").value(hashUtil.encode(7L)))
         .andExpect(jsonPath("$.title").value("제목"));
 
-    verify(checkHistory).invoke(null, 10L);
+    verify(checkHistory).invoke(new CheckHistoryUseCase.Input(null, 10L));
   }
 
   @Test
@@ -116,8 +108,8 @@ class PublicIdTest {
         .andExpect(status().is(422))
         .andExpect(jsonPath("$.message").value("유효하지 않은 url입니다"));
 
-    verify(assignFolder, never()).invoke(any(), anyLong(), any());
-    verify(renameFolder, never()).invoke(any(), anyLong(), any());
+    verify(assignFolder, never()).invoke(any());
+    verify(renameFolder, never()).invoke(any());
   }
 
   @Test
@@ -129,14 +121,14 @@ class PublicIdTest {
                 .content("{\"folderId\":null}"))
         .andExpect(status().isNoContent());
 
-    verify(assignFolder).invoke(null, 1L, null);
+    verify(assignFolder).invoke(new AssignFolderUseCase.Input(null, 1L, null));
   }
 
   @Test
   @DisplayName("기록 목록은 폴더 범위일 때만 폴더 ID 를 해석한다")
   void folderIdIsDecodedOnlyForFolderScope() throws Exception {
-    when(getHistoryList.invoke(any(), any(), any(), anyInt(), anyInt()))
-        .thenReturn(new HistoryPage(List.of(), 0, 0, 0, 20));
+    when(getHistoryList.invoke(any()))
+        .thenReturn(new GetHistoryListUseCase.Output(List.of(), 0, 0, 0, 20));
 
     mvc.perform(get("/history").param("folderId", MALFORMED)).andExpect(status().isOk());
     mvc.perform(get("/history").param("scope", "FOLDER").param("folderId", hashUtil.encode(5L)))
@@ -144,9 +136,12 @@ class PublicIdTest {
     mvc.perform(get("/history").param("scope", "FOLDER").param("folderId", " "))
         .andExpect(status().isOk());
 
-    verify(getHistoryList).invoke(null, HistoryScope.ALL, null, 0, 20);
-    verify(getHistoryList).invoke(null, HistoryScope.FOLDER, 5L, 0, 20);
-    verify(getHistoryList).invoke(isNull(), eq(HistoryScope.FOLDER), isNull(), anyInt(), anyInt());
+    verify(getHistoryList)
+        .invoke(new GetHistoryListUseCase.Input(null, HistoryScope.ALL, null, 0, 20));
+    verify(getHistoryList)
+        .invoke(new GetHistoryListUseCase.Input(null, HistoryScope.FOLDER, 5L, 0, 20));
+    verify(getHistoryList)
+        .invoke(new GetHistoryListUseCase.Input(null, HistoryScope.FOLDER, null, 0, 20));
   }
 
   @Test
@@ -154,7 +149,7 @@ class PublicIdTest {
   void problemSetResponseOmitsExplanations() {
     var response =
         ProblemSetResponse.from(
-            new ProblemSetDetail(
+            new GetProblemSetUseCase.Output(
                 "sess",
                 10L,
                 "세트",

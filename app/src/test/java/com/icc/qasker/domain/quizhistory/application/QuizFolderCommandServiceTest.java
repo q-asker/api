@@ -37,10 +37,11 @@ class QuizFolderCommandServiceTest {
     when(quizFolderRepository.save(any()))
         .thenReturn(QuizFolder.builder().id(1L).userId("u1").name("수학").build());
 
-    QuizFolder folder = new CreateFolderUseCase(service).invoke("u1", "  수학  ");
+    CreateFolderUseCase.Output folder =
+        new CreateFolderUseCase(service).invoke(new CreateFolderUseCase.Input("u1", "  수학  "));
 
-    assertThat(folder.getId()).isEqualTo(1L);
-    assertThat(folder.getName()).isEqualTo("수학");
+    assertThat(folder.folderId()).isEqualTo(1L);
+    assertThat(folder.name()).isEqualTo("수학");
   }
 
   @Test
@@ -81,9 +82,10 @@ class QuizFolderCommandServiceTest {
     when(quizFolderRepository.save(any()))
         .thenReturn(QuizFolder.builder().id(1L).userId("u1").name(name).build());
 
-    QuizFolder folder = new CreateFolderUseCase(service).invoke("u1", name);
+    CreateFolderUseCase.Output folder =
+        new CreateFolderUseCase(service).invoke(new CreateFolderUseCase.Input("u1", name));
 
-    assertThat(folder.getName()).isEqualTo(name);
+    assertThat(folder.name()).isEqualTo(name);
   }
 
   @Test

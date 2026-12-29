@@ -1,5 +1,7 @@
 package com.icc.qasker.inbound.request;
 
+import com.icc.qasker.domain.quizhistory.usecase.GradeEssayUseCase;
+import com.icc.qasker.util.HashUtil;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -12,4 +14,11 @@ public record EssayGradeRequest(
     @NotNull(message = "시도 횟수가 비어있습니다.")
         @Min(value = 1, message = "시도 횟수는 1 이상이어야 합니다.")
         @Max(value = 4, message = "시도 횟수는 4 이하여야 합니다.")
-        Integer attemptCount) {}
+        Integer attemptCount) {
+
+  public GradeEssayUseCase.Input toInput(
+      String userId, String problemSetId, int problemNumber, HashUtil hashUtil) {
+    return new GradeEssayUseCase.Input(
+        userId, hashUtil.decode(problemSetId), problemNumber, textAnswer, attemptCount);
+  }
+}

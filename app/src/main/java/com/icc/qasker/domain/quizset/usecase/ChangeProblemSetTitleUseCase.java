@@ -11,7 +11,13 @@ public class ChangeProblemSetTitleUseCase {
 
   private final ProblemSetService problemSetService;
 
-  public String invoke(String userId, long problemSetId, String title) {
-    return problemSetService.changeProblemSetTitle(userId, problemSetId, title);
+  public Output invoke(Input input) {
+    return new Output(
+        problemSetService.changeProblemSetTitle(
+            input.userId(), input.problemSetId(), input.title()));
   }
+
+  public record Input(String userId, long problemSetId, String title) {}
+
+  public record Output(String title) {}
 }

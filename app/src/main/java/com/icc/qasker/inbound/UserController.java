@@ -21,7 +21,7 @@ public class UserController {
   @PatchMapping("/nickname")
   public ResponseEntity<Void> changeNickName(
       @UserId String userId, @RequestBody @Valid NicknameChangeRequest request) {
-    changeNickNameUseCase.invoke(userId, request.nickname());
+    changeNickNameUseCase.invoke(request.toInput(userId));
     return ResponseEntity.ok().build();
   }
 }

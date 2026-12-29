@@ -1,6 +1,5 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.auth.application.TokenRotationService.RotatedTokens;
 import com.icc.qasker.domain.auth.usecase.LogoutUseCase;
 import com.icc.qasker.domain.auth.usecase.RefreshTokenUseCase;
 import com.icc.qasker.domain.common.error.CustomException;
@@ -46,16 +45,17 @@ public class AuthController {
         refreshTokenCookie
             .read(request)
             .orElseThrow(() -> new CustomException(ExceptionMessage.UNAUTHORIZED));
-    RotatedTokens tokens = refreshTokenUseCase.invoke(refreshToken);
+    RefreshTokenUseCase.Output tokens =
+        refreshTokenUseCase.invoke(new RefreshTokenUseCase.Input(refreshToken));
     refreshTokenCookie.write(response, tokens.refreshToken());
-    return ResponseEntity.ok(new RotateTokenResponse(tokens.accessToken()));
+    return ResponseEntity.ok(RotateTokenResponse.from(tokens));
   }
 
   @Operation(summary = "로그아웃 처리 (리프레시 토큰 폐기)")
   @RateLimit(RateLimitTier.STANDARD)
   @PostMapping("/logout")
   public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
-    refreshTokenCookie.read(request).ifPresent(logoutUseCase::invoke);
+    refreshTokenCookie.read(request).map(LogoutUseCase.Input::new).ifPresent(logoutUseCase::invoke);
     refreshTokenCookie.clear(response);
     return ResponseEntity.ok().build();
   }

@@ -29,7 +29,8 @@ public class LocalTokenController {
   @GetMapping("/token")
   public ResponseEntity<String> provideToken(@RequestParam String userId) {
     return issueLocalTokenUseCase
-        .invoke(userId)
+        .invoke(new IssueLocalTokenUseCase.Input(userId))
+        .accessToken()
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.status(404).body("unknown userId: " + userId));
   }

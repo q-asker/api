@@ -11,7 +11,10 @@ public class UpdateUpdateLogUseCase {
 
   private final BoardAdminService boardAdminService;
 
-  public void invoke(Long boardId, String title, String content, String userId) {
-    boardAdminService.updateUpdateLog(boardId, title, content, userId);
+  public void invoke(Input input) {
+    boardAdminService.updateUpdateLog(
+        input.boardId(), input.title(), input.content(), input.userId());
   }
+
+  public record Input(Long boardId, String title, String content, String userId) {}
 }

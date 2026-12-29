@@ -69,10 +69,9 @@ public class QuizHistoryController {
   @PostMapping("/init")
   public ResponseEntity<HistoryIdResponse> initHistory(
       @UserId String userId, @Valid @RequestBody InitHistoryRequest request) {
-    Long historyId =
-        initHistoryUseCase.invoke(userId, hashUtil.decode(request.problemSetId()), request.title());
+    InitHistoryUseCase.Output output = initHistoryUseCase.invoke(request.toInput(userId, hashUtil));
     return ResponseEntity.status(HttpStatus.CREATED)
-        .body(new HistoryIdResponse(hashUtil.encode(historyId)));
+        .body(HistoryIdResponse.of(output.historyId(), hashUtil));
   }
 
   @Operation(summary = "퀴즈 완료 후 답안 및 점수를 저장한다")
@@ -80,9 +79,9 @@ public class QuizHistoryController {
   @PostMapping
   public ResponseEntity<HistoryIdResponse> saveHistory(
       @UserId String userId, @Valid @RequestBody SaveHistoryRequest request) {
-    Long historyId = saveHistoryUseCase.invoke(userId, request.toCommand(hashUtil));
+    SaveHistoryUseCase.Output output = saveHistoryUseCase.invoke(request.toInput(userId, hashUtil));
     return ResponseEntity.status(HttpStatus.CREATED)
-        .body(new HistoryIdResponse(hashUtil.encode(historyId)));
+        .body(HistoryIdResponse.of(output.historyId(), hashUtil));
   }
 
   @Operation(summary = "퀴즈 히스토리 제목을 변경한다")
@@ -93,7 +92,7 @@ public class QuizHistoryController {
       @UserId String userId,
       @PathVariable String historyId,
       @Valid @RequestBody ChangeHistoryTitleRequest request) {
-    updateHistoryTitleUseCase.invoke(userId, hashUtil.decode(historyId), request.title());
+    updateHistoryTitleUseCase.invoke(request.toInput(userId, historyId, hashUtil));
   }
 
   @Operation(summary = "퀴즈 기록을 폴더에 배정하거나 미분류로 해제한다 (folderId=null이면 해제)")
@@ -104,8 +103,7 @@ public class QuizHistoryController {
       @UserId String userId,
       @PathVariable String historyId,
       @RequestBody AssignFolderRequest request) {
-    Long folderId = request.folderId() == null ? null : hashUtil.decode(request.folderId());
-    assignFolderUseCase.invoke(userId, hashUtil.decode(historyId), folderId);
+    assignFolderUseCase.invoke(request.toInput(userId, historyId, hashUtil));
   }
 
   @Operation(summary = "특정 퀴즈 기록을 삭제한다")
@@ -113,7 +111,7 @@ public class QuizHistoryController {
   @DeleteMapping("/{historyId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteHistory(@UserId String userId, @PathVariable String historyId) {
-    deleteHistoryUseCase.invoke(userId, hashUtil.decode(historyId));
+    deleteHistoryUseCase.invoke(new DeleteHistoryUseCase.Input(userId, hashUtil.decode(historyId)));
   }
 
   @Operation(summary = "모든 퀴즈 기록을 삭제한다")
@@ -121,7 +119,7 @@ public class QuizHistoryController {
   @DeleteMapping("/all")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteAllHistory(@UserId String userId) {
-    deleteAllHistoryUseCase.invoke(userId);
+    deleteAllHistoryUseCase.invoke(new DeleteAllHistoryUseCase.Input(userId));
   }
 
   @Operation(summary = "해당 문제세트에 대한 히스토리 존재 여부를 확인한다")
@@ -130,7 +128,9 @@ public class QuizHistoryController {
       @UserId String userId, @PathVariable String problemSetId) {
     return ResponseEntity.ok(
         HistoryCheckResponse.from(
-            checkHistoryUseCase.invoke(userId, hashUtil.decode(problemSetId)), hashUtil));
+            checkHistoryUseCase.invoke(
+                new CheckHistoryUseCase.Input(userId, hashUtil.decode(problemSetId))),
+            hashUtil));
   }
 
   @Operation(summary = "내 퀴즈 히스토리 목록을 페이지 단위로 조회한다 (전체/미분류/특정 폴더)")
@@ -148,7 +148,9 @@ public class QuizHistoryController {
             : null;
     return ResponseEntity.ok(
         HistoryPageResponse.from(
-            getHistoryListUseCase.invoke(userId, scope, decodedFolderId, page, size), hashUtil));
+            getHistoryListUseCase.invoke(
+                new GetHistoryListUseCase.Input(userId, scope, decodedFolderId, page, size)),
+            hashUtil));
   }
 
   @Operation(summary = "퀴즈 히스토리 상세를 조회한다 (문제 + 답안 + 정답)")
@@ -157,7 +159,9 @@ public class QuizHistoryController {
       @UserId String userId, @PathVariable String historyId) {
     return ResponseEntity.ok(
         HistoryDetailResponse.from(
-            getHistoryDetailUseCase.invoke(userId, hashUtil.decode(historyId)), hashUtil));
+            getHistoryDetailUseCase.invoke(
+                new GetHistoryDetailUseCase.Input(userId, hashUtil.decode(historyId))),
+            hashUtil));
   }
 
   @Operation(summary = "ESSAY 히스토리 상세를 조회한다 (문제 + 답안 + 최신 채점 결과)")
@@ -166,6 +170,8 @@ public class QuizHistoryController {
       @UserId String userId, @PathVariable String historyId) {
     return ResponseEntity.ok(
         EssayHistoryDetailResponse.from(
-            getEssayHistoryDetailUseCase.invoke(userId, hashUtil.decode(historyId)), hashUtil));
+            getEssayHistoryDetailUseCase.invoke(
+                new GetEssayHistoryDetailUseCase.Input(userId, hashUtil.decode(historyId))),
+            hashUtil));
   }
 }

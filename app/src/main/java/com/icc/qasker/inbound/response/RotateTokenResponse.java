@@ -1,3 +1,10 @@
 package com.icc.qasker.inbound.response;
 
-public record RotateTokenResponse(String accessToken) {}
+import com.icc.qasker.domain.auth.usecase.RefreshTokenUseCase;
+
+public record RotateTokenResponse(String accessToken) {
+
+  public static RotateTokenResponse from(RefreshTokenUseCase.Output output) {
+    return new RotateTokenResponse(output.accessToken());
+  }
+}

@@ -1,8 +1,7 @@
 package com.icc.qasker.inbound.response;
 
-import com.icc.qasker.domain.quizset.model.RealBlankGrader.GradeOutcome;
+import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
 import java.util.List;
-import java.util.Map;
 
 /**
  * REAL_BLANK 무상태 채점 결과. 문항별 정오답·표시용 대표정답과 함께, 채점 후 각 빈칸의 허용 정답 목록을 노출한다(FR-006). 풀이 화면 응답엔 담기지 않으며
@@ -10,12 +9,9 @@ import java.util.Map;
  */
 public record GradeResponse(List<GradeResult> results) {
 
-  /**
-   * @param outcomes 문항 번호 → 채점 결과. 응답은 이 순서를 따른다.
-   */
-  public static GradeResponse from(Map<Integer, GradeOutcome> outcomes) {
+  public static GradeResponse from(GradeUseCase.Output output) {
     return new GradeResponse(
-        outcomes.entrySet().stream()
+        output.outcomes().entrySet().stream()
             .map(
                 e ->
                     new GradeResult(

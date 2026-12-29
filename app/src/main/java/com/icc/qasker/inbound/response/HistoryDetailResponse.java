@@ -1,8 +1,8 @@
 package com.icc.qasker.inbound.response;
 
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase.AnsweredProblem;
-import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase.HistoryDetail;
 import com.icc.qasker.util.HashUtil;
 import java.time.Instant;
 import java.util.List;
@@ -18,7 +18,8 @@ public record HistoryDetailResponse(
     Instant takenAt,
     List<ProblemWithAnswer> problems) {
 
-  public static HistoryDetailResponse from(HistoryDetail history, HashUtil hashUtil) {
+  public static HistoryDetailResponse from(
+      GetHistoryDetailUseCase.Output history, HashUtil hashUtil) {
     return new HistoryDetailResponse(
         hashUtil.encode(history.historyId()),
         hashUtil.encode(history.problemSetId()),

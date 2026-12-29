@@ -13,7 +13,9 @@ public class PurgeStaleProblemSetsUseCase {
 
   private final StaleGenerationRecoveryService staleGenerationRecoveryService;
 
-  public int invoke() {
-    return staleGenerationRecoveryService.purgeStaleProblemSets();
+  public Output invoke() {
+    return new Output(staleGenerationRecoveryService.purgeStaleProblemSets());
   }
+
+  public record Output(int purged) {}
 }

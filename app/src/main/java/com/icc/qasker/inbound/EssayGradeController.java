@@ -1,6 +1,5 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.ai.model.EssayGradingResult;
 import com.icc.qasker.domain.quizhistory.usecase.GradeEssayUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
@@ -37,13 +36,8 @@ public class EssayGradeController {
       @PathVariable String problemSetId,
       @PathVariable int problemNumber,
       @Valid @RequestBody EssayGradeRequest request) {
-    EssayGradingResult result =
-        gradeEssayUseCase.invoke(
-            userId,
-            hashUtil.decode(problemSetId),
-            problemNumber,
-            request.textAnswer(),
-            request.attemptCount());
-    return ResponseEntity.ok(EssayGradingResponse.from(result));
+    GradeEssayUseCase.Output output =
+        gradeEssayUseCase.invoke(request.toInput(userId, problemSetId, problemNumber, hashUtil));
+    return ResponseEntity.ok(EssayGradingResponse.from(output));
   }
 }

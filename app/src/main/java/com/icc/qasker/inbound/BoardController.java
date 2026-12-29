@@ -44,21 +44,24 @@ public class BoardController {
   @GetMapping
   public ResponseEntity<PostPageResponse> getPosts(
       @RequestParam BoardCategory category, @PageableDefault Pageable pageable) {
-    return ResponseEntity.ok(PostPageResponse.from(getPostsUseCase.invoke(category, pageable)));
+    return ResponseEntity.ok(
+        PostPageResponse.from(
+            getPostsUseCase.invoke(new GetPostsUseCase.Input(category, pageable))));
   }
 
   @Operation(summary = "단일 게시글 내용을 가져온다")
   @GetMapping("/{boardId}")
   public ResponseEntity<PostDetailResponse> getPost(
       @PathVariable Long boardId, @UserId String userId) {
-    return ResponseEntity.ok(PostDetailResponse.from(getPostUseCase.invoke(boardId, userId)));
+    return ResponseEntity.ok(
+        PostDetailResponse.from(getPostUseCase.invoke(new GetPostUseCase.Input(boardId, userId))));
   }
 
   @Operation(summary = "게시글 작성을 요청한다")
   @RateLimit(RateLimitTier.WRITE)
   @PostMapping()
   public ResponseEntity<?> createPost(@RequestBody PostRequest request, @UserId String userId) {
-    createPostUseCase.invoke(request.title(), request.content(), userId);
+    createPostUseCase.invoke(request.toCreatePostInput(userId));
     return ResponseEntity.ok().build();
   }
 
@@ -67,7 +70,7 @@ public class BoardController {
   @PutMapping("/{boardId}")
   public ResponseEntity<?> updatePost(
       @PathVariable Long boardId, @RequestBody PostRequest request, @UserId String userId) {
-    updatePostUseCase.invoke(boardId, request.title(), request.content(), userId);
+    updatePostUseCase.invoke(request.toUpdatePostInput(boardId, userId));
     return ResponseEntity.ok().build();
   }
 
@@ -75,7 +78,7 @@ public class BoardController {
   @RateLimit(RateLimitTier.WRITE)
   @DeleteMapping("/{boardId}")
   public ResponseEntity<?> deletePost(@PathVariable Long boardId, @UserId String userId) {
-    deletePostUseCase.invoke(boardId, userId);
+    deletePostUseCase.invoke(new DeletePostUseCase.Input(boardId, userId));
     return ResponseEntity.ok().build();
   }
 }

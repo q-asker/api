@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound.response;
 
-import com.icc.qasker.domain.board.usecase.GetPostUseCase.PostDetail;
+import com.icc.qasker.domain.board.usecase.GetPostUseCase;
 import java.time.Instant;
 import java.util.List;
 
@@ -16,7 +16,7 @@ public record PostDetailResponse(
     boolean isWriter,
     String category) {
 
-  public static PostDetailResponse from(PostDetail post) {
+  public static PostDetailResponse from(GetPostUseCase.Output post) {
     return new PostDetailResponse(
         post.boardId(),
         post.username(),

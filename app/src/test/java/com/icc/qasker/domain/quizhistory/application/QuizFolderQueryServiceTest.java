@@ -8,7 +8,6 @@ import com.icc.qasker.domain.quizhistory.repository.FolderCount;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase.FolderList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -49,7 +48,8 @@ class QuizFolderQueryServiceTest {
         .thenReturn(List.of(new Count(1L, 12L))); // 2번 폴더는 집계 없음 → 0
     when(quizHistoryRepository.countByUserIdAndFolderIdIsNull("u1")).thenReturn(5L);
 
-    FolderList response = new GetFoldersUseCase(service).invoke("u1");
+    GetFoldersUseCase.Output response =
+        new GetFoldersUseCase(service).invoke(new GetFoldersUseCase.Input("u1"));
 
     assertThat(response.folders()).hasSize(2);
     assertThat(response.folders().get(0).count()).isEqualTo(12L);

@@ -94,7 +94,7 @@ class RequestMappingTest {
     when(hashUtil.decode("enc")).thenReturn(10L);
     var command =
         new SaveHistoryRequest("enc", "제목", List.of(new UserAnswer(1, 2, true, "답")), 3, "00:01:00")
-            .toCommand(hashUtil);
+            .toInput(null, hashUtil);
 
     assertThat(command.problemSetId()).isEqualTo(10L);
     assertThat(command.title()).isEqualTo("제목");
@@ -151,8 +151,8 @@ class RequestMappingTest {
         .andExpect(status().isAccepted());
     mvc.perform(json("/admin/problem-sets/quality-review", "{}")).andExpect(status().isAccepted());
 
-    verify(useCase).invoke(List.of(1L, 2L));
-    verify(useCase).invoke(List.of());
+    verify(useCase).invoke(new RequestQualityReviewBulkUseCase.Input(List.of(1L, 2L)));
+    verify(useCase).invoke(new RequestQualityReviewBulkUseCase.Input(List.of()));
   }
 
   private MockMvc generationMvc() {

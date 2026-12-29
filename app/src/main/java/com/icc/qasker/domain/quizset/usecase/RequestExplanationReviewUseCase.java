@@ -13,7 +13,11 @@ public class RequestExplanationReviewUseCase {
 
   private final ExplanationReviewService explanationReviewService;
 
-  public List<ExplanationReviewResult> invoke(List<Long> setIds) {
-    return explanationReviewService.review(setIds);
+  public Output invoke(Input input) {
+    return new Output(explanationReviewService.review(input.setIds()));
   }
+
+  public record Input(List<Long> setIds) {}
+
+  public record Output(List<ExplanationReviewResult> reviews) {}
 }

@@ -13,9 +13,7 @@ import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.model.Reply;
 import com.icc.qasker.domain.board.repository.BoardRepository;
 import com.icc.qasker.domain.board.usecase.GetPostUseCase;
-import com.icc.qasker.domain.board.usecase.GetPostUseCase.PostDetail;
 import com.icc.qasker.domain.board.usecase.GetPostsUseCase;
-import com.icc.qasker.domain.board.usecase.GetPostsUseCase.PostPage;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import java.util.List;
@@ -76,8 +74,9 @@ class BoardServiceTest {
           .thenReturn(page);
       when(userService.getNickNames(List.of("user1"))).thenReturn(Map.of("user1", "닉네임1"));
 
-      PostPage result =
-          new GetPostsUseCase(boardService, userService).invoke(BoardCategory.INQUIRY, pageable);
+      GetPostsUseCase.Output result =
+          new GetPostsUseCase(boardService, userService)
+              .invoke(new GetPostsUseCase.Input(BoardCategory.INQUIRY, pageable));
 
       assertThat(result.posts()).hasSize(1);
       assertThat(result.posts().get(0).userName()).isEqualTo("닉네임1");
@@ -94,8 +93,9 @@ class BoardServiceTest {
           .thenReturn(page);
       when(userService.getNickNames(any())).thenReturn(Map.of());
 
-      PostPage result =
-          new GetPostsUseCase(boardService, userService).invoke(BoardCategory.INQUIRY, pageable);
+      GetPostsUseCase.Output result =
+          new GetPostsUseCase(boardService, userService)
+              .invoke(new GetPostsUseCase.Input(BoardCategory.INQUIRY, pageable));
 
       assertThat(result.posts().get(0).userName()).isEqualTo("알 수 없음");
     }
@@ -111,8 +111,9 @@ class BoardServiceTest {
           .thenReturn(page);
       when(userService.getNickNames(any())).thenReturn(Map.of("user1", "닉1"));
 
-      PostPage result =
-          new GetPostsUseCase(boardService, userService).invoke(BoardCategory.INQUIRY, pageable);
+      GetPostsUseCase.Output result =
+          new GetPostsUseCase(boardService, userService)
+              .invoke(new GetPostsUseCase.Input(BoardCategory.INQUIRY, pageable));
 
       assertThat(result.totalElements()).isEqualTo(6);
       assertThat(result.totalPages()).isEqualTo(2);
@@ -130,8 +131,9 @@ class BoardServiceTest {
       when(boardRepository.findByCategoryOrderByCreatedAtDesc(BoardCategory.UPDATE_LOG, pageable))
           .thenReturn(page);
 
-      PostPage result =
-          new GetPostsUseCase(boardService, userService).invoke(BoardCategory.UPDATE_LOG, pageable);
+      GetPostsUseCase.Output result =
+          new GetPostsUseCase(boardService, userService)
+              .invoke(new GetPostsUseCase.Input(BoardCategory.UPDATE_LOG, pageable));
 
       assertThat(result.posts().get(0).userName()).isEqualTo("운영팀");
     }
@@ -146,8 +148,9 @@ class BoardServiceTest {
       when(boardRepository.findByCategoryOrderByCreatedAtDesc(BoardCategory.UPDATE_LOG, pageable))
           .thenReturn(page);
 
-      PostPage result =
-          new GetPostsUseCase(boardService, userService).invoke(BoardCategory.UPDATE_LOG, pageable);
+      GetPostsUseCase.Output result =
+          new GetPostsUseCase(boardService, userService)
+              .invoke(new GetPostsUseCase.Input(BoardCategory.UPDATE_LOG, pageable));
 
       assertThat(result.posts().get(0).status()).isNull();
     }
@@ -167,7 +170,9 @@ class BoardServiceTest {
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
       when(userService.getUserNickname("user1")).thenReturn("닉네임1");
 
-      PostDetail result = new GetPostUseCase(boardService, userService).invoke(1L, "user1");
+      GetPostUseCase.Output result =
+          new GetPostUseCase(boardService, userService)
+              .invoke(new GetPostUseCase.Input(1L, "user1"));
 
       assertThat(result.username()).isEqualTo("닉네임1");
       assertThat(result.replies()).containsExactly("답변내용");
@@ -182,7 +187,9 @@ class BoardServiceTest {
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
       when(userService.getUserNickname(any())).thenReturn("닉네임");
 
-      PostDetail result = new GetPostUseCase(boardService, userService).invoke(1L, "user1");
+      GetPostUseCase.Output result =
+          new GetPostUseCase(boardService, userService)
+              .invoke(new GetPostUseCase.Input(1L, "user1"));
 
       assertThat(result.isWriter()).isTrue();
     }
@@ -194,7 +201,9 @@ class BoardServiceTest {
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
       when(userService.getUserNickname(any())).thenReturn("닉네임");
 
-      PostDetail result = new GetPostUseCase(boardService, userService).invoke(1L, "other-user");
+      GetPostUseCase.Output result =
+          new GetPostUseCase(boardService, userService)
+              .invoke(new GetPostUseCase.Input(1L, "other-user"));
 
       assertThat(result.isWriter()).isFalse();
     }
@@ -206,7 +215,9 @@ class BoardServiceTest {
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
       when(userService.getUserNickname(any())).thenReturn("닉네임");
 
-      PostDetail result = new GetPostUseCase(boardService, userService).invoke(1L, "user1");
+      GetPostUseCase.Output result =
+          new GetPostUseCase(boardService, userService)
+              .invoke(new GetPostUseCase.Input(1L, "user1"));
 
       assertThat(result.viewCount()).isEqualTo(1L);
     }
@@ -217,7 +228,9 @@ class BoardServiceTest {
       Board board = updateLogBoard("admin1");
       when(boardRepository.findByIdWithReplies(2L)).thenReturn(Optional.of(board));
 
-      PostDetail result = new GetPostUseCase(boardService, userService).invoke(2L, "any-user");
+      GetPostUseCase.Output result =
+          new GetPostUseCase(boardService, userService)
+              .invoke(new GetPostUseCase.Input(2L, "any-user"));
 
       assertThat(result.username()).isEqualTo("운영팀");
       assertThat(result.status()).isNull();
@@ -230,7 +243,10 @@ class BoardServiceTest {
     void notFound() {
       when(boardRepository.findByIdWithReplies(999L)).thenReturn(Optional.empty());
 
-      assertThatThrownBy(() -> new GetPostUseCase(boardService, userService).invoke(999L, "user1"))
+      assertThatThrownBy(
+              () ->
+                  new GetPostUseCase(boardService, userService)
+                      .invoke(new GetPostUseCase.Input(999L, "user1")))
           .isInstanceOf(CustomException.class)
           .hasMessageContaining(ExceptionMessage.POST_NOT_FOUND.getMessage());
     }

@@ -11,7 +11,9 @@ public class ChangeNickNameUseCase {
 
   private final UserService userService;
 
-  public void invoke(String userId, String nickname) {
-    userService.changeNickName(userId, nickname);
+  public void invoke(Input input) {
+    userService.changeNickName(input.userId(), input.nickname());
   }
+
+  public record Input(String userId, String nickname) {}
 }

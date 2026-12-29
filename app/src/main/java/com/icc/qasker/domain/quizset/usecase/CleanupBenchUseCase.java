@@ -13,7 +13,11 @@ public class CleanupBenchUseCase {
 
   private final ExplanationReviewBench explanationReviewBench;
 
-  public int invoke(long setId) {
-    return explanationReviewBench.cleanup(setId);
+  public Output invoke(Input input) {
+    return new Output(explanationReviewBench.cleanup(input.setId()));
   }
+
+  public record Input(long setId) {}
+
+  public record Output(int deleted) {}
 }

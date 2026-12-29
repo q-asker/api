@@ -12,7 +12,13 @@ public class UploadFileUseCase {
 
   private final FileUploadService fileUploadService;
 
-  public String invoke(UploadFile file) {
-    return fileUploadService.upload(file);
+  public Output invoke(Input input) {
+    UploadFile file =
+        new UploadFile(input.fileName(), input.size(), input.contentType(), input.content());
+    return new Output(fileUploadService.upload(file));
   }
+
+  public record Input(String fileName, long size, String contentType, UploadFile.Content content) {}
+
+  public record Output(String uploadedUrl) {}
 }

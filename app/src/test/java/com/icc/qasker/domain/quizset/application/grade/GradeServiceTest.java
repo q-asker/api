@@ -45,7 +45,8 @@ class GradeServiceTest {
 
   private GradeOutcome grade(int number, String textAnswer) {
     return new GradeUseCase(gradeService)
-        .invoke(SET_ID, List.of(new SubmittedAnswer(number, textAnswer)))
+        .invoke(new GradeUseCase.Input(SET_ID, List.of(new SubmittedAnswer(number, textAnswer))))
+        .outcomes()
         .get(number);
   }
 

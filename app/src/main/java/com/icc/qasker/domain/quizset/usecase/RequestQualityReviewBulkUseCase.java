@@ -12,7 +12,9 @@ public class RequestQualityReviewBulkUseCase {
 
   private final QualityReviewService qualityReviewService;
 
-  public void invoke(List<Long> setIds) {
-    qualityReviewService.submitReviewBulk(setIds);
+  public void invoke(Input input) {
+    qualityReviewService.submitReviewBulk(input.setIds());
   }
+
+  public record Input(List<Long> setIds) {}
 }

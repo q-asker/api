@@ -11,7 +11,9 @@ public class DeleteAllHistoryUseCase {
 
   private final QuizHistoryCommandService quizHistoryCommandService;
 
-  public void invoke(String userId) {
-    quizHistoryCommandService.deleteAllHistory(userId);
+  public void invoke(Input input) {
+    quizHistoryCommandService.deleteAllHistory(input.userId());
   }
+
+  public record Input(String userId) {}
 }
