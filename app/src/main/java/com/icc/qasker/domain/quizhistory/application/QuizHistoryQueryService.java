@@ -12,7 +12,6 @@ import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
-import com.icc.qasker.util.HashUtil;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,16 +33,15 @@ public class QuizHistoryQueryService {
   private final QuizFolderRepository quizFolderRepository;
   private final EssayGradeLogRepository essayGradeLogRepository;
   private final ProblemSetReadService problemSetReadService;
-  private final HashUtil hashUtil;
 
   /** 사용자가 이 문제 세트를 푼 기록. */
-  public Optional<QuizHistory> findHistory(String userId, String problemSetId) {
-    return quizHistoryRepository.findByUserIdAndProblemSetId(userId, hashUtil.decode(problemSetId));
+  public Optional<QuizHistory> findHistory(String userId, long problemSetId) {
+    return quizHistoryRepository.findByUserIdAndProblemSetId(userId, problemSetId);
   }
 
   /** 페이지 단위로 히스토리 조회 (탐색 범위 3종: 전체/미분류/특정 폴더). */
   public Page<QuizHistory> findHistoryPage(
-      String userId, HistoryScope scope, String folderId, int page, int size) {
+      String userId, HistoryScope scope, Long folderId, int page, int size) {
     Pageable pageable = Pageable.ofSize(size).withPage(page);
     return switch (scope) {
       case ALL -> quizHistoryRepository.findAllByUserIdOrderByCreatedAtDesc(userId, pageable);
@@ -51,11 +49,11 @@ public class QuizHistoryQueryService {
           quizHistoryRepository.findAllByUserIdAndFolderIdIsNullOrderByCreatedAtDesc(
               userId, pageable);
       case FOLDER -> {
-        if (folderId == null || folderId.isBlank()) {
+        if (folderId == null) {
           throw new CustomException(HttpStatus.BAD_REQUEST, "folderId가 필요합니다.");
         }
         yield quizHistoryRepository.findAllByUserIdAndFolderIdOrderByCreatedAtDesc(
-            userId, hashUtil.decode(folderId), pageable);
+            userId, folderId, pageable);
       }
     };
   }
@@ -75,10 +73,9 @@ public class QuizHistoryQueryService {
   }
 
   /** 본인 기록만 돌려준다. 남의 기록이거나 없으면 QUIZ_HISTORY_NOT_FOUND. */
-  public QuizHistory getOwnedHistory(String userId, String historyId) {
-    long id = hashUtil.decode(historyId);
+  public QuizHistory getOwnedHistory(String userId, long historyId) {
     return quizHistoryRepository
-        .findById(id)
+        .findById(historyId)
         .filter(h -> h.getUserId().equals(userId))
         .orElseThrow(() -> new CustomException(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND));
   }

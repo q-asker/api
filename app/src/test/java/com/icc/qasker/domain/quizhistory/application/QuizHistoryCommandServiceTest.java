@@ -13,7 +13,6 @@ import com.icc.qasker.domain.quizhistory.model.QuizHistory.QuizHistoryStatus;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.util.HashUtil;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +29,6 @@ class QuizHistoryCommandServiceTest {
   @Mock private QuizHistoryRepository quizHistoryRepository;
   @Mock private QuizFolderRepository quizFolderRepository;
   @Mock private ProblemSetReadService problemSetReadService;
-  @Mock private HashUtil hashUtil;
 
   @InjectMocks private QuizHistoryCommandService service;
 
@@ -39,13 +37,11 @@ class QuizHistoryCommandServiceTest {
   void assignFolder_assigns() {
     QuizHistory history =
         QuizHistory.builder().id(1L).userId("u1").problemSetId(10L).folderId(2L).build();
-    when(hashUtil.decode("h1")).thenReturn(1L);
     when(quizHistoryRepository.findByIdAndUserId(1L, "u1")).thenReturn(Optional.of(history));
-    when(hashUtil.decode("f5")).thenReturn(5L);
     when(quizFolderRepository.findByIdAndUserId(5L, "u1"))
         .thenReturn(Optional.of(QuizFolder.builder().id(5L).userId("u1").name("수학").build()));
 
-    service.assignFolder("u1", "h1", "f5");
+    service.assignFolder("u1", 1L, 5L);
 
     assertThat(history.getFolderId()).isEqualTo(5L);
   }
@@ -55,10 +51,9 @@ class QuizHistoryCommandServiceTest {
   void assignFolder_null_clears() {
     QuizHistory history =
         QuizHistory.builder().id(1L).userId("u1").problemSetId(10L).folderId(2L).build();
-    when(hashUtil.decode("h1")).thenReturn(1L);
     when(quizHistoryRepository.findByIdAndUserId(1L, "u1")).thenReturn(Optional.of(history));
 
-    service.assignFolder("u1", "h1", null);
+    service.assignFolder("u1", 1L, null);
 
     assertThat(history.getFolderId()).isNull();
   }
@@ -66,10 +61,9 @@ class QuizHistoryCommandServiceTest {
   @Test
   @DisplayName("assignFolder: 타인/미존재 기록은 QUIZ_HISTORY_NOT_FOUND")
   void assignFolder_historyNotFound() {
-    when(hashUtil.decode("h1")).thenReturn(1L);
     when(quizHistoryRepository.findByIdAndUserId(1L, "u1")).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.assignFolder("u1", "h1", "f5"))
+    assertThatThrownBy(() -> service.assignFolder("u1", 1L, 5L))
         .isInstanceOf(CustomException.class)
         .extracting(e -> ((CustomException) e).getMessage())
         .isEqualTo(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND.getMessage());
@@ -79,12 +73,10 @@ class QuizHistoryCommandServiceTest {
   @DisplayName("assignFolder: 타인/미존재 폴더는 FOLDER_NOT_FOUND")
   void assignFolder_folderNotFound() {
     QuizHistory history = QuizHistory.builder().id(1L).userId("u1").problemSetId(10L).build();
-    when(hashUtil.decode("h1")).thenReturn(1L);
     when(quizHistoryRepository.findByIdAndUserId(1L, "u1")).thenReturn(Optional.of(history));
-    when(hashUtil.decode("f5")).thenReturn(5L);
     when(quizFolderRepository.findByIdAndUserId(5L, "u1")).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.assignFolder("u1", "h1", "f5"))
+    assertThatThrownBy(() -> service.assignFolder("u1", 1L, 5L))
         .isInstanceOf(CustomException.class)
         .extracting(e -> ((CustomException) e).getMessage())
         .isEqualTo(ExceptionMessage.FOLDER_NOT_FOUND.getMessage());
@@ -95,7 +87,6 @@ class QuizHistoryCommandServiceTest {
   void saveHistory_absorbs_concurrent_insert_race() {
     QuizHistory existing =
         QuizHistory.builder().id(7L).userId("u1").problemSetId(10L).title("t").build();
-    when(hashUtil.decode("enc")).thenReturn(10L);
     when(problemSetReadService.findProblemSetById(10L)).thenReturn(Optional.empty());
     // 최초 조회는 없음 → save가 유니크 충돌(다른 트랜잭션이 먼저 INSERT) → 재조회는 기존 행 반환
     when(quizHistoryRepository.findByUserIdAndProblemSetId("u1", 10L))
@@ -104,14 +95,13 @@ class QuizHistoryCommandServiceTest {
     when(quizHistoryRepository.save(any()))
         .thenThrow(new DataIntegrityViolationException("dup (user_id, problem_set_id)"))
         .thenReturn(existing);
-    when(hashUtil.encode(7L)).thenReturn("encHist");
 
-    SaveHistoryCommand request = new SaveHistoryCommand("enc", "t", List.of(), 3, "00:01:00");
+    SaveHistoryCommand request = new SaveHistoryCommand(10L, "t", List.of(), 3, "00:01:00");
 
     // 충돌을 던지지 않고(=500 없음) 기존 행으로 흡수해 완료 처리한다.
-    String result = service.saveHistory("u1", request);
+    Long result = service.saveHistory("u1", request);
 
-    assertThat(result).isEqualTo("encHist");
+    assertThat(result).isEqualTo(7L);
     assertThat(existing.getStatus()).isEqualTo(QuizHistoryStatus.COMPLETED);
     assertThat(existing.getScore()).isEqualTo(3);
   }
@@ -121,17 +111,15 @@ class QuizHistoryCommandServiceTest {
   void saveHistory_updates_existing() {
     QuizHistory existing =
         QuizHistory.builder().id(7L).userId("u1").problemSetId(10L).title("t").build();
-    when(hashUtil.decode("enc")).thenReturn(10L);
     when(problemSetReadService.findProblemSetById(10L)).thenReturn(Optional.empty());
     when(quizHistoryRepository.findByUserIdAndProblemSetId("u1", 10L))
         .thenReturn(Optional.of(existing));
     when(quizHistoryRepository.save(existing)).thenReturn(existing);
-    when(hashUtil.encode(7L)).thenReturn("encHist");
 
-    String result =
-        service.saveHistory("u1", new SaveHistoryCommand("enc", "t", List.of(), 5, "00:02:00"));
+    Long result =
+        service.saveHistory("u1", new SaveHistoryCommand(10L, "t", List.of(), 5, "00:02:00"));
 
-    assertThat(result).isEqualTo("encHist");
+    assertThat(result).isEqualTo(7L);
     assertThat(existing.getStatus()).isEqualTo(QuizHistoryStatus.COMPLETED);
     assertThat(existing.getScore()).isEqualTo(5);
   }

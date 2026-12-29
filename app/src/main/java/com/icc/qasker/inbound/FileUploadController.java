@@ -2,9 +2,9 @@ package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.quizmake.application.upload.UploadFile;
 import com.icc.qasker.domain.quizmake.usecase.UploadFileUseCase;
-import com.icc.qasker.domain.quizmake.usecase.UploadFileUseCase.FileUploadResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.response.FileUploadResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +34,6 @@ public class FileUploadController {
             file.getSize(),
             file.getContentType(),
             target -> file.transferTo(target.toFile()));
-    return ResponseEntity.ok(uploadFileUseCase.invoke(uploadFile));
+    return ResponseEntity.ok(new FileUploadResponse(uploadFileUseCase.invoke(uploadFile)));
   }
 }

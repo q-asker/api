@@ -11,7 +11,7 @@ public class AssignFolderUseCase {
 
   private final QuizHistoryCommandService quizHistoryCommandService;
 
-  public void invoke(String userId, String historyId, String folderId) {
+  public void invoke(String userId, long historyId, Long folderId) {
     quizHistoryCommandService.assignFolder(userId, historyId, folderId);
   }
 }

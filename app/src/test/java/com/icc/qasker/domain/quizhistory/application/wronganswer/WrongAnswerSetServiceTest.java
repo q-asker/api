@@ -7,7 +7,6 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -26,7 +25,6 @@ import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
-import com.icc.qasker.util.HashUtil;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -43,7 +41,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 class WrongAnswerSetServiceTest {
 
   private static final String USER = "me";
-  private static final String FOLDER_HASH = "FOLDER";
   private static final long FOLDER_ID = 42L;
   private static final String KEY = "idem-key";
 
@@ -51,7 +48,6 @@ class WrongAnswerSetServiceTest {
   @Mock private QuizHistoryRepository quizHistoryRepository;
   @Mock private ProblemSetReadService problemSetReadService;
   @Mock private WrongAnswerSetFactory factory;
-  @Mock private HashUtil hashUtil;
 
   private WrongAnswerSetService service;
 
@@ -59,8 +55,7 @@ class WrongAnswerSetServiceTest {
   void setUp() {
     service =
         new WrongAnswerSetService(
-            quizFolderRepository, quizHistoryRepository, problemSetReadService, factory, hashUtil);
-    lenient().when(hashUtil.decode(FOLDER_HASH)).thenReturn(FOLDER_ID);
+            quizFolderRepository, quizHistoryRepository, problemSetReadService, factory);
   }
 
   private void folderIsMine() {
@@ -121,7 +116,7 @@ class WrongAnswerSetServiceTest {
   }
 
   private WrongAnswerSetResult run() {
-    return service.createFromFolder(USER, FOLDER_HASH, KEY);
+    return service.createFromFolder(USER, FOLDER_ID, KEY);
   }
 
   @Test

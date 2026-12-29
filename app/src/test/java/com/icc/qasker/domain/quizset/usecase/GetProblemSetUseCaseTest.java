@@ -11,9 +11,8 @@ import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.model.Selection;
-import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.ProblemSetResponse;
-import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.QuizForFe;
-import com.icc.qasker.util.HashUtil;
+import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.ProblemSetDetail;
+import com.icc.qasker.domain.quizset.usecase.GetProblemSetUseCase.Question;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,20 +26,19 @@ class GetProblemSetUseCaseTest {
   @BeforeEach
   void setUp() {
     problemSetService = mock(ProblemSetService.class);
-    HashUtil hashUtil = mock(HashUtil.class);
-    when(hashUtil.encode(10L)).thenReturn("ENC-10");
-    useCase = new GetProblemSetUseCase(problemSetService, hashUtil);
+
+    useCase = new GetProblemSetUseCase(problemSetService);
   }
 
   @Test
-  @DisplayName("세트 필드를 매핑하고 id는 인코딩한다")
+  @DisplayName("세트 필드를 매핑한다")
   void maps_set_fields() {
     givenSet(QuizType.MULTIPLE);
 
-    ProblemSetResponse response = useCase.invoke("ENC-10");
+    ProblemSetDetail response = useCase.invoke(10L);
 
     assertThat(response.sessionId()).isEqualTo("sess-1");
-    assertThat(response.problemSetId()).isEqualTo("ENC-10");
+    assertThat(response.problemSetId()).isEqualTo(10L);
     assertThat(response.title()).isEqualTo("세트 제목");
     assertThat(response.generationStatus()).isEqualTo(GenerationStatus.COMPLETED);
     assertThat(response.quizType()).isEqualTo(QuizType.MULTIPLE);
@@ -48,23 +46,20 @@ class GetProblemSetUseCaseTest {
   }
 
   @Test
-  @DisplayName("풀이 응답 경량화 — 해설은 값 null(필드 유지), content·correct·appliedInstruction은 유지")
-  void omits_explanations() {
+  @DisplayName("문항의 번호·제목·선택지·적용 지침을 담는다")
+  void maps_question_fields() {
     givenSet(QuizType.MULTIPLE);
 
-    QuizForFe quiz = useCase.invoke("ENC-10").quiz().get(0);
+    Question quiz = useCase.invoke(10L).questions().get(0);
 
     assertThat(quiz.number()).isEqualTo(3);
     assertThat(quiz.title()).isEqualTo("문항 제목");
-    assertThat(quiz.userAnswer()).isZero();
-    assertThat(quiz.check()).isFalse();
-    assertThat(quiz.explanation()).isNull();
     assertThat(quiz.appliedInstruction()).isEqualTo("적용지침");
     assertThat(quiz.selections())
-        .extracting("id", "content", "explanation", "correct")
+        .extracting("content", "correct")
         .containsExactly(
-            org.assertj.core.groups.Tuple.tuple(1, "보기A", null, false),
-            org.assertj.core.groups.Tuple.tuple(2, "보기B", null, true));
+            org.assertj.core.groups.Tuple.tuple("보기A", false),
+            org.assertj.core.groups.Tuple.tuple("보기B", true));
   }
 
   @Test
@@ -72,7 +67,7 @@ class GetProblemSetUseCaseTest {
   void hides_selections_for_real_blank() {
     givenSet(QuizType.REAL_BLANK);
 
-    assertThat(useCase.invoke("ENC-10").quiz().get(0).selections()).isEmpty();
+    assertThat(useCase.invoke(10L).questions().get(0).selections()).isEmpty();
   }
 
   private void givenSet(QuizType type) {
@@ -95,6 +90,6 @@ class GetProblemSetUseCaseTest {
             5,
             "user-1",
             List.of(problem));
-    when(problemSetService.getProblemSetByEncodedId("ENC-10")).thenReturn(set);
+    when(problemSetService.getProblemSet(10L)).thenReturn(set);
   }
 }

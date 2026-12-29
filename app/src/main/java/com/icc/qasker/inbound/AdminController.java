@@ -6,8 +6,6 @@ import com.icc.qasker.domain.board.usecase.UpdateUpdateLogUseCase;
 import com.icc.qasker.domain.board.usecase.UploadImageUseCase;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
-import com.icc.qasker.domain.quizset.model.ExplanationReviewResult;
-import com.icc.qasker.domain.quizset.model.QualityReviewResult;
 import com.icc.qasker.domain.quizset.usecase.GetQualityReviewResultUseCase;
 import com.icc.qasker.domain.quizset.usecase.RequestExplanationReviewUseCase;
 import com.icc.qasker.domain.quizset.usecase.RequestQualityReviewBulkUseCase;
@@ -15,6 +13,8 @@ import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.request.PostRequest;
 import com.icc.qasker.inbound.request.ReplyRequest;
 import com.icc.qasker.inbound.request.ReviewProblemSetsRequest;
+import com.icc.qasker.inbound.response.ExplanationReviewResponse;
+import com.icc.qasker.inbound.response.QualityReviewResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -58,18 +58,22 @@ public class AdminController {
 
   @Operation(summary = "세트 품질 재검토 결과를 조회한다")
   @GetMapping("/problem-sets/{setId}/quality-review")
-  public ResponseEntity<QualityReviewResult> getQualityReviewResult(@PathVariable Long setId) {
+  public ResponseEntity<QualityReviewResponse> getQualityReviewResult(@PathVariable Long setId) {
     return getQualityReviewResultUseCase
         .invoke(setId)
+        .map(QualityReviewResponse::from)
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.status(HttpStatus.NO_CONTENT).build());
   }
 
   @Operation(summary = "여러 세트 해설 형식 검증(정규식)을 일괄 수행한다")
   @PostMapping("/problem-sets/explanation-review")
-  public ResponseEntity<List<ExplanationReviewResult>> requestExplanationReview(
+  public ResponseEntity<List<ExplanationReviewResponse>> requestExplanationReview(
       @RequestBody ReviewProblemSetsRequest request) {
-    return ResponseEntity.ok(requestExplanationReviewUseCase.invoke(request.setIds()));
+    return ResponseEntity.ok(
+        requestExplanationReviewUseCase.invoke(request.setIds()).stream()
+            .map(ExplanationReviewResponse::from)
+            .toList());
   }
 
   @Operation(summary = "업데이트 로그를 작성한다")

@@ -1,8 +1,6 @@
 package com.icc.qasker.domain.quizhistory.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
@@ -10,8 +8,7 @@ import com.icc.qasker.domain.quizhistory.repository.FolderCount;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase.FolderListResponse;
-import com.icc.qasker.util.HashUtil;
+import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase.FolderList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,7 +22,6 @@ class QuizFolderQueryServiceTest {
 
   @Mock private QuizFolderRepository quizFolderRepository;
   @Mock private QuizHistoryRepository quizHistoryRepository;
-  @Mock private HashUtil hashUtil;
 
   @InjectMocks private QuizFolderQueryService service;
 
@@ -52,9 +48,8 @@ class QuizFolderQueryServiceTest {
     when(quizHistoryRepository.countGroupedByFolder("u1"))
         .thenReturn(List.of(new Count(1L, 12L))); // 2번 폴더는 집계 없음 → 0
     when(quizHistoryRepository.countByUserIdAndFolderIdIsNull("u1")).thenReturn(5L);
-    lenient().when(hashUtil.encode(anyLong())).thenReturn("ENC");
 
-    FolderListResponse response = new GetFoldersUseCase(service, hashUtil).invoke("u1");
+    FolderList response = new GetFoldersUseCase(service).invoke("u1");
 
     assertThat(response.folders()).hasSize(2);
     assertThat(response.folders().get(0).count()).isEqualTo(12L);

@@ -1,16 +1,17 @@
 package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.quizhistory.usecase.CreateFolderUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.CreateFolderUseCase.FolderResponse;
 import com.icc.qasker.domain.quizhistory.usecase.DeleteFolderUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase.FolderListResponse;
 import com.icc.qasker.domain.quizhistory.usecase.RenameFolderUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import com.icc.qasker.inbound.request.CreateFolderRequest;
 import com.icc.qasker.inbound.request.RenameFolderRequest;
+import com.icc.qasker.inbound.response.FolderListResponse;
+import com.icc.qasker.inbound.response.FolderResponse;
+import com.icc.qasker.util.HashUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -37,13 +38,15 @@ public class QuizFolderController {
   private final RenameFolderUseCase renameFolderUseCase;
   private final DeleteFolderUseCase deleteFolderUseCase;
   private final GetFoldersUseCase getFoldersUseCase;
+  private final HashUtil hashUtil;
 
   @Operation(summary = "폴더를 생성한다")
   @RateLimit(RateLimitTier.WRITE)
   @PostMapping
   public ResponseEntity<FolderResponse> createFolder(
       @UserId String userId, @RequestBody CreateFolderRequest request) {
-    FolderResponse response = createFolderUseCase.invoke(userId, request.name());
+    FolderResponse response =
+        FolderResponse.from(createFolderUseCase.invoke(userId, request.name()), hashUtil);
     return ResponseEntity.status(HttpStatus.CREATED).body(response);
   }
 
@@ -55,7 +58,7 @@ public class QuizFolderController {
       @UserId String userId,
       @PathVariable String folderId,
       @RequestBody RenameFolderRequest request) {
-    renameFolderUseCase.invoke(userId, folderId, request.name());
+    renameFolderUseCase.invoke(userId, hashUtil.decode(folderId), request.name());
   }
 
   @Operation(summary = "폴더를 삭제한다 (소속 기록은 미분류로 이동)")
@@ -63,12 +66,12 @@ public class QuizFolderController {
   @DeleteMapping("/{folderId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteFolder(@UserId String userId, @PathVariable String folderId) {
-    deleteFolderUseCase.invoke(userId, folderId);
+    deleteFolderUseCase.invoke(userId, hashUtil.decode(folderId));
   }
 
   @Operation(summary = "내 폴더 목록과 폴더별/미분류 기록 수를 조회한다")
   @GetMapping
   public ResponseEntity<FolderListResponse> getFolders(@UserId String userId) {
-    return ResponseEntity.ok(getFoldersUseCase.invoke(userId));
+    return ResponseEntity.ok(FolderListResponse.from(getFoldersUseCase.invoke(userId), hashUtil));
   }
 }

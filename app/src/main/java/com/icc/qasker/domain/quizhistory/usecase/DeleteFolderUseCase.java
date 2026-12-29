@@ -11,7 +11,7 @@ public class DeleteFolderUseCase {
 
   private final QuizFolderCommandService quizFolderCommandService;
 
-  public void invoke(String userId, String folderId) {
+  public void invoke(String userId, long folderId) {
     quizFolderCommandService.deleteFolder(userId, folderId);
   }
 }

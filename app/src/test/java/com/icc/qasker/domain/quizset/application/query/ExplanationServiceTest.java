@@ -2,7 +2,6 @@ package com.icc.qasker.domain.quizset.application.query;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.common.error.CustomException;
@@ -14,8 +13,7 @@ import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase;
-import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase.ExplanationResponse;
-import com.icc.qasker.util.HashUtil;
+import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase.ProblemSetExplanation;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +26,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ExplanationServiceTest {
 
-  @Mock private HashUtil hashUtil;
   @Mock private ProblemRepository problemRepository;
   @Mock private ProblemSetRepository problemSetRepository;
 
@@ -37,9 +34,7 @@ class ExplanationServiceTest {
   @BeforeEach
   void setUp() {
     useCase =
-        new GetExplanationUseCase(
-            new ExplanationService(problemRepository, problemSetRepository), hashUtil);
-    lenient().when(hashUtil.decode("enc")).thenReturn(1L);
+        new GetExplanationUseCase(new ExplanationService(problemRepository, problemSetRepository));
   }
 
   private ProblemSet setWithFileUrl() {
@@ -60,7 +55,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of());
     when(problemSetRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> useCase.invoke("enc"))
+    assertThatThrownBy(() -> useCase.invoke(1L))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.PROBLEM_SET_NOT_FOUND.getMessage());
   }
@@ -71,7 +66,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of());
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setWithFileUrl()));
 
-    assertThatThrownBy(() -> useCase.invoke("enc"))
+    assertThatThrownBy(() -> useCase.invoke(1L))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.PROBLEM_NOT_FOUND.getMessage());
   }
@@ -93,7 +88,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(readySet));
 
-    ExplanationResponse response = useCase.invoke("enc");
+    ProblemSetExplanation response = useCase.invoke(1L);
 
     assertThat(response.generationStatus())
         .isEqualTo(com.icc.qasker.domain.quizset.model.GenerationStatus.GENERATING);
@@ -117,7 +112,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(generatingSet));
 
-    ExplanationResponse response = useCase.invoke("enc");
+    ProblemSetExplanation response = useCase.invoke(1L);
 
     assertThat(response.results().get(0).explanation()).isEqualTo("해설 준비 중입니다. 잠시 후 기다려 주세요.");
   }
@@ -129,7 +124,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setWithFileUrl()));
 
-    ExplanationResponse response = useCase.invoke("enc");
+    ProblemSetExplanation response = useCase.invoke(1L);
 
     assertThat(response.generationStatus())
         .isEqualTo(com.icc.qasker.domain.quizset.model.GenerationStatus.COMPLETED);
@@ -144,7 +139,7 @@ class ExplanationServiceTest {
     when(problemRepository.findExplanationsBySetId(1L)).thenReturn(List.of(problem));
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setWithFileUrl()));
 
-    ExplanationResponse response = useCase.invoke("enc");
+    ProblemSetExplanation response = useCase.invoke(1L);
 
     assertThat(response.results()).hasSize(1);
     assertThat(response.results().get(0).explanation()).isEqualTo("해설 없음");

@@ -13,7 +13,7 @@ public class GradeEssayUseCase {
   private final EssayGradeService essayGradeService;
 
   public EssayGradingResult invoke(
-      String userId, String problemSetId, int problemNumber, String textAnswer, int attemptCount) {
+      String userId, long problemSetId, int problemNumber, String textAnswer, int attemptCount) {
     return essayGradeService.grade(userId, problemSetId, problemNumber, textAnswer, attemptCount);
   }
 }

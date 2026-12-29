@@ -12,7 +12,7 @@ public class SaveHistoryUseCase {
 
   private final QuizHistoryCommandService quizHistoryCommandService;
 
-  public String invoke(String userId, SaveHistoryCommand command) {
+  public Long invoke(String userId, SaveHistoryCommand command) {
     return quizHistoryCommandService.saveHistory(userId, command);
   }
 }

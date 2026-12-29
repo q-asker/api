@@ -12,8 +12,7 @@ import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase;
-import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase.RegenerationConditionResponse;
-import com.icc.qasker.util.HashUtil;
+import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase.RegenerationCondition;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,13 +26,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ProblemSetServiceTest {
 
   @Mock private ProblemSetRepository problemSetRepository;
-  @Mock private HashUtil hashUtil;
 
   private ProblemSetService service;
 
   @BeforeEach
   void setUp() {
-    service = new ProblemSetService(problemSetRepository, hashUtil);
+    service = new ProblemSetService(problemSetRepository);
   }
 
   private ProblemSet setOwnedBy(String userId) {
@@ -44,10 +42,9 @@ class ProblemSetServiceTest {
   @Test
   @DisplayName("소유자가 일치하면 제목을 변경한다")
   void changes_title_when_owner_matches() {
-    when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy("user-1")));
 
-    String title = service.changeProblemSetTitle("user-1", "enc", "new");
+    String title = service.changeProblemSetTitle("user-1", 1L, "new");
 
     assertThat(title).isEqualTo("new");
   }
@@ -55,10 +52,9 @@ class ProblemSetServiceTest {
   @Test
   @DisplayName("소유자가 다르면 NOT_ENOUGH_ACCESS")
   void throws_when_owner_mismatch() {
-    when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy("owner")));
 
-    assertThatThrownBy(() -> service.changeProblemSetTitle("intruder", "enc", "x"))
+    assertThatThrownBy(() -> service.changeProblemSetTitle("intruder", 1L, "x"))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
   }
@@ -66,10 +62,9 @@ class ProblemSetServiceTest {
   @Test
   @DisplayName("userId가 null이면 NOT_ENOUGH_ACCESS")
   void throws_when_set_user_null() {
-    when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy(null)));
 
-    assertThatThrownBy(() -> service.changeProblemSetTitle("user-1", "enc", "x"))
+    assertThatThrownBy(() -> service.changeProblemSetTitle("user-1", 1L, "x"))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
   }
@@ -91,11 +86,9 @@ class ProblemSetServiceTest {
             .pageNumbers(List.of(1, 2, 3))
             .language("KO")
             .build();
-    when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(set));
 
-    RegenerationConditionResponse response =
-        new GetRegenerationConditionUseCase(service).invoke("enc");
+    RegenerationCondition response = new GetRegenerationConditionUseCase(service).invoke(1L);
 
     assertThat(response.quizType()).isEqualTo(QuizType.REAL_BLANK);
     assertThat(response.quizCount()).isEqualTo(10);
@@ -123,11 +116,9 @@ class ProblemSetServiceTest {
             .pageNumbers(List.of()) // 컬럼 NULL → IntegerListConverter가 빈 리스트로 읽는다
             .language(null)
             .build();
-    when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(legacy));
 
-    RegenerationConditionResponse response =
-        new GetRegenerationConditionUseCase(service).invoke("enc");
+    RegenerationCondition response = new GetRegenerationConditionUseCase(service).invoke(1L);
 
     assertThat(response.pageNumbers()).isNull();
     assertThat(response.language()).isNull();
@@ -137,10 +128,9 @@ class ProblemSetServiceTest {
   @Test
   @DisplayName("세트가 없으면 PROBLEM_SET_NOT_FOUND")
   void throws_when_set_not_found_for_regeneration_condition() {
-    when(hashUtil.decode("enc")).thenReturn(1L);
     when(problemSetRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> new GetRegenerationConditionUseCase(service).invoke("enc"))
+    assertThatThrownBy(() -> new GetRegenerationConditionUseCase(service).invoke(1L))
         .isInstanceOf(CustomException.class)
         .hasMessage(ExceptionMessage.PROBLEM_SET_NOT_FOUND.getMessage());
   }

@@ -11,7 +11,7 @@ public class RenameFolderUseCase {
 
   private final QuizFolderCommandService quizFolderCommandService;
 
-  public void invoke(String userId, String folderId, String name) {
+  public void invoke(String userId, long folderId, String name) {
     quizFolderCommandService.renameFolder(userId, folderId, name);
   }
 }

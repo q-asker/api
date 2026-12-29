@@ -2,6 +2,7 @@ package com.icc.qasker.inbound;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
@@ -89,11 +90,13 @@ class RequestMappingTest {
   @Test
   @DisplayName("풀이 기록 요청의 답안은 값이 바뀌지 않고 전달된다")
   void saveHistoryRequestBecomesCommand() {
+    HashUtil hashUtil = mock(HashUtil.class);
+    when(hashUtil.decode("enc")).thenReturn(10L);
     var command =
         new SaveHistoryRequest("enc", "제목", List.of(new UserAnswer(1, 2, true, "답")), 3, "00:01:00")
-            .toCommand();
+            .toCommand(hashUtil);
 
-    assertThat(command.problemSetId()).isEqualTo("enc");
+    assertThat(command.problemSetId()).isEqualTo(10L);
     assertThat(command.title()).isEqualTo("제목");
     assertThat(command.answers()).containsExactly(new AnswerSnapshot(1, 2, true, "답"));
     assertThat(command.score()).isEqualTo(3);
@@ -104,12 +107,13 @@ class RequestMappingTest {
   @DisplayName("멱등 키가 있으면 그대로 쓰고, 없거나 비어 있으면 매번 새로 만든다")
   void idempotencyKeyFallsBackToRandom() throws Exception {
     WrongAnswerSetService service = mock(WrongAnswerSetService.class);
-    when(service.createFromFolder(any(), any(), any()))
+    when(service.createFromFolder(any(), anyLong(), any()))
         .thenReturn(new WrongAnswerSetResult(List.of(), 0, 0, List.of(), null));
+    HashUtil hashUtil = mock(HashUtil.class);
+    when(hashUtil.decode("folder")).thenReturn(42L);
     MockMvc mvc =
         MockMvcBuilders.standaloneSetup(
-                new WrongAnswerSetController(
-                    new CreateWrongAnswerSetsUseCase(service, mock(HashUtil.class))))
+                new WrongAnswerSetController(new CreateWrongAnswerSetsUseCase(service), hashUtil))
             .build();
     String body = "{\"folderId\":\"folder\"}";
 
@@ -120,7 +124,7 @@ class RequestMappingTest {
         .andExpect(status().isOk());
 
     ArgumentCaptor<String> keys = ArgumentCaptor.forClass(String.class);
-    verify(service, times(3)).createFromFolder(isNull(), eq("folder"), keys.capture());
+    verify(service, times(3)).createFromFolder(isNull(), eq(42L), keys.capture());
     assertThat(keys.getAllValues().get(0)).isEqualTo("key-1");
     assertThat(keys.getAllValues().subList(1, 3))
         .doesNotHaveDuplicates()
@@ -155,7 +159,8 @@ class RequestMappingTest {
     return MockMvcBuilders.standaloneSetup(
             new GenerationController(
                 new GenerateQuizUseCase(generationCommandService),
-                mock(GetGenerationProgressUseCase.class)))
+                mock(GetGenerationProgressUseCase.class),
+                mock(HashUtil.class)))
         .setControllerAdvice(new GlobalExceptionHandler())
         .build();
   }

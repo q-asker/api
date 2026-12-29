@@ -13,10 +13,7 @@ public class SeedBenchUseCase {
 
   private final ExplanationReviewBench explanationReviewBench;
 
-  public BenchSeedResponse invoke(long setId, int n, int questionChars, int explanationChars) {
+  public void invoke(long setId, int n, int questionChars, int explanationChars) {
     explanationReviewBench.seed(setId, n, questionChars, explanationChars);
-    return new BenchSeedResponse(n, setId);
   }
-
-  public record BenchSeedResponse(int seeded, long setId) {}
 }

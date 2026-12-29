@@ -1,8 +1,7 @@
-package com.icc.qasker.domain.quizmake.application.generation;
+package com.icc.qasker.outbound.slack;
 
 import com.icc.qasker.config.properties.QAskerProperties;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.outbound.slack.SlackNotifier;
 import com.icc.qasker.util.HashUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

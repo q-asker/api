@@ -1,11 +1,12 @@
 package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.quizhistory.usecase.CreateWrongAnswerSetsUseCase;
-import com.icc.qasker.domain.quizhistory.usecase.CreateWrongAnswerSetsUseCase.WrongAnswerSetResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import com.icc.qasker.inbound.request.CreateWrongAnswerSetRequest;
+import com.icc.qasker.inbound.response.WrongAnswerSetResponse;
+import com.icc.qasker.util.HashUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class WrongAnswerSetController {
 
   private final CreateWrongAnswerSetsUseCase createWrongAnswerSetsUseCase;
+  private final HashUtil hashUtil;
 
   @Operation(summary = "현재 폴더에서 틀린 문항을 모아 유형별로 새 문제집을 만든다")
   @RateLimit(RateLimitTier.WRITE)
@@ -39,6 +41,9 @@ public class WrongAnswerSetController {
       @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
       @Valid @RequestBody CreateWrongAnswerSetRequest request) {
     return ResponseEntity.ok(
-        createWrongAnswerSetsUseCase.invoke(userId, request.folderId(), idempotencyKey));
+        WrongAnswerSetResponse.from(
+            createWrongAnswerSetsUseCase.invoke(
+                userId, hashUtil.decode(request.folderId()), idempotencyKey),
+            hashUtil));
   }
 }

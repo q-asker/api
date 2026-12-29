@@ -13,9 +13,7 @@ public class GetBenchModeUseCase {
 
   private final ExplanationReviewBench explanationReviewBench;
 
-  public BenchModeResponse invoke() {
-    return new BenchModeResponse(explanationReviewBench.isEnhanced());
+  public boolean invoke() {
+    return explanationReviewBench.isEnhanced();
   }
-
-  public record BenchModeResponse(boolean enhanced) {}
 }

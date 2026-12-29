@@ -12,9 +12,7 @@ public class UploadFileUseCase {
 
   private final FileUploadService fileUploadService;
 
-  public FileUploadResponse invoke(UploadFile file) {
-    return new FileUploadResponse(fileUploadService.upload(file));
+  public String invoke(UploadFile file) {
+    return fileUploadService.upload(file);
   }
-
-  public record FileUploadResponse(String uploadedUrl) {}
 }

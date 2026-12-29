@@ -6,7 +6,6 @@ import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.util.HashUtil;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -27,38 +26,35 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
   private static final Long SENTINEL_PROBLEM_SET_ID = 0L;
 
   private final QuizHistoryRepository quizHistoryRepository;
-  private final HashUtil hashUtil;
 
   public MockQuizHistoryCommandService(
       QuizHistoryRepository quizHistoryRepository,
       QuizFolderRepository quizFolderRepository,
-      ProblemSetReadService problemSetReadService,
-      HashUtil hashUtil) {
-    super(quizHistoryRepository, quizFolderRepository, problemSetReadService, hashUtil);
+      ProblemSetReadService problemSetReadService) {
+    super(quizHistoryRepository, quizFolderRepository, problemSetReadService);
     this.quizHistoryRepository = quizHistoryRepository;
-    this.hashUtil = hashUtil;
   }
 
   @Override
-  public String initHistory(String userId, String encodedProblemSetId, String title) {
+  public Long initHistory(String userId, long problemSetId, String title) {
     return selfCleanWrite(userId, title);
   }
 
   @Override
-  public String saveHistory(String userId, SaveHistoryCommand command) {
+  public Long saveHistory(String userId, SaveHistoryCommand command) {
     return selfCleanWrite(userId, command.title());
   }
 
   @Override
   // 상위 클래스 메서드의 @Transactional 이 상속되지 않도록 비트랜잭션을 명시한다 — save·delete가 각자 리포지토리 트랜잭션으로 돈다.
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
-  public void updateHistoryTitle(String userId, String historyId, String title) {
+  public void updateHistoryTitle(String userId, long historyId, String title) {
     selfCleanWrite(userId, title);
   }
 
   @Override
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
-  public void assignFolder(String userId, String historyId, String folderId) {
+  public void assignFolder(String userId, long historyId, Long folderId) {
     selfCleanWrite(userId, "mock");
   }
 
@@ -70,13 +66,13 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
 
   @Override
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
-  public void deleteHistory(String userId, String historyId) {
+  public void deleteHistory(String userId, long historyId) {
     selfCleanWrite(userId, "mock");
   }
 
-  /** throwaway QuizHistory를 save→delete하고 인코딩된 id를 돌려준다(순증 0). */
+  /** throwaway QuizHistory를 save→delete하고 id를 돌려준다(순증 0). */
   @Transactional
-  public String selfCleanWrite(String userId, String title) {
+  public Long selfCleanWrite(String userId, String title) {
     QuizHistory history =
         QuizHistory.builder()
             .userId(userId)
@@ -84,8 +80,7 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
             .title(title)
             .build();
     quizHistoryRepository.save(history);
-    String encodedId = hashUtil.encode(history.getId());
     quizHistoryRepository.delete(history);
-    return encodedId;
+    return history.getId();
   }
 }

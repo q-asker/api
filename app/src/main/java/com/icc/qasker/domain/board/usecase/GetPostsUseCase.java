@@ -24,29 +24,29 @@ public class GetPostsUseCase {
   private final UserService userService;
 
   @Transactional(readOnly = true)
-  public PostPageResponse invoke(BoardCategory category, Pageable pageable) {
+  public PostPage invoke(BoardCategory category, Pageable pageable) {
     Page<Board> boards = boardService.findPosts(category, pageable);
 
     if (category == BoardCategory.UPDATE_LOG) {
-      List<PostResponse> posts = boards.map(board -> toPost(board, null)).getContent();
-      return toPageResponse(boards, posts);
+      List<PostSummary> posts = boards.map(board -> toPost(board, null)).getContent();
+      return toPage(boards, posts);
     }
 
     List<String> userIds = boards.stream().map(Board::getUserId).distinct().toList();
     Map<String, String> nicknames = userService.getNickNames(userIds);
 
-    List<PostResponse> posts =
+    List<PostSummary> posts =
         boards
             .map(
                 board -> toPost(board, nicknames.getOrDefault(board.getUserId(), UNKNOWN_USERNAME)))
             .getContent();
 
-    return toPageResponse(boards, posts);
+    return toPage(boards, posts);
   }
 
-  private static PostResponse toPost(Board board, String nickname) {
+  private static PostSummary toPost(Board board, String nickname) {
     boolean isUpdateLog = board.getCategory() == BoardCategory.UPDATE_LOG;
-    return new PostResponse(
+    return new PostSummary(
         board.getBoardId(),
         isUpdateLog ? Board.UPDATE_LOG_WRITER_NAME : nickname,
         board.getTitle(),
@@ -56,8 +56,8 @@ public class GetPostsUseCase {
         board.getCategory().name());
   }
 
-  private static PostPageResponse toPageResponse(Page<Board> boards, List<PostResponse> posts) {
-    return new PostPageResponse(
+  private static PostPage toPage(Page<Board> boards, List<PostSummary> posts) {
+    return new PostPage(
         posts,
         boards.getTotalElements(),
         boards.getTotalPages(),
@@ -65,10 +65,10 @@ public class GetPostsUseCase {
         boards.getNumber());
   }
 
-  public record PostPageResponse(
-      List<PostResponse> posts, long totalElements, int totalPages, int size, int number) {}
+  public record PostPage(
+      List<PostSummary> posts, long totalElements, int totalPages, int size, int number) {}
 
-  public record PostResponse(
+  public record PostSummary(
       Long boardId,
       String userName,
       String title,

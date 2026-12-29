@@ -9,7 +9,6 @@ import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader;
-import com.icc.qasker.util.HashUtil;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +23,8 @@ public class QuizHistoryCommandService {
   private final QuizHistoryRepository quizHistoryRepository;
   private final QuizFolderRepository quizFolderRepository;
   private final ProblemSetReadService problemSetReadService;
-  private final HashUtil hashUtil;
 
-  public String initHistory(String userId, String encodedProblemSetId, String title) {
-
-    Long problemSetId = hashUtil.decode(encodedProblemSetId);
+  public Long initHistory(String userId, long problemSetId, String title) {
     QuizHistory quizHistory =
         QuizHistory.builder().userId(userId).problemSetId(problemSetId).title(title).build();
 
@@ -40,17 +36,17 @@ public class QuizHistoryCommandService {
               .findByUserIdAndProblemSetId(userId, problemSetId)
               .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
     }
-    return hashUtil.encode(quizHistory.getId());
+    return quizHistory.getId();
   }
 
-  public String saveHistory(String userId, SaveHistoryCommand command) {
-    Long problemSetId = hashUtil.decode(command.problemSetId());
+  public Long saveHistory(String userId, SaveHistoryCommand command) {
+    Long problemSetId = command.problemSetId();
     int score = resolveScore(problemSetId, command);
 
     QuizHistory history = findOrCreateHistory(userId, problemSetId, command.title());
     history.completeQuiz(command.answers(), score, command.totalTime());
     quizHistoryRepository.save(history);
-    return hashUtil.encode(history.getId());
+    return history.getId();
   }
 
   /**
@@ -108,27 +104,26 @@ public class QuizHistoryCommandService {
   }
 
   @Transactional
-  public void updateHistoryTitle(String userId, String historyId, String title) {
-    long decodedHistoryId = hashUtil.decode(historyId);
+  public void updateHistoryTitle(String userId, long historyId, String title) {
     QuizHistory history =
         quizHistoryRepository
-            .findByIdAndUserId(decodedHistoryId, userId)
+            .findByIdAndUserId(historyId, userId)
             .orElseThrow(() -> new CustomException(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND));
     history.updateTitle(title);
   }
 
   @Transactional
-  public void assignFolder(String userId, String historyId, String folderId) {
+  public void assignFolder(String userId, long historyId, Long folderId) {
     QuizHistory history =
         quizHistoryRepository
-            .findByIdAndUserId(hashUtil.decode(historyId), userId)
+            .findByIdAndUserId(historyId, userId)
             .orElseThrow(() -> new CustomException(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND));
 
     Long targetFolderId = null;
     if (folderId != null) {
       targetFolderId =
           quizFolderRepository
-              .findByIdAndUserId(hashUtil.decode(folderId), userId)
+              .findByIdAndUserId(folderId, userId)
               .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND))
               .getId();
     }
@@ -141,7 +136,7 @@ public class QuizHistoryCommandService {
   }
 
   @Transactional
-  public void deleteHistory(String userId, String historyId) {
-    quizHistoryRepository.deleteByIdAndUserId(hashUtil.decode(historyId), userId);
+  public void deleteHistory(String userId, long historyId) {
+    quizHistoryRepository.deleteByIdAndUserId(historyId, userId);
   }
 }

@@ -6,6 +6,8 @@ import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import com.icc.qasker.inbound.request.EssayGradeRequest;
+import com.icc.qasker.inbound.response.EssayGradingResponse;
+import com.icc.qasker.util.HashUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,18 +27,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class EssayGradeController {
 
   private final GradeEssayUseCase gradeEssayUseCase;
+  private final HashUtil hashUtil;
 
   @Operation(summary = "서술형 문제를 채점한다")
   @RateLimit(RateLimitTier.WRITE)
   @PostMapping("/problem-sets/{problemSetId}/problems/{problemNumber}/grade")
-  public ResponseEntity<EssayGradingResult> gradeEssay(
+  public ResponseEntity<EssayGradingResponse> gradeEssay(
       @UserId String userId,
       @PathVariable String problemSetId,
       @PathVariable int problemNumber,
       @Valid @RequestBody EssayGradeRequest request) {
-    EssayGradingResult response =
+    EssayGradingResult result =
         gradeEssayUseCase.invoke(
-            userId, problemSetId, problemNumber, request.textAnswer(), request.attemptCount());
-    return ResponseEntity.ok(response);
+            userId,
+            hashUtil.decode(problemSetId),
+            problemNumber,
+            request.textAnswer(),
+            request.attemptCount());
+    return ResponseEntity.ok(EssayGradingResponse.from(result));
   }
 }

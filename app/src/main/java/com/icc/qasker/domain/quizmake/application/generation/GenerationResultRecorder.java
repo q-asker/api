@@ -1,6 +1,7 @@
 package com.icc.qasker.domain.quizmake.application.generation;
 
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.slack.GenerationSlackNotifier;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Component;

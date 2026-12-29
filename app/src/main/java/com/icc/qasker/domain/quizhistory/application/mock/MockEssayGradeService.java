@@ -6,7 +6,6 @@ import com.icc.qasker.domain.quizhistory.application.EssayGradeService;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.util.HashUtil;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -24,28 +23,23 @@ public class MockEssayGradeService extends EssayGradeService {
   private final ProblemSetReadService problemSetReadService;
   private final EssayGradingService essayGradingService;
   private final EssayGradeLogRepository essayGradeLogRepository;
-  private final HashUtil hashUtil;
 
   public MockEssayGradeService(
       ProblemSetReadService problemSetReadService,
       EssayGradingService essayGradingService,
-      EssayGradeLogRepository essayGradeLogRepository,
-      HashUtil hashUtil) {
-    super(problemSetReadService, essayGradingService, essayGradeLogRepository, hashUtil);
+      EssayGradeLogRepository essayGradeLogRepository) {
+    super(problemSetReadService, essayGradingService, essayGradeLogRepository);
     this.problemSetReadService = problemSetReadService;
     this.essayGradingService = essayGradingService;
     this.essayGradeLogRepository = essayGradeLogRepository;
-    this.hashUtil = hashUtil;
   }
 
   @Override
   @Transactional
   public EssayGradingResult grade(
-      String userId, String problemSetId, int problemNumber, String textAnswer, int attemptCount) {
-    Long decodedProblemSetId = hashUtil.decode(problemSetId);
-
+      String userId, long problemSetId, int problemNumber, String textAnswer, int attemptCount) {
     // 읽기 트레이스: 실 서비스와 동일하게 문제 세트를 조회한다.
-    problemSetReadService.findProblemsByProblemSetId(decodedProblemSetId);
+    problemSetReadService.findProblemsByProblemSetId(problemSetId);
 
     // AI 채점(mock 프로파일이면 MockEssayGradingService가 고정 결과 반환).
     EssayGradingResult result =
@@ -55,7 +49,7 @@ public class MockEssayGradeService extends EssayGradeService {
     EssayGradeLog log =
         EssayGradeLog.builder()
             .userId(userId)
-            .problemSetId(decodedProblemSetId)
+            .problemSetId(problemSetId)
             .problemNumber(problemNumber)
             .question("mock")
             .studentAnswer(textAnswer)

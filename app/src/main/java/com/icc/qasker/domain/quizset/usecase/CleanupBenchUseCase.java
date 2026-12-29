@@ -13,9 +13,7 @@ public class CleanupBenchUseCase {
 
   private final ExplanationReviewBench explanationReviewBench;
 
-  public BenchCleanupResponse invoke(long setId) {
-    return new BenchCleanupResponse(explanationReviewBench.cleanup(setId));
+  public int invoke(long setId) {
+    return explanationReviewBench.cleanup(setId);
   }
-
-  public record BenchCleanupResponse(int deleted) {}
 }

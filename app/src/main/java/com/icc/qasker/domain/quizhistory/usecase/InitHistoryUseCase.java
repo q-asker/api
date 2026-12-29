@@ -11,7 +11,7 @@ public class InitHistoryUseCase {
 
   private final QuizHistoryCommandService quizHistoryCommandService;
 
-  public String invoke(String userId, String problemSetId, String title) {
+  public Long invoke(String userId, long problemSetId, String title) {
     return quizHistoryCommandService.initHistory(userId, problemSetId, title);
   }
 }

@@ -11,7 +11,7 @@ public class UpdateHistoryTitleUseCase {
 
   private final QuizHistoryCommandService quizHistoryCommandService;
 
-  public void invoke(String userId, String historyId, String title) {
+  public void invoke(String userId, long historyId, String title) {
     quizHistoryCommandService.updateHistoryTitle(userId, historyId, title);
   }
 }

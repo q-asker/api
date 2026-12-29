@@ -5,7 +5,6 @@ import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
-import com.icc.qasker.util.HashUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +18,6 @@ public class QuizFolderCommandService {
 
   private final QuizFolderRepository quizFolderRepository;
   private final QuizHistoryRepository quizHistoryRepository;
-  private final HashUtil hashUtil;
 
   @Transactional
   /** 이름을 검증·trim 해 폴더를 만들고 저장된 폴더를 돌려준다. */
@@ -33,22 +31,22 @@ public class QuizFolderCommandService {
   }
 
   @Transactional
-  public void renameFolder(String userId, String folderId, String name) {
+  public void renameFolder(String userId, long folderId, String name) {
     String trimmed = validateName(name);
     QuizFolder folder = loadOwnedFolder(userId, folderId);
     folder.rename(trimmed);
   }
 
   @Transactional
-  public void deleteFolder(String userId, String folderId) {
+  public void deleteFolder(String userId, long folderId) {
     QuizFolder folder = loadOwnedFolder(userId, folderId);
     quizHistoryRepository.clearFolderByFolderIdAndUserId(folder.getId(), userId);
     quizFolderRepository.delete(folder);
   }
 
-  private QuizFolder loadOwnedFolder(String userId, String folderId) {
+  private QuizFolder loadOwnedFolder(String userId, long folderId) {
     return quizFolderRepository
-        .findByIdAndUserId(hashUtil.decode(folderId), userId)
+        .findByIdAndUserId(folderId, userId)
         .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND));
   }
 

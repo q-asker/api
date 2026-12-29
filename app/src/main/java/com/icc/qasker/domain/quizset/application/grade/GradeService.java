@@ -7,7 +7,6 @@ import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader;
-import com.icc.qasker.util.HashUtil;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,12 +23,10 @@ import org.springframework.stereotype.Service;
 public class GradeService {
 
   private final ProblemSetReadService problemSetReadService;
-  private final HashUtil hashUtil;
 
   /** 문항 번호 → 채점 결과. 순서는 세트의 문항 순서를 따른다. */
   public Map<Integer, RealBlankGrader.GradeOutcome> grade(
-      String encodedProblemSetId, List<SubmittedAnswer> answers) {
-    Long problemSetId = hashUtil.decode(encodedProblemSetId);
+      long problemSetId, List<SubmittedAnswer> answers) {
     ProblemSetSummary summary =
         problemSetReadService
             .findProblemSetById(problemSetId)

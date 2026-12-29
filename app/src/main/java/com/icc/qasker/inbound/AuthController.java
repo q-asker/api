@@ -8,6 +8,7 @@ import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.cookie.RefreshTokenCookie;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
+import com.icc.qasker.inbound.response.RotateTokenResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,6 +59,4 @@ public class AuthController {
     refreshTokenCookie.clear(response);
     return ResponseEntity.ok().build();
   }
-
-  public record RotateTokenResponse(String accessToken) {}
 }

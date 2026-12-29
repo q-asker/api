@@ -21,7 +21,7 @@ public class GetPostUseCase {
   private final UserService userService;
 
   @Transactional
-  public PostDetailResponse invoke(Long boardId, String userId) {
+  public PostDetail invoke(Long boardId, String userId) {
     Board board = boardService.getPost(boardId);
 
     boolean isUpdateLog = board.getCategory() == BoardCategory.UPDATE_LOG;
@@ -29,7 +29,7 @@ public class GetPostUseCase {
     boolean isWriter = Objects.equals(userId, board.getUserId());
     List<String> replies =
         isUpdateLog ? List.of() : board.getReplies().stream().map(Reply::getContent).toList();
-    return new PostDetailResponse(
+    return new PostDetail(
         board.getBoardId(),
         isUpdateLog ? Board.UPDATE_LOG_WRITER_NAME : nickname,
         board.getTitle(),
@@ -42,7 +42,7 @@ public class GetPostUseCase {
         board.getCategory().name());
   }
 
-  public record PostDetailResponse(
+  public record PostDetail(
       Long boardId,
       String username,
       String title,

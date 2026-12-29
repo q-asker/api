@@ -4,7 +4,6 @@ import com.icc.qasker.domain.quizhistory.application.QuizFolderCommandService;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
-import com.icc.qasker.util.HashUtil;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -26,10 +25,8 @@ public class MockQuizFolderCommandService extends QuizFolderCommandService {
   private final QuizHistoryRepository quizHistoryRepository;
 
   public MockQuizFolderCommandService(
-      QuizFolderRepository quizFolderRepository,
-      QuizHistoryRepository quizHistoryRepository,
-      HashUtil hashUtil) {
-    super(quizFolderRepository, quizHistoryRepository, hashUtil);
+      QuizFolderRepository quizFolderRepository, QuizHistoryRepository quizHistoryRepository) {
+    super(quizFolderRepository, quizHistoryRepository);
     this.quizFolderRepository = quizFolderRepository;
     this.quizHistoryRepository = quizHistoryRepository;
   }
@@ -46,13 +43,13 @@ public class MockQuizFolderCommandService extends QuizFolderCommandService {
   @Override
   // 상위 클래스 메서드의 @Transactional 이 상속되지 않도록 비트랜잭션을 명시한다 — save·delete가 각자 리포지토리 트랜잭션으로 돈다.
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
-  public void renameFolder(String userId, String folderId, String name) {
+  public void renameFolder(String userId, long folderId, String name) {
     selfCleanWrite(userId, name);
   }
 
   @Override
   @Transactional
-  public void deleteFolder(String userId, String folderId) {
+  public void deleteFolder(String userId, long folderId) {
     // 실 deleteFolder 경로를 그대로 태운다: throwaway 폴더 생성 → 히스토리 folder 해제 UPDATE
     //  (throwaway 폴더엔 배정 히스토리가 없어 매칭 0행 → 순증 0) → 폴더 삭제.
     //  clearFolderByFolderIdAndUserId(quiz_history 를 folder_id 로 UPDATE)까지 스케일별로 계측된다.

@@ -11,13 +11,10 @@ import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
+import com.icc.qasker.domain.quizset.model.RealBlankGrader.GradeOutcome;
 import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
-import com.icc.qasker.domain.quizset.usecase.GradeUseCase.GradeResponse;
-import com.icc.qasker.domain.quizset.usecase.GradeUseCase.GradeResult;
-import com.icc.qasker.util.HashUtil;
 import java.time.Instant;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,15 +26,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class GradeServiceTest {
 
   @Mock private ProblemSetReadService problemSetReadService;
-  @Mock private HashUtil hashUtil;
   @InjectMocks private GradeService gradeService;
 
   private static final long SET_ID = 42L;
-
-  @BeforeEach
-  void setUp() {
-    lenient().when(hashUtil.decode("enc")).thenReturn(SET_ID);
-  }
 
   private void givenSet(QuizType type, List<ProblemDetail> problems) {
     when(problemSetReadService.findProblemSetById(SET_ID))
@@ -52,9 +43,10 @@ class GradeServiceTest {
         number, "q" + number, List.of(new SelectionDetail(answer, true, accepted)), null);
   }
 
-  private GradeResponse grade(int number, String textAnswer) {
+  private GradeOutcome grade(int number, String textAnswer) {
     return new GradeUseCase(gradeService)
-        .invoke("enc", List.of(new SubmittedAnswer(number, textAnswer)));
+        .invoke(SET_ID, List.of(new SubmittedAnswer(number, textAnswer)))
+        .get(number);
   }
 
   @Test
@@ -64,7 +56,7 @@ class GradeServiceTest {
         QuizType.REAL_BLANK,
         List.of(realBlankProblem(1, "미토콘드리아", List.of(List.of("미토콘드리아", "mitochondria")))));
 
-    GradeResult result = grade(1, "mitochondria").results().getFirst();
+    GradeOutcome result = grade(1, "mitochondria");
 
     assertThat(result.isCorrect()).isTrue();
     assertThat(result.answer()).isEqualTo("미토콘드리아");
@@ -75,7 +67,7 @@ class GradeServiceTest {
   void notation_variant_accepted() {
     givenSet(QuizType.REAL_BLANK, List.of(realBlankProblem(1, "운동량", List.of(List.of("운동량")))));
 
-    assertThat(grade(1, " 운동량!").results().getFirst().isCorrect()).isTrue();
+    assertThat(grade(1, " 운동량!").isCorrect()).isTrue();
   }
 
   @Test
@@ -85,7 +77,7 @@ class GradeServiceTest {
         QuizType.REAL_BLANK,
         List.of(realBlankProblem(1, "미토콘드리아", List.of(List.of("미토콘드리아", "mitochondria")))));
 
-    assertThat(grade(1, "엽록체").results().getFirst().isCorrect()).isFalse();
+    assertThat(grade(1, "엽록체").isCorrect()).isFalse();
   }
 
   @Test
@@ -93,8 +85,8 @@ class GradeServiceTest {
   void fallback_to_exact_match() {
     givenSet(QuizType.REAL_BLANK, List.of(realBlankProblem(1, "운동량", null)));
 
-    assertThat(grade(1, " 운동량 ").results().getFirst().isCorrect()).isTrue();
-    assertThat(grade(1, "운동에너지").results().getFirst().isCorrect()).isFalse();
+    assertThat(grade(1, " 운동량 ").isCorrect()).isTrue();
+    assertThat(grade(1, "운동에너지").isCorrect()).isFalse();
   }
 
   @Test
@@ -112,7 +104,7 @@ class GradeServiceTest {
         QuizType.REAL_BLANK,
         List.of(realBlankProblem(1, "운영체제", List.of(List.of("OS", "operating system", "운영체제")))));
 
-    GradeResult result = grade(1, "OS").results().getFirst();
+    GradeOutcome result = grade(1, "OS");
 
     assertThat(result.acceptedAnswers()).hasSize(1);
     assertThat(result.acceptedAnswers().get(0)).containsExactly("운영체제", "OS", "operating system");
@@ -123,7 +115,7 @@ class GradeServiceTest {
   void response_carries_fallback_for_legacy() {
     givenSet(QuizType.REAL_BLANK, List.of(realBlankProblem(1, "운동량", null)));
 
-    GradeResult result = grade(1, "운동량").results().getFirst();
+    GradeOutcome result = grade(1, "운동량");
 
     assertThat(result.acceptedAnswers()).containsExactly(List.of("운동량"));
   }

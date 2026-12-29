@@ -3,7 +3,6 @@ package com.icc.qasker.domain.quizset.application.mock;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetService;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
-import com.icc.qasker.util.HashUtil;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
@@ -27,21 +26,20 @@ public class MockProblemSetService extends ProblemSetService {
 
   public MockProblemSetService(
       ProblemSetRepository problemSetRepository,
-      HashUtil hashUtil,
       @Qualifier("problemSetService") ProblemSetService real) {
-    super(problemSetRepository, hashUtil);
+    super(problemSetRepository);
     this.real = real;
     this.problemSetRepository = problemSetRepository;
   }
 
   @Override
-  public ProblemSet getProblemSetByEncodedId(String problemSetId) {
-    return real.getProblemSetByEncodedId(problemSetId);
+  public ProblemSet getProblemSet(long problemSetId) {
+    return real.getProblemSet(problemSetId);
   }
 
   @Override
   @Transactional
-  public String changeProblemSetTitle(String userId, String problemSetId, String title) {
+  public String changeProblemSetTitle(String userId, long problemSetId, String title) {
     ProblemSet throwaway =
         ProblemSet.builder()
             .userId(userId)

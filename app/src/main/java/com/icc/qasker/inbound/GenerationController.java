@@ -2,11 +2,12 @@ package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.quizmake.usecase.GenerateQuizUseCase;
 import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase;
-import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase.GenerationProgressResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import com.icc.qasker.inbound.request.GenerationRequest;
+import com.icc.qasker.inbound.response.GenerationProgressResponse;
+import com.icc.qasker.util.HashUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,6 +33,7 @@ public class GenerationController {
 
   private final GenerateQuizUseCase generateQuizUseCase;
   private final GetGenerationProgressUseCase getGenerationProgressUseCase;
+  private final HashUtil hashUtil;
 
   @Operation(summary = "세션에 문제를 전송한다")
   @RateLimit(value = RateLimitTier.CRITICAL, global = true)
@@ -49,6 +51,8 @@ public class GenerationController {
       @PathVariable @UUID String sessionId, @RequestParam(defaultValue = "0") int after) {
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
-        .body(getGenerationProgressUseCase.invoke(sessionId, after));
+        .body(
+            GenerationProgressResponse.from(
+                getGenerationProgressUseCase.invoke(sessionId, after), hashUtil));
   }
 }

@@ -1,7 +1,8 @@
 package com.icc.qasker.domain.quizhistory.usecase;
 
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryQueryService;
-import com.icc.qasker.util.HashUtil;
+import com.icc.qasker.domain.quizhistory.model.QuizHistory;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -11,14 +12,8 @@ import org.springframework.stereotype.Component;
 public class CheckHistoryUseCase {
 
   private final QuizHistoryQueryService quizHistoryQueryService;
-  private final HashUtil hashUtil;
 
-  public HistoryCheckResponse invoke(String userId, String problemSetId) {
-    return quizHistoryQueryService
-        .findHistory(userId, problemSetId)
-        .map(h -> new HistoryCheckResponse(true, hashUtil.encode(h.getId()), h.getTitle()))
-        .orElse(new HistoryCheckResponse(false, null, null));
+  public Optional<QuizHistory> invoke(String userId, long problemSetId) {
+    return quizHistoryQueryService.findHistory(userId, problemSetId);
   }
-
-  public record HistoryCheckResponse(boolean exists, String historyId, String title) {}
 }

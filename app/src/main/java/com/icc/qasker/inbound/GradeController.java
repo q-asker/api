@@ -1,10 +1,11 @@
 package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
-import com.icc.qasker.domain.quizset.usecase.GradeUseCase.GradeResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import com.icc.qasker.inbound.request.GradeRequest;
+import com.icc.qasker.inbound.response.GradeResponse;
+import com.icc.qasker.util.HashUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,12 +25,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class GradeController {
 
   private final GradeUseCase gradeUseCase;
+  private final HashUtil hashUtil;
 
   @Operation(summary = "REAL_BLANK 답안을 채점한다 (무상태·공개)")
   @RateLimit(RateLimitTier.READ)
   @PostMapping("/grade")
   public ResponseEntity<GradeResponse> grade(@Valid @RequestBody GradeRequest request) {
     return ResponseEntity.ok(
-        gradeUseCase.invoke(request.problemSetId(), request.toSubmittedAnswers()));
+        GradeResponse.from(
+            gradeUseCase.invoke(
+                hashUtil.decode(request.problemSetId()), request.toSubmittedAnswers())));
   }
 }

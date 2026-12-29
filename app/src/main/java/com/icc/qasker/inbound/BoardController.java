@@ -4,14 +4,14 @@ import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.usecase.CreatePostUseCase;
 import com.icc.qasker.domain.board.usecase.DeletePostUseCase;
 import com.icc.qasker.domain.board.usecase.GetPostUseCase;
-import com.icc.qasker.domain.board.usecase.GetPostUseCase.PostDetailResponse;
 import com.icc.qasker.domain.board.usecase.GetPostsUseCase;
-import com.icc.qasker.domain.board.usecase.GetPostsUseCase.PostPageResponse;
 import com.icc.qasker.domain.board.usecase.UpdatePostUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import com.icc.qasker.inbound.request.PostRequest;
+import com.icc.qasker.inbound.response.PostDetailResponse;
+import com.icc.qasker.inbound.response.PostPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -44,14 +44,14 @@ public class BoardController {
   @GetMapping
   public ResponseEntity<PostPageResponse> getPosts(
       @RequestParam BoardCategory category, @PageableDefault Pageable pageable) {
-    return ResponseEntity.ok(getPostsUseCase.invoke(category, pageable));
+    return ResponseEntity.ok(PostPageResponse.from(getPostsUseCase.invoke(category, pageable)));
   }
 
   @Operation(summary = "단일 게시글 내용을 가져온다")
   @GetMapping("/{boardId}")
   public ResponseEntity<PostDetailResponse> getPost(
       @PathVariable Long boardId, @UserId String userId) {
-    return ResponseEntity.ok(getPostUseCase.invoke(boardId, userId));
+    return ResponseEntity.ok(PostDetailResponse.from(getPostUseCase.invoke(boardId, userId)));
   }
 
   @Operation(summary = "게시글 작성을 요청한다")

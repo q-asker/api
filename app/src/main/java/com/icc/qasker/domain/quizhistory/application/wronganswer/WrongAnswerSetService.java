@@ -17,7 +17,6 @@ import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
-import com.icc.qasker.util.HashUtil;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,16 +45,15 @@ public class WrongAnswerSetService {
   private final QuizHistoryRepository quizHistoryRepository;
   private final ProblemSetReadService problemSetReadService;
   private final WrongAnswerSetFactory factory;
-  private final HashUtil hashUtil;
 
   /**
    * @param idempotencyKey 한 번의 사용자 조작을 가리키는 값. 같은 값으로 다시 들어오면 새로 만들지 않고 먼저 만들어진 것을 돌려준다.
    */
   public WrongAnswerSetResult createFromFolder(
-      String userId, String encodedFolderId, String idempotencyKey) {
+      String userId, long folderId, String idempotencyKey) {
     QuizFolder folder =
         quizFolderRepository
-            .findByIdAndUserId(hashUtil.decode(encodedFolderId), userId)
+            .findByIdAndUserId(folderId, userId)
             .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND));
 
     Scope scope = scope(userId, folder.getId());

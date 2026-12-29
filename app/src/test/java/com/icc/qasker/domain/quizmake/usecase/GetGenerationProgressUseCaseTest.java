@@ -10,7 +10,7 @@ import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressReader;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressStore;
-import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase.GenerationProgressResponse;
+import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase.NewProblems;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizQueryService;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
@@ -19,7 +19,6 @@ import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.model.Selection;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
-import com.icc.qasker.util.HashUtil;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,14 +35,12 @@ class GetGenerationProgressUseCaseTest {
   void setUp() {
     problemSetRepository = mock(ProblemSetRepository.class);
     problemRepository = mock(ProblemRepository.class);
-    HashUtil hashUtil = mock(HashUtil.class);
-    when(hashUtil.encode(7L)).thenReturn("ENC-7");
+
     useCase =
         new GetGenerationProgressUseCase(
             new GenerationProgressStore(),
             new GenerationProgressReader(
-                new QuizQueryService(problemSetRepository, problemRepository)),
-            hashUtil);
+                new QuizQueryService(problemSetRepository, problemRepository)));
   }
 
   @Test
@@ -52,22 +49,22 @@ class GetGenerationProgressUseCaseTest {
     givenSet(GenerationStatus.GENERATING, QuizType.OX);
     when(problemRepository.findRemainingProblems(7L, 3)).thenReturn(List.of(problem(4)));
 
-    GenerationProgressResponse response = useCase.invoke("sess", 3);
+    NewProblems response = useCase.invoke("sess", 3);
 
-    assertThat(response.problemSetId()).isEqualTo("ENC-7");
-    assertThat(response.generationStatus()).isEqualTo(GenerationStatus.GENERATING);
+    assertThat(response.problemSetId()).isEqualTo(7L);
+    assertThat(response.status()).isEqualTo(GenerationStatus.GENERATING);
     assertThat(response.errorMessage()).isNull();
-    assertThat(response.quiz())
+    assertThat(response.problems())
         .singleElement()
         .satisfies(
             q -> {
               assertThat(q.number()).isEqualTo(4);
               assertThat(q.appliedInstruction()).isEqualTo("지침");
               assertThat(q.selections())
-                  .extracting("id", "content", "correct")
+                  .extracting("content", "correct")
                   .containsExactly(
-                      org.assertj.core.groups.Tuple.tuple(1, "O", true),
-                      org.assertj.core.groups.Tuple.tuple(2, "X", false));
+                      org.assertj.core.groups.Tuple.tuple("O", true),
+                      org.assertj.core.groups.Tuple.tuple("X", false));
             });
   }
 
@@ -77,7 +74,7 @@ class GetGenerationProgressUseCaseTest {
     givenSet(GenerationStatus.GENERATING, QuizType.REAL_BLANK);
     when(problemRepository.findRemainingProblems(7L, 0)).thenReturn(List.of(problem(1)));
 
-    assertThat(useCase.invoke("sess", 0).quiz().get(0).selections()).isEmpty();
+    assertThat(useCase.invoke("sess", 0).problems().get(0).selections()).isEmpty();
   }
 
   @Test

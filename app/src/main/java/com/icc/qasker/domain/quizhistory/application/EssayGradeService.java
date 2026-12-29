@@ -9,7 +9,6 @@ import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
-import com.icc.qasker.util.HashUtil;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,15 +23,11 @@ public class EssayGradeService {
   private final ProblemSetReadService problemSetReadService;
   private final EssayGradingService essayGradingService;
   private final EssayGradeLogRepository essayGradeLogRepository;
-  private final HashUtil hashUtil;
 
   public EssayGradingResult grade(
-      String userId, String problemSetId, int problemNumber, String textAnswer, int attemptCount) {
-    Long decodedProblemSetId = hashUtil.decode(problemSetId);
-
+      String userId, long problemSetId, int problemNumber, String textAnswer, int attemptCount) {
     // 문제 조회
-    List<ProblemDetail> problems =
-        problemSetReadService.findProblemsByProblemSetId(decodedProblemSetId);
+    List<ProblemDetail> problems = problemSetReadService.findProblemsByProblemSetId(problemSetId);
     ProblemDetail problem =
         problems.stream()
             .filter(p -> p.number() == problemNumber)
@@ -58,14 +53,7 @@ public class EssayGradeService {
         essayGradingService.grade(problem.title(), modelAnswer, rubric, textAnswer, attemptCount);
 
     // 로그 저장 (동기 — 채점 결과 내구성 보장: 저장 실패 시 요청도 실패)
-    saveLog(
-        userId,
-        decodedProblemSetId,
-        problemNumber,
-        problem.title(),
-        textAnswer,
-        attemptCount,
-        result);
+    saveLog(userId, problemSetId, problemNumber, problem.title(), textAnswer, attemptCount, result);
 
     return result;
   }
