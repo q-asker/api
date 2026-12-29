@@ -1,7 +1,8 @@
-package com.icc.qasker.domain.auth.component;
+package com.icc.qasker.inbound.ratelimit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.icc.qasker.domain.auth.component.PrincipalExtractor;
 import com.icc.qasker.domain.auth.model.User;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

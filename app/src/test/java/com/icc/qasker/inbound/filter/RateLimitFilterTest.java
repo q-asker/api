@@ -6,7 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.config.properties.RateLimitProperties;
-import com.icc.qasker.domain.auth.component.ClientKeyResolver;
+import com.icc.qasker.inbound.ratelimit.ClientKeyResolver;
 import com.icc.qasker.inbound.ratelimit.RateLimitPlanResolver;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;

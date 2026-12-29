@@ -4,6 +4,7 @@ import com.icc.qasker.config.properties.QAskerProperties;
 import com.icc.qasker.domain.auth.application.TokenRotationService;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.principal.UserPrincipal;
+import com.icc.qasker.inbound.cookie.RefreshTokenCookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
   private final TokenRotationService tokenRotationService;
+  private final RefreshTokenCookie refreshTokenCookie;
   private final QAskerProperties qAskerProperties;
 
   @Override
@@ -26,7 +28,8 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
     UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
     User user = principal.getUser();
-    tokenRotationService.issueRefreshToken(user.getUserId(), response);
+    String refreshToken = tokenRotationService.issueRefreshToken(user.getUserId());
+    refreshTokenCookie.write(response, refreshToken);
     response.sendRedirect(qAskerProperties.getFrontendDeployUrl() + "/login/redirect");
   }
 }

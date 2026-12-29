@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.auth.usecase;
 
 import com.icc.qasker.domain.auth.application.TokenRotationService;
-import jakarta.servlet.http.HttpServletResponse;
+import com.icc.qasker.domain.auth.application.TokenRotationService.RotatedTokens;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,9 +12,7 @@ public class RefreshTokenUseCase {
 
   private final TokenRotationService tokenRotationService;
 
-  public RotateTokenResponse invoke(String refreshToken, HttpServletResponse response) {
-    return new RotateTokenResponse(tokenRotationService.rotateTokens(refreshToken, response));
+  public RotatedTokens invoke(String refreshToken) {
+    return tokenRotationService.rotateTokens(refreshToken);
   }
-
-  public record RotateTokenResponse(String accessToken) {}
 }

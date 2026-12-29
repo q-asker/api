@@ -14,7 +14,6 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 @Slf4j
 @Service
@@ -37,11 +36,10 @@ public class FileUploadService {
   }
 
   /** 자료를 PDF 로 맞춰 저장하고 CDN URL 을 돌려준다. */
-  public String upload(MultipartFile file) {
-    String originalFileName = file.getOriginalFilename();
+  public String upload(UploadFile file) {
+    String originalFileName = file.fileName();
 
-    fileValidateService.validateFileWithThrowing(
-        originalFileName, file.getSize(), file.getContentType());
+    fileValidateService.validateFileWithThrowing(originalFileName, file.size(), file.contentType());
 
     Path tempFile = null;
     Path pdfFile = null;
@@ -56,7 +54,7 @@ public class FileUploadService {
 
       // 1. 임시 파일로 저장
       tempFile = Files.createTempFile(UUID.randomUUID().toString(), extension);
-      file.transferTo(tempFile.toFile());
+      file.content().writeTo(tempFile);
 
       // 2. PDF 변환 (이미 PDF이면 그대로 반환)
       String fileName = tempFile.getFileName().toString();

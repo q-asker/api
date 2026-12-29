@@ -1,13 +1,13 @@
 package com.icc.qasker.inbound;
 
+import com.icc.qasker.domain.auth.application.TokenRotationService.RotatedTokens;
 import com.icc.qasker.domain.auth.usecase.LogoutUseCase;
 import com.icc.qasker.domain.auth.usecase.RefreshTokenUseCase;
-import com.icc.qasker.domain.auth.usecase.RefreshTokenUseCase.RotateTokenResponse;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.inbound.annotation.RateLimit;
+import com.icc.qasker.inbound.cookie.RefreshTokenCookie;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
-import com.icc.qasker.util.CookieUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,6 +27,7 @@ public class AuthController {
 
   private final RefreshTokenUseCase refreshTokenUseCase;
   private final LogoutUseCase logoutUseCase;
+  private final RefreshTokenCookie refreshTokenCookie;
 
   @Operation(summary = "인증 테스트 엔드포인트")
   @RateLimit(RateLimitTier.NONE)
@@ -40,17 +41,23 @@ public class AuthController {
   @PostMapping("/refresh")
   public ResponseEntity<RotateTokenResponse> refresh(
       HttpServletRequest request, HttpServletResponse response) {
-    var rtCookie =
-        CookieUtil.getCookie(request, "refresh_token")
+    String refreshToken =
+        refreshTokenCookie
+            .read(request)
             .orElseThrow(() -> new CustomException(ExceptionMessage.UNAUTHORIZED));
-    return ResponseEntity.ok(refreshTokenUseCase.invoke(rtCookie.getValue(), response));
+    RotatedTokens tokens = refreshTokenUseCase.invoke(refreshToken);
+    refreshTokenCookie.write(response, tokens.refreshToken());
+    return ResponseEntity.ok(new RotateTokenResponse(tokens.accessToken()));
   }
 
   @Operation(summary = "로그아웃 처리 (리프레시 토큰 폐기)")
   @RateLimit(RateLimitTier.STANDARD)
   @PostMapping("/logout")
   public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
-    logoutUseCase.invoke(request, response);
+    refreshTokenCookie.read(request).ifPresent(logoutUseCase::invoke);
+    refreshTokenCookie.clear(response);
     return ResponseEntity.ok().build();
   }
+
+  public record RotateTokenResponse(String accessToken) {}
 }

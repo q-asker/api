@@ -1,5 +1,6 @@
 package com.icc.qasker.inbound;
 
+import com.icc.qasker.domain.quizmake.application.upload.UploadFile;
 import com.icc.qasker.domain.quizmake.usecase.UploadFileUseCase;
 import com.icc.qasker.domain.quizmake.usecase.UploadFileUseCase.FileUploadResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
@@ -27,6 +28,12 @@ public class FileUploadController {
   @RateLimit(RateLimitTier.CRITICAL)
   @PostMapping(value = "/upload-doc", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<FileUploadResponse> upload(@RequestParam("file") MultipartFile file) {
-    return ResponseEntity.ok(uploadFileUseCase.invoke(file));
+    UploadFile uploadFile =
+        new UploadFile(
+            file.getOriginalFilename(),
+            file.getSize(),
+            file.getContentType(),
+            target -> file.transferTo(target.toFile()));
+    return ResponseEntity.ok(uploadFileUseCase.invoke(uploadFile));
   }
 }

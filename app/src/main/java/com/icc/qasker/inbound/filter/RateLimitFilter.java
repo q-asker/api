@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.filter;
 
 import com.icc.qasker.config.properties.RateLimitProperties;
-import com.icc.qasker.domain.auth.component.ClientKeyResolver;
+import com.icc.qasker.inbound.ratelimit.ClientKeyResolver;
 import com.icc.qasker.inbound.ratelimit.RateLimitPlanResolver;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import io.github.bucket4j.Bucket;

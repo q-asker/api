@@ -1,8 +1,6 @@
 package com.icc.qasker.domain.auth.usecase;
 
 import com.icc.qasker.domain.auth.application.LogoutService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +11,7 @@ public class LogoutUseCase {
 
   private final LogoutService logoutService;
 
-  public void invoke(HttpServletRequest request, HttpServletResponse response) {
-    logoutService.logout(request, response);
+  public void invoke(String refreshToken) {
+    logoutService.logout(refreshToken);
   }
 }
