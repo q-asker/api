@@ -1,6 +1,7 @@
 package com.icc.qasker.domain.quizhistory.application.mock;
 
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryCommandService;
+import com.icc.qasker.domain.quizhistory.application.QuizHistoryQueryService;
 import com.icc.qasker.domain.quizhistory.application.SaveHistoryCommand;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
@@ -30,8 +31,13 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
   public MockQuizHistoryCommandService(
       QuizHistoryRepository quizHistoryRepository,
       QuizFolderRepository quizFolderRepository,
-      ProblemSetReadService problemSetReadService) {
-    super(quizHistoryRepository, quizFolderRepository, problemSetReadService);
+      ProblemSetReadService problemSetReadService,
+      QuizHistoryQueryService quizHistoryQueryService) {
+    super(
+        quizHistoryRepository,
+        quizFolderRepository,
+        problemSetReadService,
+        quizHistoryQueryService);
     this.quizHistoryRepository = quizHistoryRepository;
   }
 

@@ -2,8 +2,7 @@ package com.icc.qasker.domain.quizhistory.usecase;
 
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryQueryService;
-import com.icc.qasker.domain.quizhistory.model.AnswerJudge;
-import com.icc.qasker.domain.quizhistory.model.AnswerSnapshotView;
+import com.icc.qasker.domain.quizhistory.model.AnswerSheet;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
@@ -30,7 +29,7 @@ public class GetHistoryDetailUseCase {
     ProblemSetSummary problemSet = quizHistoryQueryService.getProblemSet(problemSetId);
     List<ProblemDetail> problems = quizHistoryQueryService.findProblems(problemSetId);
 
-    AnswerSnapshotView answers = AnswerSnapshotView.from(history.getAnswers());
+    AnswerSheet answers = AnswerSheet.from(history.getAnswers());
     List<AnsweredProblem> problemWithAnswers =
         problems.stream().map(p -> toAnsweredProblem(p, answers, problemSet.quizType())).toList();
 
@@ -47,12 +46,12 @@ public class GetHistoryDetailUseCase {
 
   /** REAL_BLANK는 텍스트 멤버십으로, 그 외 유형은 정답 인덱스와 사용자 답을 비교해 정오답을 판정한다(FR-006 결과·해설·기록 판정 일치). */
   private static AnsweredProblem toAnsweredProblem(
-      ProblemDetail problem, AnswerSnapshotView answers, QuizType quizType) {
+      ProblemDetail problem, AnswerSheet answers, QuizType quizType) {
     if (quizType == QuizType.REAL_BLANK) {
       return toRealBlankAnsweredProblem(problem, answers);
     }
     int userAnswer = answers.userAnswer(problem.number());
-    boolean correct = AnswerJudge.isCorrect(quizType, problem, answers);
+    boolean correct = answers.isCorrect(quizType, problem);
     return new AnsweredProblem(
         problem.number(),
         problem.title(),
@@ -66,7 +65,7 @@ public class GetHistoryDetailUseCase {
 
   /** REAL_BLANK 기록 상세: 서버 grader로 텍스트 멤버십 판정. 선택지는 노출하지 않고 대표정답만 answer로 준다. */
   private static AnsweredProblem toRealBlankAnsweredProblem(
-      ProblemDetail problem, AnswerSnapshotView answers) {
+      ProblemDetail problem, AnswerSheet answers) {
     String textAnswer = answers.textAnswer(problem.number());
     RealBlankGrader.GradeOutcome outcome = RealBlankGrader.grade(problem.selections(), textAnswer);
     return new AnsweredProblem(

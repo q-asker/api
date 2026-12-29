@@ -36,7 +36,7 @@ public final class WrongAnswerCollector {
       QuizType quizType,
       Instant solvedAt,
       List<ProblemDetail> problems,
-      AnswerSnapshotView answers) {}
+      AnswerSheet answers) {}
 
   /**
    * 한 유형에서 만들어질 문제집.
@@ -51,7 +51,7 @@ public final class WrongAnswerCollector {
     List<Candidate> candidates = new ArrayList<>();
     for (AnsweredSet set : answeredSets) {
       for (ProblemDetail problem : set.problems()) {
-        if (AnswerJudge.isCorrect(set.quizType(), problem, set.answers())) {
+        if (set.answers().isCorrect(set.quizType(), problem)) {
           continue;
         }
         candidates.add(

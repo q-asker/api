@@ -3,14 +3,13 @@ package com.icc.qasker.domain.quizhistory.application;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.model.AnswerSheet;
+import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
-import com.icc.qasker.domain.quizset.model.RealBlankGrader;
-import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -23,6 +22,7 @@ public class QuizHistoryCommandService {
   private final QuizHistoryRepository quizHistoryRepository;
   private final QuizFolderRepository quizFolderRepository;
   private final ProblemSetReadService problemSetReadService;
+  private final QuizHistoryQueryService quizHistoryQueryService;
 
   public Long initHistory(String userId, long problemSetId, String title) {
     QuizHistory quizHistory =
@@ -41,7 +41,7 @@ public class QuizHistoryCommandService {
 
   public Long saveHistory(String userId, SaveHistoryCommand command) {
     Long problemSetId = command.problemSetId();
-    int score = resolveScore(problemSetId, command);
+    int score = resolveScore(userId, problemSetId, command);
 
     QuizHistory history = findOrCreateHistory(userId, problemSetId, command.title());
     history.completeQuiz(command.answers(), score, command.totalTime());
@@ -79,28 +79,23 @@ public class QuizHistoryCommandService {
   }
 
   /**
-   * REAL_BLANK 세트는 서버 grader로 맞힌 문항 수를 재계산해 저장한다(클라 score 맹신 폐기, FR-006). 타 유형은 클라가 보낸 score를 그대로
-   * 유지한다(채점 동작 불변, FR-007).
+   * 저장할 점수를 정한다. 서술형은 문항별 최신 채점 점수의 합(채점한 적 없는 문항은 0점), 그 외 유형은 맞힌 문항 수다. 세트가 지워져 정답이 없으면 요청의 점수를
+   * 쓴다.
    */
-  private int resolveScore(Long problemSetId, SaveHistoryCommand command) {
-    ProblemSetSummary summary = problemSetReadService.findProblemSetById(problemSetId).orElse(null);
-    if (summary == null || summary.quizType() != QuizType.REAL_BLANK) {
+  private int resolveScore(String userId, Long problemSetId, SaveHistoryCommand command) {
+    ProblemSetSummary problemSet =
+        problemSetReadService.findProblemSetById(problemSetId).orElse(null);
+    if (problemSet == null) {
       return command.score();
     }
-    Map<Integer, String> inputByNumber =
-        command.answers().stream()
-            .collect(
-                Collectors.toMap(
-                    a -> a.number(),
-                    a -> a.textAnswer() == null ? "" : a.textAnswer(),
-                    (a, b) -> a));
-    return (int)
-        problemSetReadService.findProblemsByProblemSetId(problemSetId).stream()
-            .filter(
-                p ->
-                    RealBlankGrader.grade(p.selections(), inputByNumber.get(p.number()))
-                        .isCorrect())
-            .count();
+    if (problemSet.quizType() == QuizType.ESSAY) {
+      return quizHistoryQueryService.findLatestGradeLogs(userId, problemSetId).values().stream()
+          .mapToInt(EssayGradeLog::getTotalScore)
+          .sum();
+    }
+    return AnswerSheet.from(command.answers())
+        .countCorrect(
+            problemSet.quizType(), problemSetReadService.findProblemsByProblemSetId(problemSetId));
   }
 
   @Transactional

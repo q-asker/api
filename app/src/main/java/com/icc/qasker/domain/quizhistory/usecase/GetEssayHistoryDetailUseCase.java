@@ -3,7 +3,7 @@ package com.icc.qasker.domain.quizhistory.usecase;
 import com.icc.qasker.domain.ai.model.EssayGradingResult.ElementScore;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryQueryService;
-import com.icc.qasker.domain.quizhistory.model.AnswerSnapshotView;
+import com.icc.qasker.domain.quizhistory.model.AnswerSheet;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
@@ -31,7 +31,7 @@ public class GetEssayHistoryDetailUseCase {
     ProblemSetSummary problemSet = quizHistoryQueryService.getProblemSet(problemSetId);
     List<ProblemDetail> problems = quizHistoryQueryService.findProblems(problemSetId);
 
-    AnswerSnapshotView answers = AnswerSnapshotView.from(history.getAnswers());
+    AnswerSheet answers = AnswerSheet.from(history.getAnswers());
     Map<Integer, EssayGradeLog> gradeLogMap =
         quizHistoryQueryService.findLatestGradeLogs(input.userId(), problemSetId);
 
@@ -49,7 +49,7 @@ public class GetEssayHistoryDetailUseCase {
   }
 
   private static GradedEssay toGradedEssay(
-      ProblemDetail problem, AnswerSnapshotView answers, EssayGradeLog gradeLog) {
+      ProblemDetail problem, AnswerSheet answers, EssayGradeLog gradeLog) {
     return new GradedEssay(
         problem.number(),
         problem.title(),

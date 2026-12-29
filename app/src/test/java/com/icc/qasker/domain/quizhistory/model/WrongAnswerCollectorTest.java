@@ -47,12 +47,12 @@ class WrongAnswerCollectorTest {
         ancestorNumber);
   }
 
-  private static AnswerSnapshotView answers(List<AnswerSnapshot> snapshots) {
-    return AnswerSnapshotView.from(snapshots);
+  private static AnswerSheet answers(List<AnswerSnapshot> snapshots) {
+    return AnswerSheet.from(snapshots);
   }
 
   /** 지정한 번호만 틀리게 답한 스냅샷(정답은 2번). */
-  private static AnswerSnapshotView wrongOn(List<Integer> wrongNumbers, List<Integer> allNumbers) {
+  private static AnswerSheet wrongOn(List<Integer> wrongNumbers, List<Integer> allNumbers) {
     List<AnswerSnapshot> snapshots = new ArrayList<>();
     for (int number : allNumbers) {
       int given = wrongNumbers.contains(number) ? 3 : 2;

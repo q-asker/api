@@ -3,7 +3,7 @@ package com.icc.qasker.domain.quizhistory.application.wronganswer;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizhistory.model.AnswerSnapshotView;
+import com.icc.qasker.domain.quizhistory.model.AnswerSheet;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory.QuizHistoryStatus;
@@ -113,7 +113,7 @@ public class WrongAnswerSetService {
               summary.quizType(),
               solvedAt(history),
               problemSetReadService.findProblemsByProblemSetId(history.getProblemSetId()),
-              AnswerSnapshotView.from(history.getAnswers())));
+              AnswerSheet.from(history.getAnswers())));
     }
     return new Scope(answeredSets, histories.size(), excludedEssayCount, deletedSourceCount);
   }

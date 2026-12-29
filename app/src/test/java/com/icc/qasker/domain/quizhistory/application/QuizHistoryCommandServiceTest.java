@@ -7,13 +7,21 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
+import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory.QuizHistoryStatus;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
+import com.icc.qasker.domain.quizset.dto.readonly.ProblemDetail;
+import com.icc.qasker.domain.quizset.dto.readonly.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.dto.readonly.SelectionDetail;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,6 +37,7 @@ class QuizHistoryCommandServiceTest {
   @Mock private QuizHistoryRepository quizHistoryRepository;
   @Mock private QuizFolderRepository quizFolderRepository;
   @Mock private ProblemSetReadService problemSetReadService;
+  @Mock private QuizHistoryQueryService quizHistoryQueryService;
 
   @InjectMocks private QuizHistoryCommandService service;
 
@@ -122,5 +131,61 @@ class QuizHistoryCommandServiceTest {
     assertThat(result).isEqualTo(7L);
     assertThat(existing.getStatus()).isEqualTo(QuizHistoryStatus.COMPLETED);
     assertThat(existing.getScore()).isEqualTo(5);
+  }
+
+  /** 이미 있는 기록에 저장하고, 저장된 점수를 돌려준다. */
+  private int savedScore(QuizType quizType, List<AnswerSnapshot> answers, int requestedScore) {
+    QuizHistory existing =
+        QuizHistory.builder().id(7L).userId("u1").problemSetId(10L).title("t").build();
+    when(problemSetReadService.findProblemSetById(10L))
+        .thenReturn(Optional.of(new ProblemSetSummary(10L, quizType, 2, "t", Instant.now())));
+    when(quizHistoryRepository.findByUserIdAndProblemSetId("u1", 10L))
+        .thenReturn(Optional.of(existing));
+
+    service.saveHistory(
+        "u1", new SaveHistoryCommand(10L, "t", answers, requestedScore, "00:02:00"));
+
+    return existing.getScore();
+  }
+
+  @Test
+  @DisplayName("saveHistory: 선택형은 요청의 점수 대신 맞힌 문항 수를 저장한다")
+  void saveHistory_countsCorrectAnswers() {
+    List<SelectionDetail> selections =
+        List.of(new SelectionDetail("가", false), new SelectionDetail("나", true));
+    when(problemSetReadService.findProblemsByProblemSetId(10L))
+        .thenReturn(
+            List.of(
+                new ProblemDetail(1, "문항", selections, "해설"),
+                new ProblemDetail(2, "문항", selections, "해설")));
+
+    int score =
+        savedScore(
+            QuizType.MULTIPLE,
+            List.of(new AnswerSnapshot(1, 2, false, null), new AnswerSnapshot(2, 1, false, null)),
+            99);
+
+    assertThat(score).isEqualTo(1);
+  }
+
+  @Test
+  @DisplayName("saveHistory: 서술형은 문항별 최신 채점 점수를 더하고, 채점하지 않은 문항은 0점이다")
+  void saveHistory_sumsEssayGrades() {
+    when(quizHistoryQueryService.findLatestGradeLogs("u1", 10L))
+        .thenReturn(
+            Map.of(
+                1, EssayGradeLog.builder().problemNumber(1).totalScore(8).build(),
+                2, EssayGradeLog.builder().problemNumber(2).totalScore(5).build()));
+
+    int score =
+        savedScore(
+            QuizType.ESSAY,
+            List.of(
+                new AnswerSnapshot(1, 0, false, "답"),
+                new AnswerSnapshot(2, 0, false, "답"),
+                new AnswerSnapshot(3, 0, false, "채점 안 함")),
+            99);
+
+    assertThat(score).isEqualTo(13);
   }
 }
