@@ -5,6 +5,8 @@ import com.icc.qasker.domain.quizhistory.dto.ferequest.RenameFolderRequest;
 import com.icc.qasker.domain.quizhistory.usecase.CreateFolderUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.CreateFolderUseCase.FolderResponse;
 import com.icc.qasker.domain.quizhistory.usecase.DeleteFolderUseCase;
+import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase;
+import com.icc.qasker.domain.quizhistory.usecase.GetFoldersUseCase.FolderListResponse;
 import com.icc.qasker.domain.quizhistory.usecase.RenameFolderUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,16 +26,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 퀴즈 기록 폴더 커맨드 API (생성·이름변경·삭제). */
+/** 퀴즈 기록 폴더 API (생성·이름변경·삭제, 폴더별/미분류 기록 수를 담은 목록 조회). */
 @Tag(name = "QuizFolder", description = "퀴즈 기록 폴더 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/folders")
-public class QuizFolderCommandController {
+public class QuizFolderController {
 
   private final CreateFolderUseCase createFolderUseCase;
   private final RenameFolderUseCase renameFolderUseCase;
   private final DeleteFolderUseCase deleteFolderUseCase;
+  private final GetFoldersUseCase getFoldersUseCase;
 
   @Operation(summary = "폴더를 생성한다")
   @RateLimit(RateLimitTier.WRITE)
@@ -60,5 +64,11 @@ public class QuizFolderCommandController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteFolder(@UserId String userId, @PathVariable String folderId) {
     deleteFolderUseCase.invoke(userId, folderId);
+  }
+
+  @Operation(summary = "내 폴더 목록과 폴더별/미분류 기록 수를 조회한다")
+  @GetMapping
+  public ResponseEntity<FolderListResponse> getFolders(@UserId String userId) {
+    return ResponseEntity.ok(getFoldersUseCase.invoke(userId));
   }
 }

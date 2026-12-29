@@ -2,6 +2,8 @@ package com.icc.qasker.inbound;
 
 import com.icc.qasker.domain.quizmake.dto.ferequest.GenerationRequest;
 import com.icc.qasker.domain.quizmake.usecase.GenerateQuizUseCase;
+import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase;
+import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase.GenerationProgressResponse;
 import com.icc.qasker.inbound.annotation.RateLimit;
 import com.icc.qasker.inbound.annotation.UserId;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
@@ -9,10 +11,16 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.UUID;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,9 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/generation")
-public class GenerationCommandController {
+public class GenerationController {
 
   private final GenerateQuizUseCase generateQuizUseCase;
+  private final GetGenerationProgressUseCase getGenerationProgressUseCase;
 
   @Operation(summary = "세션에 문제를 전송한다")
   @RateLimit(value = RateLimitTier.CRITICAL, global = true)
@@ -31,5 +40,15 @@ public class GenerationCommandController {
   public void generateQuiz(
       @UserId String userId, @Valid @RequestBody GenerationRequest generationRequest) {
     generateQuizUseCase.invoke(userId, generationRequest);
+  }
+
+  @Operation(summary = "세션의 생성 상태와 after 번호 뒤에 생성된 문제를 조회한다")
+  @RateLimit(RateLimitTier.POLLING)
+  @GetMapping("/{sessionId}")
+  public ResponseEntity<GenerationProgressResponse> getGenerationProgress(
+      @PathVariable @UUID String sessionId, @RequestParam(defaultValue = "0") int after) {
+    return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .body(getGenerationProgressUseCase.invoke(sessionId, after));
   }
 }
