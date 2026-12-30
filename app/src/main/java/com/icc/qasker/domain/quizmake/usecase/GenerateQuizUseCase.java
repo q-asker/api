@@ -1,9 +1,9 @@
 package com.icc.qasker.domain.quizmake.usecase;
 
+import com.icc.qasker.domain.common.model.Language;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.application.generation.GenerateQuizCommand;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationCommandService;
-import com.icc.qasker.domain.quizmake.model.Language;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

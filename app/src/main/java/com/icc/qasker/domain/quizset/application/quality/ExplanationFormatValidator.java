@@ -6,8 +6,9 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
- * 해설 마크다운의 정형 구조를 정규식으로 검증한다(결정론적, AI 미사용). {@code ExplanationMarkdownBuilder}가 생성하는 구조를 기준으로 하며,
- * 규칙은 코드에 상수로 두어 형식 요구사항 변화에 대응한다(SQL 미박제). 필수 규칙 위반이 하나라도 있으면 미달(passed=false), 권고 위반은 요약에만 남긴다.
+ * 해설 마크다운의 정형 구조를 정규식으로 검증한다(결정론적, AI 미사용). {@code QuizGeneratedFromAI.explanationMarkdown}이 생성하는
+ * 구조를 기준으로 하며, 규칙은 코드에 상수로 두어 형식 요구사항 변화에 대응한다(SQL 미박제). 필수 규칙 위반이 하나라도 있으면 미달(passed=false), 권고
+ * 위반은 요약에만 남긴다.
  */
 @Component
 public class ExplanationFormatValidator {

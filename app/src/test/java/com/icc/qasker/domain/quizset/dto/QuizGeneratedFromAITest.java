@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.AISelection;
+import com.icc.qasker.domain.common.model.Language;
 import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -52,5 +53,30 @@ class QuizGeneratedFromAITest {
     assertThat(quiz.getTitle()).isEqualTo("다음 중 옳은 것은 무엇인가?");
     assertThat(quiz.getSelections().get(0).getContent()).isEqualTo("보기 1");
     assertThat(quiz.getSelections().get(0).getExplanation()).isEqualTo("해설 1");
+  }
+
+  @Test
+  @DisplayName("explanationMarkdown: 정답 선택지를 먼저, 오답 선택지는 선지 순서대로 놓고 언어에 맞는 제목을 붙인다")
+  void builds_explanation_with_correct_first() {
+    QuizGeneratedFromAI quiz =
+        QuizGeneratedFromAI.from(
+            new AIProblem(
+                "문항",
+                "Apply",
+                List.of(
+                    new AISelection("오답 1", "이유 1", false),
+                    new AISelection("정답", "이유 2", true),
+                    new AISelection("오답 2", null, false)),
+                List.of(1),
+                null));
+
+    assertThat(quiz.explanationMarkdown(Language.KO))
+        .isEqualTo(
+            "- **평가 수준**: Apply\n\n---\n\n"
+                + "## 정답 선택지\n\n> 정답\n\n이유 2\n\n---\n\n"
+                + "## 오답 선택지\n\n> 오답 1\n\n이유 1\n\n---\n\n"
+                + "## 오답 선택지\n\n> 오답 2");
+    assertThat(quiz.explanationMarkdown(Language.EN))
+        .contains("## Correct Answer\n\n> 정답", "## Wrong Answer\n\n> 오답 1");
   }
 }

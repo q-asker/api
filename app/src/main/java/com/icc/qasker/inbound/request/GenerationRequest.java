@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.request;
 
+import com.icc.qasker.domain.common.model.Language;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizmake.model.Language;
 import com.icc.qasker.domain.quizmake.usecase.GenerateQuizUseCase;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

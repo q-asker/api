@@ -2,7 +2,6 @@ package com.icc.qasker.domain.quizmake.application.generation;
 
 import com.icc.qasker.domain.ai.QuizConsumer;
 import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.quizmake.mapper.ExplanationMarkdownBuilder;
 import com.icc.qasker.domain.quizmake.model.SelectionArrangement;
 import com.icc.qasker.domain.quizset.application.QualityLogService;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
@@ -67,7 +66,7 @@ class GenerationBatchConsumer implements QuizConsumer {
 
       // 선지에 인라인 해설이 있으면 즉시 마크다운으로 조립한다(현행 전 타입). 없으면 비워 둔다(방어).
       if (hasInlineExplanation(quiz)) {
-        quiz.setExplanation(ExplanationMarkdownBuilder.build(quiz, command.language()));
+        quiz.setExplanation(quiz.explanationMarkdown(command.language()));
       } else {
         quiz.setExplanation(null);
       }
@@ -92,7 +91,7 @@ class GenerationBatchConsumer implements QuizConsumer {
     // 첫 생성본(v1)을 품질 로그에 write-once 기록. 서빙(problem)과 분리된 별도 트랜잭션 best-effort — 실패해도 전파하지 않는다.
     try {
       QuizGeneratedFromAI quiz = QuizGeneratedFromAI.from(v1);
-      String explanation = ExplanationMarkdownBuilder.build(quiz, command.language());
+      String explanation = quiz.explanationMarkdown(command.language());
       String questionJson = serializeQuestion(v1);
       qualityLogService.upsertV1(
           new QualityLogEntry(problemSetId, number, questionJson, explanation, v1Feedback));
@@ -106,7 +105,7 @@ class GenerationBatchConsumer implements QuizConsumer {
     // 재생성 개선본(v2)을 품질 로그 행에 부착. best-effort — 실패해도 전파하지 않는다.
     try {
       QuizGeneratedFromAI quiz = QuizGeneratedFromAI.from(v2);
-      String explanation = ExplanationMarkdownBuilder.build(quiz, command.language());
+      String explanation = quiz.explanationMarkdown(command.language());
       String questionJson = serializeQuestion(v2);
       qualityLogService.attachV2(problemSetId, number, questionJson, explanation);
     } catch (Exception e) {
