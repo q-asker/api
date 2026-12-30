@@ -1,4 +1,4 @@
-package com.icc.qasker.config.oci;
+package com.icc.qasker.outbound.oci;
 
 import com.icc.qasker.config.properties.OciObjectStorageProperties;
 import com.oracle.bmc.ConfigFileReader;

@@ -1,6 +1,7 @@
 package com.icc.qasker.outbound.github;
 
 import com.icc.qasker.config.properties.GithubProperties;
+import com.icc.qasker.outbound.github.request.GithubIssueRequest;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +25,11 @@ public class GithubIssueClient {
   private final GithubProperties githubProperties;
 
   /**
-   * 피드백을 GitHub 이슈로 생성하고, 생성된 이슈의 웹 링크(html_url)를 담은 future를 반환한다. 비활성화·실패 시에는 null 값을 담은 future를
+   * GitHub 이슈를 생성하고, 생성된 이슈의 웹 링크(html_url)를 담은 future를 반환한다. 비활성화·실패 시에는 null 값을 담은 future를
    * 반환한다(호출부에서 Slack 후속 알림을 건너뛸 수 있도록).
    */
   @Async
-  public CompletableFuture<String> asyncCreateIssue(String title, String body) {
+  public CompletableFuture<String> asyncCreateIssue(GithubIssueRequest request) {
     if (!githubProperties.isEnabled()
         || githubProperties.getToken() == null
         || githubProperties.getToken().isBlank()) {
@@ -44,7 +45,13 @@ public class GithubIssueClient {
                 githubProperties.getRepo());
 
     Map<String, Object> payload =
-        Map.of("title", title, "body", body, "labels", githubProperties.getFeedbackLabels());
+        Map.of(
+            "title",
+            request.title(),
+            "body",
+            request.body(),
+            "labels",
+            githubProperties.getFeedbackLabels());
 
     try {
       Map<String, Object> response =
@@ -65,7 +72,7 @@ public class GithubIssueClient {
       log.info("[GitHub 이슈] 피드백 이슈 생성 완료 — #{}", number);
       return CompletableFuture.completedFuture(htmlUrl == null ? null : htmlUrl.toString());
     } catch (Exception e) {
-      log.warn("[GitHub 이슈] 이슈 생성 실패 — title={}", title, e);
+      log.warn("[GitHub 이슈] 이슈 생성 실패 — title={}", request.title(), e);
       return CompletableFuture.completedFuture(null);
     }
   }

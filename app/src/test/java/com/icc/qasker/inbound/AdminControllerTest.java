@@ -3,8 +3,6 @@ package com.icc.qasker.inbound;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -24,6 +22,7 @@ import com.icc.qasker.domain.quizset.usecase.RequestExplanationReviewUseCase;
 import com.icc.qasker.domain.quizset.usecase.RequestQualityReviewBulkUseCase;
 import com.icc.qasker.inbound.request.PostRequest;
 import com.icc.qasker.inbound.request.ReplyRequest;
+import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Map;
@@ -31,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -74,14 +74,18 @@ class AdminControllerTest {
   @DisplayName("유효한 이미지면 스토리지에 업로드하고 URL을 반환한다")
   void uploadImageSuccess() throws IOException {
     MultipartFile file = validImageFile();
-    when(objectStorageService.uploadImage(any(), anyLong(), eq("image/png"), eq("shot.png")))
+    when(objectStorageService.uploadImage(any(ImageUploadRequest.class)))
         .thenReturn("https://cdn.example.com/shot.png");
 
     ResponseEntity<Map<String, String>> response = adminController.uploadImage(file);
 
     assertThat(response.getStatusCode().value()).isEqualTo(200);
     assertThat(response.getBody()).containsEntry("url", "https://cdn.example.com/shot.png");
-    verify(objectStorageService).uploadImage(any(), eq(1024L), eq("image/png"), eq("shot.png"));
+    ArgumentCaptor<ImageUploadRequest> request = ArgumentCaptor.forClass(ImageUploadRequest.class);
+    verify(objectStorageService).uploadImage(request.capture());
+    assertThat(request.getValue().contentLength()).isEqualTo(1024L);
+    assertThat(request.getValue().contentType()).isEqualTo("image/png");
+    assertThat(request.getValue().originalFileName()).isEqualTo("shot.png");
   }
 
   @Test

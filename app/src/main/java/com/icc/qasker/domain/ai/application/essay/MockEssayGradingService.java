@@ -1,10 +1,10 @@
 package com.icc.qasker.domain.ai.application.essay;
 
-import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
 import com.icc.qasker.domain.ai.model.EssayGradingResult.ElementScore;
+import com.icc.qasker.outbound.gemini.GeminiChatClient;
+import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
 import java.util.List;
-import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
@@ -18,14 +18,14 @@ import tools.jackson.databind.ObjectMapper;
 public class MockEssayGradingService extends EssayGradingService {
 
   public MockEssayGradingService(
-      ChatModel chatModel,
+      GeminiChatClient chatClient,
       ObjectMapper objectMapper,
       GeminiMetricsRecorder metricsRecorder,
       @Value("${q-asker.ai.essay.grading-model}") String gradingModel,
       @Value("${q-asker.ai.essay.price-input-per-1m}") double priceInputPer1M,
       @Value("${q-asker.ai.essay.price-output-per-1m}") double priceOutputPer1M) {
     super(
-        chatModel, objectMapper, metricsRecorder, gradingModel, priceInputPer1M, priceOutputPer1M);
+        chatClient, objectMapper, metricsRecorder, gradingModel, priceInputPer1M, priceOutputPer1M);
   }
 
   @Override

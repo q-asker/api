@@ -7,6 +7,7 @@ import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.config.properties.FileValidationProperties;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.outbound.cdn.CdnUrlMatcher;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +28,7 @@ class FileValidateServiceTest {
     FileValidationProperties validationProperties =
         new FileValidationProperties(
             MAX_FILE_SIZE, MAX_FILE_NAME_LENGTH, "image/png,application/pdf");
-    service = new FileValidateService(cdnProperties, validationProperties);
+    service = new FileValidateService(new CdnUrlMatcher(cdnProperties), validationProperties);
   }
 
   // ── checkCdnUrlWithThrowing ─────────────────────────────────────

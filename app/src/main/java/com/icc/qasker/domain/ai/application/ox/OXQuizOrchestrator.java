@@ -3,16 +3,12 @@ package com.icc.qasker.domain.ai.application.ox;
 import com.icc.qasker.domain.ai.application.ChunkedQuizGenerator;
 import com.icc.qasker.domain.ai.application.QuizTypeOrchestrator;
 import com.icc.qasker.domain.ai.application.QuizTypeSpec;
-import com.icc.qasker.domain.ai.application.SelectionQuizSupport;
 import com.icc.qasker.domain.ai.application.i18n.GuideLines;
 import com.icc.qasker.domain.ai.application.ox.prompt.OXGuideLine;
 import com.icc.qasker.domain.ai.application.ox.prompt.OXRequestPrompt;
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.outbound.gemini.response.GeminiQuestion;
-import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +18,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class OXQuizOrchestrator implements QuizTypeOrchestrator, QuizTypeSpec<GeminiQuestion> {
+public class OXQuizOrchestrator implements QuizTypeOrchestrator, QuizTypeSpec {
 
   /** 이 유형에서 허용하는 최대 선지 수. 초과 문항은 채택하지 않는다. */
   private static final int MAX_SELECTION_COUNT = 2;
@@ -51,32 +47,12 @@ public class OXQuizOrchestrator implements QuizTypeOrchestrator, QuizTypeSpec<Ge
   }
 
   @Override
-  public Class<GeminiQuestion> elementType() {
-    return SelectionQuizSupport.elementType();
-  }
-
-  @Override
   public String dedupInstruction() {
     return OXRequestPrompt.DEDUP_INSTRUCTION;
   }
 
   @Override
-  public String responseSchema(String customInstruction) {
-    return SelectionQuizSupport.responseSchema(customInstruction);
-  }
-
-  @Override
-  public boolean accept(GeminiQuestion question) {
-    return SelectionQuizSupport.accept(question, MAX_SELECTION_COUNT);
-  }
-
-  @Override
-  public AIProblem toProblem(GeminiQuestion question, List<Integer> sourcePages) {
-    return question.toProblem(sourcePages);
-  }
-
-  @Override
-  public Optional<GeminiQuestion> parseFirst(String text) {
-    return SelectionQuizSupport.parseFirst(text);
+  public boolean accept(AIProblem problem) {
+    return problem.hasAtMostSelections(MAX_SELECTION_COUNT);
   }
 }

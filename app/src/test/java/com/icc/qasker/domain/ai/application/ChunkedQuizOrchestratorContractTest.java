@@ -24,8 +24,10 @@ import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
 import com.icc.qasker.domain.ai.dto.QualityVerdict;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
-import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.GeminiChatClient;
+import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
+import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
 import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +59,6 @@ class ChunkedQuizOrchestratorContractTest {
 
   private GeminiFileService fileService;
   private ChatModel chatModel;
-  private ObjectMapper objectMapper;
   private GeminiMetricsRecorder metricsRecorder;
   private QAskerAiProperties aiProperties;
   private QualityVerifier verifier;
@@ -66,7 +67,6 @@ class ChunkedQuizOrchestratorContractTest {
   void setUp() {
     fileService = mock(GeminiFileService.class);
     chatModel = mock(ChatModel.class);
-    objectMapper = new ObjectMapper();
     metricsRecorder = mock(GeminiMetricsRecorder.class);
     aiProperties = new QAskerAiProperties();
     // @ConfigurationProperties 기본값이 제거돼 yml이 단일 출처이므로, Spring 없이 직접 생성한 이 인스턴스엔 필요한 값을 명시한다.
@@ -100,7 +100,13 @@ class ChunkedQuizOrchestratorContractTest {
   private QuizTypeOrchestrator orchestrator(String type) {
     ChunkedQuizGenerator generator =
         new ChunkedQuizGenerator(
-            fileService, chatModel, objectMapper, metricsRecorder, aiProperties, verifier);
+            fileService,
+            new GeminiChatClient(chatModel, new ObjectMapper()),
+            new GeminiContextCacheManager(chatModel, metricsRecorder),
+            new ObjectMapper(),
+            metricsRecorder,
+            aiProperties,
+            verifier);
     return switch (type) {
       case "MULTIPLE" -> new MultipleQuizOrchestrator(generator);
       case "BLANK" -> new BlankQuizOrchestrator(generator);

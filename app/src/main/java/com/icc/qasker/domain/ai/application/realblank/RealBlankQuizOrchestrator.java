@@ -9,13 +9,7 @@ import com.icc.qasker.domain.ai.application.realblank.prompt.RealBlankRequestPro
 import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.outbound.gemini.response.GeminiRealBlankQuestion;
-import com.icc.qasker.outbound.gemini.response.GeminiRealBlankResponse;
-import com.icc.qasker.outbound.gemini.response.GeminiRealBlankResponseSchema;
-import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,8 +20,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class RealBlankQuizOrchestrator
-    implements QuizTypeOrchestrator, QuizTypeSpec<GeminiRealBlankQuestion> {
+public class RealBlankQuizOrchestrator implements QuizTypeOrchestrator, QuizTypeSpec {
 
   private final ChunkedQuizGenerator generator;
 
@@ -52,39 +45,13 @@ public class RealBlankQuizOrchestrator
   }
 
   @Override
-  public Class<GeminiRealBlankQuestion> elementType() {
-    return GeminiRealBlankQuestion.class;
-  }
-
-  @Override
   public String dedupInstruction() {
     return RealBlankRequestPrompt.DEDUP_INSTRUCTION;
   }
 
   @Override
-  public String responseSchema(String customInstruction) {
-    return GeminiRealBlankResponseSchema.forInstruction(customInstruction);
-  }
-
-  @Override
-  public boolean accept(GeminiRealBlankQuestion question) {
+  public boolean accept(AIProblem problem) {
     // 직접 입력 단답은 오답 선지 개념이 없으므로 drop 규칙 없음.
     return true;
-  }
-
-  @Override
-  public AIProblem toProblem(GeminiRealBlankQuestion question, List<Integer> sourcePages) {
-
-    return question.toProblem(sourcePages);
-  }
-
-  @Override
-  public Optional<GeminiRealBlankQuestion> parseFirst(String text) {
-    GeminiRealBlankResponse parsed =
-        new BeanOutputConverter<>(GeminiRealBlankResponse.class).convert(text);
-    if (parsed == null || parsed.questions() == null || parsed.questions().isEmpty()) {
-      return Optional.empty();
-    }
-    return Optional.of(parsed.questions().getFirst());
   }
 }

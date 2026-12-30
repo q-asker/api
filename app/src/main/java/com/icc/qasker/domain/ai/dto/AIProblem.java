@@ -7,4 +7,9 @@ public record AIProblem(
     String bloomsLevel,
     List<AISelection> selections,
     List<Integer> referencedPages,
-    String appliedInstruction) {}
+    String appliedInstruction) {
+
+  public boolean hasAtMostSelections(int maxCount) {
+    return selections == null || selections.size() <= maxCount;
+  }
+}

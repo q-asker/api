@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.auth.oauth;
+package com.icc.qasker.outbound.oauth;
 
 import java.util.Map;
 

@@ -1,6 +1,7 @@
 package com.icc.qasker.outbound.slack;
 
 import com.icc.qasker.config.properties.SlackProperties;
+import com.icc.qasker.outbound.slack.request.SlackFeedbackRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,12 +29,12 @@ public class SlackNotifier {
 
   /** 피드백 전용 채널로 알림을 보낸다. 전용 웹훅이 설정되지 않았으면 아무것도 보내지 않는다(폴백 없음). */
   @Async
-  public void asyncNotifyFeedback(String text) {
+  public void asyncNotifyFeedback(SlackFeedbackRequest request) {
     sendSlack(
         slackProperties.getWebhookUrlFeedback(),
         slackProperties.getUsernameFeedback(),
         slackProperties.getIconFeedback(),
-        text);
+        request.text());
   }
 
   private void sendSlack(String webhookUrl, String username, String icon, String text) {

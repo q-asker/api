@@ -1,13 +1,12 @@
-package com.icc.qasker.domain.ai.metric;
+package com.icc.qasker.outbound.gemini;
 
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.response.GeminiTokenUsage;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.metadata.Usage;
-import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -165,25 +164,14 @@ public class GeminiMetricsRecorder {
    * 청크 처리 완료 후 메트릭을 기록한다.
    *
    * @param elapsedMs 청크 처리 소요 시간 (밀리초)
-   * @param usage ChatResponse에서 추출한 Usage 메타데이터
+   * @param usage 호출이 쓴 토큰 수
    * @return 추정 비용 (USD) — 로깅용
    */
-  public double recordChunkResult(long elapsedMs, Usage usage) {
-    long promptTokens = usage.getPromptTokens();
-    long completionTokens = usage.getCompletionTokens();
-    long cachedTokens = 0;
-    long thoughtsTokens = 0;
-
-    if (usage instanceof GoogleGenAiUsage genAiUsage) {
-      cachedTokens =
-          genAiUsage.getCachedContentTokenCount() != null
-              ? genAiUsage.getCachedContentTokenCount()
-              : 0;
-      thoughtsTokens =
-          genAiUsage.getThoughtsTokenCount() != null ? genAiUsage.getThoughtsTokenCount() : 0;
-    }
-
-    long nonCachedInputTokens = Math.max(0, promptTokens - cachedTokens);
+  public double recordChunkResult(long elapsedMs, GeminiTokenUsage usage) {
+    long cachedTokens = usage.cachedTokens();
+    long thoughtsTokens = usage.thoughtsTokens();
+    long completionTokens = usage.completionTokens();
+    long nonCachedInputTokens = usage.nonCachedInputTokens();
     double inputCost = nonCachedInputTokens * priceInputPer1M / 1_000_000;
     double cacheCost = cachedTokens * priceCacheReadPer1M / 1_000_000;
     double outputCost = completionTokens * priceOutputPer1M / 1_000_000;
@@ -204,22 +192,18 @@ public class GeminiMetricsRecorder {
    *
    * @param label 로그 식별 라벨 (예: "MULTIPLE chunk #0", "streaming")
    * @param startNanos 요청 시작 시각 (System.nanoTime)
-   * @param usage ChatResponse에서 추출한 Usage 메타데이터
+   * @param usage 호출이 쓴 토큰 수
    * @return 추정 비용 (USD)
    */
-  public double recordChunkUsage(String label, long startNanos, Usage usage) {
+  public double recordChunkUsage(String label, long startNanos, GeminiTokenUsage usage) {
     long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000;
     double cost = recordChunkResult(elapsedMs, usage);
-    long thinkingTokens =
-        usage instanceof GoogleGenAiUsage g && g.getThoughtsTokenCount() != null
-            ? g.getThoughtsTokenCount()
-            : 0;
     log.info(
         "Gemini Usage - {}, 토큰: 입력={}, 추론={}, 출력={}, 비용=${}",
         label,
-        usage.getPromptTokens(),
-        thinkingTokens,
-        usage.getCompletionTokens(),
+        usage.promptTokens(),
+        usage.thoughtsTokens(),
+        usage.completionTokens(),
         String.format("%.6f", cost));
     return cost;
   }

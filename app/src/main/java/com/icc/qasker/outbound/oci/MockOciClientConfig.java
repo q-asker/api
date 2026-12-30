@@ -1,8 +1,8 @@
-package com.icc.qasker.config.oci;
+package com.icc.qasker.outbound.oci;
 
 import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.domain.oci.ObjectStorageService;
-import java.io.InputStream;
+import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -21,13 +21,10 @@ public class MockOciClientConfig {
   public ObjectStorageService mockObjectStorageService(CdnProperties cdnProperties) {
     return new ObjectStorageService() {
       @Override
-      public String uploadImage(
-          InputStream inputStream,
-          long contentLength,
-          String contentType,
-          String originalFileName) {
-        log.info("Mock OCI Image Upload: {}", originalFileName);
-        String ext = originalFileName.substring(originalFileName.lastIndexOf("."));
+      public String uploadImage(ImageUploadRequest request) {
+        log.info("Mock OCI Image Upload: {}", request.originalFileName());
+        String ext =
+            request.originalFileName().substring(request.originalFileName().lastIndexOf("."));
         return cdnProperties.imageBaseUrl() + "/images/" + UUID.randomUUID() + ext;
       }
     };

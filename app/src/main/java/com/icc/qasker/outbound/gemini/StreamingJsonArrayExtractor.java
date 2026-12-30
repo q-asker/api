@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.ai.support;
+package com.icc.qasker.outbound.gemini;
 
 import java.util.ArrayList;
 import java.util.List;

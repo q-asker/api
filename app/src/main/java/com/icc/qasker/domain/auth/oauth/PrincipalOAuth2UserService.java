@@ -3,8 +3,7 @@ package com.icc.qasker.domain.auth.oauth;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.principal.UserPrincipal;
 import com.icc.qasker.domain.auth.repository.UserRepository;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.outbound.oauth.OAuth2UserInfo;
 import com.icc.qasker.util.NicknameGenerateUtil;
 import lombok.AllArgsConstructor;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -23,15 +22,7 @@ public class PrincipalOAuth2UserService extends DefaultOAuth2UserService {
   public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
     OAuth2User oAuth2User = super.loadUser(userRequest);
     String registrationId = userRequest.getClientRegistration().getRegistrationId();
-    OAuth2UserInfo oAuth2UserInfo = null;
-    if (registrationId.equals("google")) {
-      oAuth2UserInfo = new GoogleUserInfo(oAuth2User.getAttributes());
-    } else if (registrationId.equals("kakao")) {
-      oAuth2UserInfo = new KakaoUserInfo(oAuth2User.getAttributes());
-    } else {
-      throw new CustomException(
-          ExceptionMessage.DEFAULT_ERROR, "Unsupported OAuth2 provider: " + registrationId);
-    }
+    OAuth2UserInfo oAuth2UserInfo = OAuth2UserInfo.of(registrationId, oAuth2User.getAttributes());
     String userId = oAuth2UserInfo.getProvider() + "_" + oAuth2UserInfo.getProviderId();
     String provider = oAuth2UserInfo.getProvider();
     String nickname = NicknameGenerateUtil.generate();

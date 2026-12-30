@@ -1,6 +1,7 @@
 package com.icc.qasker.domain.ai.dto;
 
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.response.CacheRef;
 import java.util.List;
 
 /**

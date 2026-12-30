@@ -3,29 +3,23 @@ package com.icc.qasker.domain.ai.application.quality;
 import com.icc.qasker.config.properties.QualityProperties;
 import com.icc.qasker.domain.ai.application.quality.prompt.QualityGuideLine;
 import com.icc.qasker.domain.ai.application.quality.prompt.QualityRequestPrompt;
-import com.icc.qasker.domain.ai.dto.CacheRef;
 import com.icc.qasker.domain.ai.dto.QualityVerdict;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Mode;
-import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
+import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
+import com.icc.qasker.outbound.gemini.request.GeminiCacheRequest;
+import com.icc.qasker.outbound.gemini.request.GeminiChatRequest;
+import com.icc.qasker.outbound.gemini.response.CacheRef;
+import com.icc.qasker.outbound.gemini.response.GeminiChatResponse;
+import com.icc.qasker.outbound.gemini.response.GeminiTokenUsage;
 import com.icc.qasker.outbound.gemini.response.GeminiVerificationResponse;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import java.time.Duration;
-import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.SystemMessage;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.metadata.Usage;
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.converter.BeanOutputConverter;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
-import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -45,24 +39,23 @@ public class QualityVerifier {
   /** Pass 1 검증 캐시 TTL — 한 세트 생성 세션을 커버(생성 캐시와 동일). */
   private static final Duration PASS1_CACHE_TTL = Duration.ofMinutes(15);
 
-  private final ChatModel chatModel;
+  private final GeminiChatClient chatClient;
   private final GeminiMetricsRecorder metricsRecorder;
   private final QualityProperties properties;
   private final ObjectMapper objectMapper;
-  private final String verifySchema;
   private final GeminiContextCacheManager cacheManager;
 
   public QualityVerifier(
-      ChatModel chatModel,
+      GeminiChatClient chatClient,
+      GeminiContextCacheManager cacheManager,
       GeminiMetricsRecorder metricsRecorder,
       QualityProperties properties,
       ObjectMapper objectMapper) {
-    this.chatModel = chatModel;
+    this.chatClient = chatClient;
+    this.cacheManager = cacheManager;
     this.metricsRecorder = metricsRecorder;
     this.properties = properties;
     this.objectMapper = objectMapper;
-    this.verifySchema = new BeanOutputConverter<>(GeminiVerificationResponse.class).getJsonSchema();
-    this.cacheManager = new GeminiContextCacheManager(chatModel, metricsRecorder);
     QualityGuideLine.assertAllTypesCovered();
   }
 
@@ -70,34 +63,18 @@ public class QualityVerifier {
   public QualityVerdict verify(QualityVerificationRequest request) {
     long startMs = System.currentTimeMillis();
 
-    UserMessage userMessage = new UserMessage(QualityRequestPrompt.build(request, objectMapper));
-    GoogleGenAiChatOptions.Builder options =
-        GoogleGenAiChatOptions.builder()
-            .model(properties.getVerifyModel())
-            .responseMimeType("application/json")
-            .responseSchema(verifySchema);
+    // 캐시를 쓰면 검증 루브릭과 PDF 원문이 캐시에 있어 원문과 직접 대조하고, 없으면 루브릭만 보내 PDF 대조 없이 검증한다.
+    GeminiChatResponse response =
+        chatClient.call(
+            GeminiChatRequest.ofVerification(
+                properties.getVerifyModel(),
+                QualityGuideLine.build(
+                    request.quizType(), request.mode(), false, properties.getCriteria()),
+                QualityRequestPrompt.build(request, objectMapper),
+                request.cacheRef()));
+    GeminiVerificationResponse parsed = response.parse(GeminiVerificationResponse.class);
 
-    List<Message> messages;
-    if (request.cacheRef() != null) {
-      // 캐시 사용: 검증 루브릭+PDF 원문은 캐시 프리픽스에 있으므로 요청엔 대화 턴만
-      // (Vertex는 캐시 사용 시 요청 systemInstruction 금지). 검증기가 PDF 원문과 직접 대조한다.
-      options.useCachedContent(true).cachedContentName(request.cacheRef().name());
-      messages = List.of(userMessage);
-    } else {
-      // 폴백: 루브릭을 systemInstruction으로 붙이고 PDF 대조 없이 검증(현행).
-      SystemMessage systemMessage =
-          new SystemMessage(
-              QualityGuideLine.build(
-                  request.quizType(), request.mode(), false, properties.getCriteria()));
-      messages = List.of(systemMessage, userMessage);
-    }
-
-    ChatResponse chatResponse = chatModel.call(new Prompt(messages, options.build()));
-    String responseText = chatResponse.getResult().getOutput().getText();
-    GeminiVerificationResponse parsed =
-        new BeanOutputConverter<>(GeminiVerificationResponse.class).convert(responseText);
-
-    recordMetrics(startMs, chatResponse);
+    recordMetrics(startMs, response.usage());
 
     if (parsed == null) {
       throw new IllegalStateException("검증 응답 파싱 실패");
@@ -113,18 +90,13 @@ public class QualityVerifier {
     return QualityVerdict.unverifiable("검증기 오류·회로 차단으로 검증 불가");
   }
 
-  private void recordMetrics(long startMs, ChatResponse chatResponse) {
+  private void recordMetrics(long startMs, GeminiTokenUsage usage) {
     long elapsedMs = System.currentTimeMillis() - startMs;
-    Usage usage = chatResponse.getMetadata().getUsage();
-    long cachedTokens =
-        usage instanceof GoogleGenAiUsage g && g.getCachedContentTokenCount() != null
-            ? g.getCachedContentTokenCount()
-            : 0;
-    long nonCachedInput = Math.max(0, usage.getPromptTokens() - cachedTokens);
-    long output = usage.getCompletionTokens();
+    long nonCachedInput = usage.nonCachedInputTokens();
+    long output = usage.completionTokens();
     double cost =
         nonCachedInput * properties.getPriceInputPer1m() / 1_000_000
-            + cachedTokens * properties.getPriceCacheReadPer1m() / 1_000_000
+            + usage.cachedTokens() * properties.getPriceCacheReadPer1m() / 1_000_000
             + output * properties.getPriceOutputPer1m() / 1_000_000;
     metricsRecorder.recordVerify(elapsedMs, nonCachedInput, output, cost);
   }
@@ -140,11 +112,12 @@ public class QualityVerifier {
     String systemPrompt =
         QualityGuideLine.build(quizType, Mode.PASS_1, true, properties.getCriteria());
     return cacheManager.create(
-        "Pass 1 검증", properties.getVerifyModel(), systemPrompt, pdfUri, PASS1_CACHE_TTL);
+        GeminiCacheRequest.of(
+            "Pass 1 검증", properties.getVerifyModel(), systemPrompt, pdfUri, PASS1_CACHE_TTL));
   }
 
   /** {@link #createPass1Cache}로 만든 캐시를 삭제한다(세션 종료 시). cacheRef가 null이면 무시한다. */
   public void deletePass1Cache(CacheRef cacheRef) {
-    cacheManager.delete("Pass 1 검증", cacheRef == null ? null : cacheRef.name());
+    cacheManager.delete("Pass 1 검증", cacheRef);
   }
 }

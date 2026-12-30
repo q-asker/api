@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizmake.adapter;
+package com.icc.qasker.outbound.gemini;
 
 import com.icc.qasker.domain.ai.application.QuizOrchestrationService;
 import com.icc.qasker.domain.ai.dto.AIProblem;

@@ -5,21 +5,14 @@ import com.icc.qasker.domain.ai.application.essay.prompt.EssayEvidenceExtraction
 import com.icc.qasker.domain.ai.application.essay.prompt.EssayGradingGuideLine;
 import com.icc.qasker.domain.ai.application.essay.prompt.EssayGradingRequestPrompt;
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
-import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
+import com.icc.qasker.outbound.gemini.GeminiChatClient;
+import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
+import com.icc.qasker.outbound.gemini.request.GeminiChatRequest;
+import com.icc.qasker.outbound.gemini.response.GeminiChatResponse;
 import com.icc.qasker.outbound.gemini.response.GeminiEvidenceExtractionResponse;
 import com.icc.qasker.outbound.gemini.response.GeminiGradingResponse;
-import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.messages.SystemMessage;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.metadata.Usage;
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.converter.BeanOutputConverter;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
-import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
@@ -34,34 +27,29 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class EssayGradingService {
 
-  private final ChatModel chatModel;
+  private final GeminiChatClient chatClient;
   private final ObjectMapper objectMapper;
   private final GeminiMetricsRecorder metricsRecorder;
-  private final String evidenceSchema;
-  private final String gradingSchema;
   private final String gradingModel;
   private final double priceInputPer1M;
   private final double priceOutputPer1M;
 
-  /** Pass 결과를 ChatResponse와 함께 전달하기 위한 내부 record. */
-  private record PassResult<T>(T result, ChatResponse chatResponse) {}
+  /** Pass 결과를 응답과 함께 전달하기 위한 내부 record. */
+  private record PassResult<T>(T result, GeminiChatResponse response) {}
 
   public EssayGradingService(
-      ChatModel chatModel,
+      GeminiChatClient chatClient,
       ObjectMapper objectMapper,
       GeminiMetricsRecorder metricsRecorder,
       @Value("${q-asker.ai.essay.grading-model}") String gradingModel,
       @Value("${q-asker.ai.essay.price-input-per-1m}") double priceInputPer1M,
       @Value("${q-asker.ai.essay.price-output-per-1m}") double priceOutputPer1M) {
-    this.chatModel = chatModel;
+    this.chatClient = chatClient;
     this.objectMapper = objectMapper;
     this.metricsRecorder = metricsRecorder;
     this.gradingModel = gradingModel;
     this.priceInputPer1M = priceInputPer1M;
     this.priceOutputPer1M = priceOutputPer1M;
-    this.evidenceSchema =
-        new BeanOutputConverter<>(GeminiEvidenceExtractionResponse.class).getJsonSchema();
-    this.gradingSchema = new BeanOutputConverter<>(GeminiGradingResponse.class).getJsonSchema();
   }
 
   /**
@@ -100,10 +88,10 @@ public class EssayGradingService {
 
       // 메트릭 합산
       long elapsedMs = System.currentTimeMillis() - startMs;
-      long nonCachedInput1 = extractNonCachedInput(pass1.chatResponse());
-      long output1 = pass1.chatResponse().getMetadata().getUsage().getCompletionTokens();
-      long nonCachedInput2 = extractNonCachedInput(pass2.chatResponse());
-      long output2 = pass2.chatResponse().getMetadata().getUsage().getCompletionTokens();
+      long nonCachedInput1 = pass1.response().usage().nonCachedInputTokens();
+      long output1 = pass1.response().usage().completionTokens();
+      long nonCachedInput2 = pass2.response().usage().nonCachedInputTokens();
+      long output2 = pass2.response().usage().completionTokens();
 
       long totalNonCachedInput = nonCachedInput1 + nonCachedInput2;
       long totalOutput = output1 + output2;
@@ -141,25 +129,13 @@ public class EssayGradingService {
   /** Pass 1: 학생 답안에서 루브릭 요소별 증거를 추출한다. */
   private PassResult<GeminiEvidenceExtractionResponse> extractEvidence(
       String question, String rubric, String studentAnswer) {
-    SystemMessage systemMessage = new SystemMessage(EssayEvidenceExtractionGuideLine.get());
-    UserMessage userMessage =
-        new UserMessage(EssayEvidenceExtractionPrompt.generate(question, rubric, studentAnswer));
-
-    var options =
-        GoogleGenAiChatOptions.builder()
-            .model(gradingModel)
-            .responseMimeType("application/json")
-            .responseSchema(evidenceSchema)
-            .build();
-
-    Prompt prompt = new Prompt(List.of(systemMessage, userMessage), options);
-    ChatResponse chatResponse = chatModel.call(prompt);
-    String responseText = chatResponse.getResult().getOutput().getText();
-
-    var converter = new BeanOutputConverter<>(GeminiEvidenceExtractionResponse.class);
-    GeminiEvidenceExtractionResponse evidence = converter.convert(responseText);
-
-    return new PassResult<>(evidence, chatResponse);
+    GeminiChatResponse response =
+        chatClient.call(
+            GeminiChatRequest.ofEvidence(
+                gradingModel,
+                EssayEvidenceExtractionGuideLine.get(),
+                EssayEvidenceExtractionPrompt.generate(question, rubric, studentAnswer)));
+    return new PassResult<>(response.parse(GeminiEvidenceExtractionResponse.class), response);
   }
 
   /** Pass 2: 추출된 증거를 기반으로 채점한다. */
@@ -169,26 +145,14 @@ public class EssayGradingService {
       String rubric,
       GeminiEvidenceExtractionResponse evidence,
       int attemptCount) {
-    SystemMessage systemMessage = new SystemMessage(EssayGradingGuideLine.of(attemptCount));
-    UserMessage userMessage =
-        new UserMessage(
-            EssayGradingRequestPrompt.generateWithEvidence(
-                question, modelAnswer, rubric, evidence));
-
-    var options =
-        GoogleGenAiChatOptions.builder()
-            .model(gradingModel)
-            .responseMimeType("application/json")
-            .responseSchema(gradingSchema)
-            .build();
-
-    Prompt prompt = new Prompt(List.of(systemMessage, userMessage), options);
-    ChatResponse chatResponse = chatModel.call(prompt);
-    String responseText = chatResponse.getResult().getOutput().getText();
-
-    EssayGradingResult result = parseGradingResponse(responseText);
-
-    return new PassResult<>(result, chatResponse);
+    GeminiChatResponse response =
+        chatClient.call(
+            GeminiChatRequest.ofGrading(
+                gradingModel,
+                EssayGradingGuideLine.of(attemptCount),
+                EssayGradingRequestPrompt.generateWithEvidence(
+                    question, modelAnswer, rubric, evidence)));
+    return new PassResult<>(response.parse(GeminiGradingResponse.class).toResult(), response);
   }
 
   /** Pass 1 실패 시 기존 1-pass 방식으로 fallback한다. */
@@ -199,30 +163,21 @@ public class EssayGradingService {
       String studentAnswer,
       int attemptCount,
       long startMs) {
-    SystemMessage systemMessage = new SystemMessage(EssayGradingGuideLine.of(attemptCount));
-    UserMessage userMessage =
-        new UserMessage(
-            EssayGradingRequestPrompt.generate(question, modelAnswer, rubric, studentAnswer));
-
-    var options =
-        GoogleGenAiChatOptions.builder()
-            .model(gradingModel)
-            .responseMimeType("application/json")
-            .responseSchema(gradingSchema)
-            .build();
-
-    Prompt prompt = new Prompt(List.of(systemMessage, userMessage), options);
-    ChatResponse chatResponse = chatModel.call(prompt);
-    String responseText = chatResponse.getResult().getOutput().getText();
+    GeminiChatResponse response =
+        chatClient.call(
+            GeminiChatRequest.ofGrading(
+                gradingModel,
+                EssayGradingGuideLine.of(attemptCount),
+                EssayGradingRequestPrompt.generate(question, modelAnswer, rubric, studentAnswer)));
 
     long elapsedMs = System.currentTimeMillis() - startMs;
-    long nonCachedInput = extractNonCachedInput(chatResponse);
-    long outputTokens = chatResponse.getMetadata().getUsage().getCompletionTokens();
+    long nonCachedInput = response.usage().nonCachedInputTokens();
+    long outputTokens = response.usage().completionTokens();
     double cost =
         nonCachedInput * priceInputPer1M / 1_000_000 + outputTokens * priceOutputPer1M / 1_000_000;
     metricsRecorder.recordGrading(elapsedMs, nonCachedInput, outputTokens, cost);
 
-    EssayGradingResult parsed = parseGradingResponse(responseText);
+    EssayGradingResult parsed = response.parse(GeminiGradingResponse.class).toResult();
     EssayGradingResult result =
         new EssayGradingResult(
             parsed.elementScores(),
@@ -238,22 +193,6 @@ public class EssayGradingService {
         elapsedMs);
 
     return result;
-  }
-
-  private static long extractNonCachedInput(ChatResponse chatResponse) {
-    Usage usage = chatResponse.getMetadata().getUsage();
-    long inputTokens = usage.getPromptTokens();
-    long cachedTokens = 0;
-    if (usage instanceof GoogleGenAiUsage g && g.getCachedContentTokenCount() != null) {
-      cachedTokens = g.getCachedContentTokenCount();
-    }
-    return Math.max(0, inputTokens - cachedTokens);
-  }
-
-  /** 채점 응답 파싱. 요소별 feedback과 종합 feedback을 포함한다. */
-  private static EssayGradingResult parseGradingResponse(String responseText) {
-    var converter = new BeanOutputConverter<>(GeminiGradingResponse.class);
-    return converter.convert(responseText).toResult();
   }
 
   /** Pass 1 증거를 JSON 문자열로 직렬화한다. 실패 시 null 반환. */

@@ -1,19 +1,17 @@
 package com.icc.qasker.outbound.gemini;
 
-import com.google.genai.types.Content;
-import com.google.genai.types.Part;
-import com.icc.qasker.domain.ai.dto.CacheRef;
-import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
-import java.time.Duration;
+import com.icc.qasker.outbound.gemini.request.GeminiCacheRequest;
+import com.icc.qasker.outbound.gemini.response.CacheRef;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.google.genai.GoogleGenAiChatModel;
-import org.springframework.ai.google.genai.cache.CachedContentRequest;
 import org.springframework.ai.google.genai.cache.GoogleGenAiCachedContent;
+import org.springframework.stereotype.Component;
 
 @Slf4j
-public final class GeminiContextCacheManager {
+@Component
+public class GeminiContextCacheManager {
 
   private final ChatModel chatModel;
   private final GeminiMetricsRecorder metricsRecorder;
@@ -33,31 +31,23 @@ public final class GeminiContextCacheManager {
     return Optional.empty();
   }
 
-  public Optional<CacheRef> create(
-      String label, String systemInstruction, String pdfUri, Duration ttl) {
-    return defaultModel().flatMap(model -> create(label, model, systemInstruction, pdfUri, ttl));
-  }
-
-  public Optional<CacheRef> create(
-      String label, String model, String systemInstruction, String pdfUri, Duration ttl) {
+  public Optional<CacheRef> create(GeminiCacheRequest request) {
+    if (request.model() == null) {
+      return defaultModel().flatMap(model -> create(request.withModel(model)));
+    }
+    String label = request.label();
+    String model = request.model();
     if (!(chatModel instanceof GoogleGenAiChatModel genAiModel)) {
       metricsRecorder.recordCacheCreate(false);
       return Optional.empty();
     }
-    if (model == null || model.isBlank()) {
+    if (model.isBlank()) {
       metricsRecorder.recordCacheCreate(false);
       return Optional.empty();
     }
     try {
-      Content pdf = Content.fromParts(Part.fromUri(pdfUri, "application/pdf"));
-      CachedContentRequest request =
-          CachedContentRequest.builder()
-              .model(model)
-              .systemInstruction(systemInstruction)
-              .addContent(pdf)
-              .ttl(ttl)
-              .build();
-      GoogleGenAiCachedContent created = genAiModel.getCachedContentService().create(request);
+      GoogleGenAiCachedContent created =
+          genAiModel.getCachedContentService().create(request.toCachedContentRequest());
       metricsRecorder.recordCacheCreate(true);
       log.info("{} 컨텍스트 캐시 생성: name={}, model={}", label, created.getName(), model);
       return Optional.of(new CacheRef(created.getName(), model));
@@ -92,15 +82,15 @@ public final class GeminiContextCacheManager {
     return root.getMessage();
   }
 
-  public void delete(String label, String cacheName) {
-    if (cacheName == null || !(chatModel instanceof GoogleGenAiChatModel genAiModel)) {
+  public void delete(String label, CacheRef cache) {
+    if (cache == null || !(chatModel instanceof GoogleGenAiChatModel genAiModel)) {
       return;
     }
     try {
-      genAiModel.getCachedContentService().delete(cacheName);
-      log.info("{} 컨텍스트 캐시 삭제: {}", label, cacheName);
+      genAiModel.getCachedContentService().delete(cache.name());
+      log.info("{} 컨텍스트 캐시 삭제: {}", label, cache.name());
     } catch (Exception e) {
-      log.warn("{} 컨텍스트 캐시 삭제 실패(TTL 만료 대기): {}", label, cacheName, e);
+      log.warn("{} 컨텍스트 캐시 삭제 실패(TTL 만료 대기): {}", label, cache.name(), e);
     }
   }
 }

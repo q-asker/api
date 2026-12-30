@@ -7,25 +7,28 @@ import com.icc.qasker.domain.ai.application.prompt.PageScopePrompt;
 import com.icc.qasker.domain.ai.application.quality.QualityVerifier;
 import com.icc.qasker.domain.ai.application.regeneration.prompt.RegenerationPrompt;
 import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.CacheRef;
 import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
 import com.icc.qasker.domain.ai.dto.QualityVerdict;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Mode;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Selection;
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
-import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
 import com.icc.qasker.domain.ai.support.ChunkPlanner;
-import com.icc.qasker.domain.ai.support.StreamingJsonArrayExtractor;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
+import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
+import com.icc.qasker.outbound.gemini.request.GeminiCacheRequest;
+import com.icc.qasker.outbound.gemini.request.GeminiChatRequest.Turn;
+import com.icc.qasker.outbound.gemini.request.GeminiQuizRequest;
+import com.icc.qasker.outbound.gemini.response.CacheRef;
+import com.icc.qasker.outbound.gemini.response.GeminiChatResponse;
 import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
-import java.net.URI;
+import com.icc.qasker.outbound.gemini.response.GeminiTokenUsage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -37,17 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.DoubleAdder;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.messages.AssistantMessage;
-import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.SystemMessage;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.content.Media;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.stereotype.Component;
-import org.springframework.util.MimeTypeUtils;
 import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
@@ -55,7 +48,7 @@ import tools.jackson.databind.ObjectMapper;
 public class ChunkedQuizGenerator {
 
   private final GeminiFileService geminiFileService;
-  private final ChatModel chatModel;
+  private final GeminiChatClient chatClient;
   private final ObjectMapper objectMapper;
   private final GeminiMetricsRecorder metricsRecorder;
   private final QAskerAiProperties aiProperties;
@@ -64,29 +57,30 @@ public class ChunkedQuizGenerator {
 
   public ChunkedQuizGenerator(
       GeminiFileService geminiFileService,
-      ChatModel chatModel,
+      GeminiChatClient chatClient,
+      GeminiContextCacheManager cacheManager,
       ObjectMapper objectMapper,
       GeminiMetricsRecorder metricsRecorder,
       QAskerAiProperties aiProperties,
       QualityVerifier verifier) {
     this.geminiFileService = geminiFileService;
-    this.chatModel = chatModel;
+    this.chatClient = chatClient;
+    this.cacheManager = cacheManager;
     this.objectMapper = objectMapper;
     this.metricsRecorder = metricsRecorder;
     this.aiProperties = aiProperties;
     this.verifier = verifier;
-    this.cacheManager = new GeminiContextCacheManager(chatModel, metricsRecorder);
   }
 
-  public <T> void generate(GenerationRequestToAI request, QuizTypeSpec<T> spec) {
-    new Session<>(request, spec).run();
+  public void generate(GenerationRequestToAI request, QuizTypeSpec spec) {
+    new Session(request, spec).run();
   }
 
-  private final class Session<T> {
+  private final class Session {
 
     // 요청 파라미터
     private final GenerationRequestToAI request;
-    private final QuizTypeSpec<T> spec;
+    private final QuizTypeSpec spec;
     private final QuizConsumer consumer;
     private final int quizCount;
     private final QuizType quizType;
@@ -94,7 +88,6 @@ public class ChunkedQuizGenerator {
 
     // PDF (외부 자원 핸들)
     private final FileMetadata metadata;
-    private final Media pdfMedia;
 
     // 컨텍스트 캐시 — ① 캐시 생성 단계가 채우고 finally 에서 해제한다
     private CacheRef genCache;
@@ -106,7 +99,7 @@ public class ChunkedQuizGenerator {
     private final List<CompletableFuture<Void>> verifyFutures = new CopyOnWriteArrayList<>();
 
     // 대화 스레드 — 청크 루프(단일 스레드)만 쓴다
-    private final List<Message> conversation = new ArrayList<>();
+    private final List<Turn> conversation = new ArrayList<>();
 
     // 진행 상태 — 검증·재생성 워커가 동시에 갱신한다
     private final Queue<HeldProblem> heldQueue = new ConcurrentLinkedQueue<>();
@@ -123,7 +116,7 @@ public class ChunkedQuizGenerator {
     private final AtomicLong lastNanos = new AtomicLong(0);
     private final DoubleAdder totalCost = new DoubleAdder();
 
-    private Session(GenerationRequestToAI request, QuizTypeSpec<T> spec) {
+    private Session(GenerationRequestToAI request, QuizTypeSpec spec) {
       this.request = request;
       this.spec = spec;
       this.consumer = request.consumer();
@@ -131,8 +124,6 @@ public class ChunkedQuizGenerator {
       this.quizType = spec.getSupportedType();
       this.genGuideLine = spec.systemGuideLine(request.language());
       this.metadata = resolvePdf(request);
-      this.pdfMedia =
-          new Media(MimeTypeUtils.parseMimeType("application/pdf"), URI.create(metadata.uri()));
     }
 
     private void run() {
@@ -178,7 +169,9 @@ public class ChunkedQuizGenerator {
       if (aiProperties.isContextCacheEnabled()) {
         this.genCache =
             cacheManager
-                .create(quizType.name(), genGuideLine, metadata.uri(), aiProperties.getCacheTtl())
+                .create(
+                    GeminiCacheRequest.of(
+                        quizType.name(), genGuideLine, metadata.uri(), aiProperties.getCacheTtl()))
                 .orElse(null);
       }
 
@@ -188,7 +181,7 @@ public class ChunkedQuizGenerator {
     }
 
     private void releaseCaches() {
-      cacheManager.delete(quizType.name(), genCache == null ? null : genCache.name());
+      cacheManager.delete(quizType.name(), genCache);
       verifier.deletePass1Cache(verifyCache);
     }
 
@@ -223,67 +216,38 @@ public class ChunkedQuizGenerator {
         if (chunkIndex > 0) {
           userPrompt = userPrompt + spec.dedupInstruction();
         }
-        UserMessage.Builder requestBuilder = UserMessage.builder().text(userPrompt);
-        if (genCache == null && chunkIndex == 0) {
-          requestBuilder.media(pdfMedia);
-        }
-        UserMessage chunkRequest = requestBuilder.build();
+        Turn chunkRequest =
+            genCache == null && chunkIndex == 0
+                ? Turn.userWithPdf(userPrompt, metadata.uri())
+                : Turn.user(userPrompt);
 
-        // 보낼 프롬프트 = 시스템 가이드(캐시가 없을 때) + 지금까지의 대화 + 이번 요청
-        List<Message> messages = new ArrayList<>();
-        if (genCache == null) {
-          messages.add(new SystemMessage(genGuideLine));
-        }
-        messages.addAll(conversation);
-        messages.add(chunkRequest);
-        Prompt prompt =
-            new Prompt(
-                messages, buildOptions(spec.responseSchema(request.customInstruction()), genCache));
-
-        // 추출기는 버퍼·중괄호 깊이를 들고 있어 스트림 하나당 하나여야 한다 — 조각마다 새로 만들면 문항이 끝내 완성되지 않는다
-        StreamingJsonArrayExtractor<T> extractor =
-            new StreamingJsonArrayExtractor<>(objectMapper, spec.elementType(), quizType.name());
         List<AIProblem> streamed = new ArrayList<>();
 
         String usageLabel = quizType.name() + " chunk #" + chunkIndex;
         long chunkStartNanos = System.nanoTime();
-        chatModel.stream(prompt)
-            .doOnNext(
-                response -> {
-                  String text = extractText(response);
-                  if (text != null) {
-                    // 이번 조각에서 완성된 문항들을 여기서 직접 처리한다 — 추출기는 파싱만 하고,
-                    // 저장(DB)도 이 모듈이 아니라 QuizConsumer 구현(quiz-make)이 한다
-                    for (T question : extractor.feed(text)) {
-                      try {
-                        // submitted 는 줄지 않으므로 목표를 채웠으면 남은 문항도 볼 것 없다
-                        if (submitted.get() >= quizCount) break;
-                        if (!spec.accept(question)) continue;
+        chatClient.streamProblems(
+            quizRequest(chunkRequest),
+            problem -> {
+              // submitted 는 줄지 않으므로 목표를 채웠으면 남은 문항도 볼 것 없다
+              if (submitted.get() >= quizCount) return;
+              if (!spec.accept(problem)) return;
 
-                        AIProblem arranged = spec.toProblem(question, metadata.sourcePages());
-                        int order = submitted.incrementAndGet();
-                        streamed.add(arranged);
-                        // 게이트가 꺼졌거나 앞쪽 N문항이면 검증을 건너뛰고 바로 넘긴다(TTFQ 단축) — 품질은 사후 Pass 2 가 본다
-                        if (!aiProperties.isQualityGateEnabled()
-                            || order <= aiProperties.getFastServeCount()) {
-                          verifyFutures.add(submitFastServe(arranged));
-                        } else {
-                          verifyFutures.add(submitVerification(arranged));
-                        }
-                      } catch (Exception e) {
-                        // [① 문항] 여기서 새면 Flux 에러가 되어 청크 전체가 죽는다
-                        log.warn("{} 문항 처리 실패 — 문항 제외", quizType.name(), e);
-                      }
-                    }
-                  }
-                  recordUsage(response, usageLabel);
-                })
-            .blockLast();
+              int order = submitted.incrementAndGet();
+              streamed.add(problem);
+              // 게이트가 꺼졌거나 앞쪽 N문항이면 검증을 건너뛰고 바로 넘긴다(TTFQ 단축) — 품질은 사후 Pass 2 가 본다
+              if (!aiProperties.isQualityGateEnabled()
+                  || order <= aiProperties.getFastServeCount()) {
+                verifyFutures.add(submitFastServe(problem));
+              } else {
+                verifyFutures.add(submitVerification(problem));
+              }
+            },
+            usage -> recordUsage(usage, usageLabel));
         metricsRecorder.recordChunkCall(chunkIndex, chunkStartNanos);
 
         // 다음 청크가 앞 문항과 겹치지 않도록 이번 요청·응답을 대화 이력에 남긴다
         conversation.add(chunkRequest);
-        conversation.add(new AssistantMessage(serializeProblems(streamed)));
+        conversation.add(Turn.assistant(serializeProblems(streamed)));
 
         // [② 청크] 한 문항도 안 나왔다 — 이어서 요청해도 같을 가능성이 커 여기서 멈춘다
         if (streamed.isEmpty()) {
@@ -292,6 +256,19 @@ public class ChunkedQuizGenerator {
         }
         chunksDone++;
       }
+    }
+
+    /** 지금까지의 대화에 이번 차례를 이어 붙인 요청. */
+    private GeminiQuizRequest quizRequest(Turn next) {
+      List<Turn> turns = new ArrayList<>(conversation);
+      turns.add(next);
+      return GeminiQuizRequest.of(
+          quizType,
+          request.customInstruction(),
+          genGuideLine,
+          turns,
+          metadata.sourcePages(),
+          genCache);
     }
 
     // ══════════════════════════════════════════════════════════════════
@@ -416,41 +393,23 @@ public class ChunkedQuizGenerator {
     }
 
     private AIProblem regenerateOne(HeldProblem held) {
-      List<Message> messages = new ArrayList<>();
-      if (genCache == null) {
-        messages.add(new SystemMessage(genGuideLine));
-      }
-      messages.addAll(conversation);
-      messages.add(new UserMessage(buildRegenerationPrompt(held)));
-
-      String schema = spec.responseSchema(request.customInstruction());
-      ChatResponse response = chatModel.call(new Prompt(messages, buildOptions(schema, genCache)));
-      recordUsage(response, quizType.name() + " regenerate");
+      GeminiQuizRequest quizRequest = quizRequest(Turn.user(buildRegenerationPrompt(held)));
+      GeminiChatResponse response = chatClient.call(quizRequest.chat());
+      recordUsage(response.usage(), quizType.name() + " regenerate");
 
       // [① 문항] 셋 중 어디서 걸리든 null — 호출부가 "재생성 불가"로 보고 이 문항을 제외한다
-      String text = extractText(response);
-      if (text == null) {
-        return null;
-      }
-      Optional<T> first = spec.parseFirst(text);
-      if (first.isEmpty()) {
-        return null;
-      }
-      T q = first.get();
-      if (!spec.accept(q)) {
-        return null;
-      }
-      return spec.toProblem(q, metadata.sourcePages());
+      return response
+          .firstProblem(quizType, metadata.sourcePages())
+          .filter(spec::accept)
+          .orElse(null);
     }
 
     // ══════════════════════════════════════════════════════════════════
     //  계측 (단계 아님 — 각 단계가 호출)
     // ══════════════════════════════════════════════════════════════════
-    private void recordUsage(ChatResponse response, String label) {
-      if (response.getMetadata().getUsage().getCompletionTokens() > 0) {
-        double cost =
-            metricsRecorder.recordChunkUsage(label, startNanos, response.getMetadata().getUsage());
-        totalCost.add(cost);
+    private void recordUsage(GeminiTokenUsage usage, String label) {
+      if (usage.completionTokens() > 0) {
+        totalCost.add(metricsRecorder.recordChunkUsage(label, startNanos, usage));
       }
     }
 
@@ -480,25 +439,6 @@ public class ChunkedQuizGenerator {
     } catch (Exception e) {
       throw new GeminiInfraException("PDF 업로드 실패", e);
     }
-  }
-
-  private static String extractText(ChatResponse response) {
-    if (response == null || response.getResult() == null) {
-      return null;
-    }
-    return response.getResult().getOutput().getText();
-  }
-
-  private GoogleGenAiChatOptions buildOptions(String responseSchema, CacheRef cacheRef) {
-    GoogleGenAiChatOptions.Builder builder =
-        GoogleGenAiChatOptions.builder()
-            .responseMimeType("application/json")
-            .responseSchema(responseSchema);
-    if (cacheRef != null) {
-      // 추론 요청 모델은 반드시 캐시 생성 모델과 일치해야 한다(불일치 시 Vertex 400).
-      builder.model(cacheRef.model()).useCachedContent(true).cachedContentName(cacheRef.name());
-    }
-    return builder.build();
   }
 
   private record HeldProblem(AIProblem problem, String feedback) {}

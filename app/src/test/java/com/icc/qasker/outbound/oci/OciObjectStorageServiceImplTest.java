@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.config.properties.OciObjectStorageProperties;
+import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
 import com.oracle.bmc.objectstorage.requests.PutObjectRequest;
 import com.oracle.bmc.objectstorage.transfer.UploadManager;
 import com.oracle.bmc.objectstorage.transfer.UploadManager.UploadRequest;
@@ -57,7 +58,9 @@ class OciObjectStorageServiceImplTest {
     byte[] content = "dummy image content".getBytes();
     InputStream inputStream = new ByteArrayInputStream(content);
 
-    String cdnUrl = service.uploadImage(inputStream, content.length, "image/png", "test.png");
+    String cdnUrl =
+        service.uploadImage(
+            ImageUploadRequest.of(inputStream, content.length, "image/png", "test.png"));
 
     assertThat(cdnUrl).startsWith(IMAGE_BASE_URL + "/images/");
     assertThat(cdnUrl).endsWith(".png");
@@ -80,7 +83,8 @@ class OciObjectStorageServiceImplTest {
     byte[] content = "x".getBytes();
 
     service.uploadImage(
-        new ByteArrayInputStream(content), content.length, "image/png", originalFileName);
+        ImageUploadRequest.of(
+            new ByteArrayInputStream(content), content.length, "image/png", originalFileName));
 
     PutObjectRequest captured = captureRequest();
     String expected = UriUtils.encode(originalFileName, StandardCharsets.UTF_8);
@@ -102,7 +106,7 @@ class OciObjectStorageServiceImplTest {
           }
         };
 
-    service.uploadImage(nonMark, 1, "image/png", "a.png");
+    service.uploadImage(ImageUploadRequest.of(nonMark, 1, "image/png", "a.png"));
 
     PutObjectRequest captured = captureRequest();
     assertThat(captured.getPutObjectBody()).isInstanceOf(BufferedInputStream.class);
@@ -113,7 +117,7 @@ class OciObjectStorageServiceImplTest {
   void uploadImage_keepsMarkSupportedStream() {
     ByteArrayInputStream markSupported = new ByteArrayInputStream("x".getBytes());
 
-    service.uploadImage(markSupported, 1, "image/png", "a.png");
+    service.uploadImage(ImageUploadRequest.of(markSupported, 1, "image/png", "a.png"));
 
     PutObjectRequest captured = captureRequest();
     assertThat(captured.getPutObjectBody()).isSameAs(markSupported);

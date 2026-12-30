@@ -2,6 +2,7 @@ package com.icc.qasker.domain.quizmake.application.generation;
 
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.slack.GenerationSlackNotifier;
+import com.icc.qasker.outbound.slack.request.SlackGenerationRequest;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Component;
@@ -38,7 +39,8 @@ public class GenerationResultRecorder {
 
   public void recordSuccess(
       Long problemSetId, QuizType quizType, long generatedCount, long ttfqMs, long ttlqMs) {
-    slackNotifier.notifySuccess(problemSetId, quizType, generatedCount, ttfqMs, ttlqMs);
+    slackNotifier.notify(
+        SlackGenerationRequest.ofSuccess(problemSetId, quizType, generatedCount, ttfqMs, ttlqMs));
     incrementOutcome("success", quizType);
   }
 
@@ -49,13 +51,14 @@ public class GenerationResultRecorder {
       long quizCount,
       long ttfqMs,
       long ttlqMs) {
-    slackNotifier.notifyPartialSuccess(
-        problemSetId, quizType, generatedCount, quizCount, ttfqMs, ttlqMs);
+    slackNotifier.notify(
+        SlackGenerationRequest.ofPartialSuccess(
+            problemSetId, quizType, generatedCount, quizCount, ttfqMs, ttlqMs));
     incrementOutcome("partial", quizType);
   }
 
   public void recordError(Long problemSetId, QuizType quizType, String errorMessage) {
-    slackNotifier.notifyError(problemSetId, errorMessage);
+    slackNotifier.notify(SlackGenerationRequest.ofError(problemSetId, errorMessage));
     incrementOutcome("fail", quizType);
   }
 

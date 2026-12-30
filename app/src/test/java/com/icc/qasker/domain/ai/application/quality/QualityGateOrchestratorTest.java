@@ -14,8 +14,10 @@ import com.icc.qasker.domain.ai.dto.AIProblem;
 import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
 import com.icc.qasker.domain.ai.dto.QualityVerdict;
 import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
-import com.icc.qasker.domain.ai.metric.GeminiMetricsRecorder;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.outbound.gemini.GeminiChatClient;
+import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
+import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
 import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +64,13 @@ class QualityGateOrchestratorTest {
   private MultipleQuizOrchestrator orchestrator() {
     return new MultipleQuizOrchestrator(
         new ChunkedQuizGenerator(
-            fileService, chatModel, new ObjectMapper(), metricsRecorder, aiProperties, verifier));
+            fileService,
+            new GeminiChatClient(chatModel, new ObjectMapper()),
+            new GeminiContextCacheManager(chatModel, metricsRecorder),
+            new ObjectMapper(),
+            metricsRecorder,
+            aiProperties,
+            verifier));
   }
 
   private GenerationRequestToAI request(int quizCount, QuizConsumer consumer) {

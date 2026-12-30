@@ -1,9 +1,9 @@
 package com.icc.qasker.domain.oci.application;
 
-import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.config.properties.FileValidationProperties;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.outbound.cdn.CdnUrlMatcher;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,12 +11,11 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class FileValidateService {
 
-  private final CdnProperties cdnProperties;
+  private final CdnUrlMatcher cdnUrlMatcher;
   private final FileValidationProperties fileValidationProperties;
 
   public void checkCdnUrlWithThrowing(String url) {
-    if (!url.startsWith(cdnProperties.imageBaseUrl())
-        && !url.startsWith(cdnProperties.fileBaseUrl())) {
+    if (!cdnUrlMatcher.matches(url)) {
       throw new CustomException(ExceptionMessage.INVALID_URL_REQUEST);
     }
   }

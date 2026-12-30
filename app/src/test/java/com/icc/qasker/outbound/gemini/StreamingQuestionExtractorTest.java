@@ -1,8 +1,7 @@
-package com.icc.qasker.domain.ai.application.support;
+package com.icc.qasker.outbound.gemini;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.icc.qasker.domain.ai.support.StreamingJsonArrayExtractor;
 import com.icc.qasker.outbound.gemini.response.GeminiQuestion;
 import java.util.ArrayList;
 import java.util.List;

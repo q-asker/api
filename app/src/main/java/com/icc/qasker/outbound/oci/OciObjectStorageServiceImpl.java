@@ -3,6 +3,7 @@ package com.icc.qasker.outbound.oci;
 import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.config.properties.OciObjectStorageProperties;
 import com.icc.qasker.domain.oci.ObjectStorageService;
+import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
 import com.oracle.bmc.objectstorage.requests.PutObjectRequest;
 import com.oracle.bmc.objectstorage.transfer.UploadManager;
 import com.oracle.bmc.objectstorage.transfer.UploadManager.UploadRequest;
@@ -45,25 +46,27 @@ public class OciObjectStorageServiceImpl implements ObjectStorageService {
   }
 
   @Override
-  public String uploadImage(
-      InputStream inputStream, long contentLength, String contentType, String originalFileName) {
+  public String uploadImage(ImageUploadRequest image) {
     return imageUploadTimer.record(
         () -> {
-          String extension = originalFileName.substring(originalFileName.lastIndexOf("."));
+          String extension =
+              image.originalFileName().substring(image.originalFileName().lastIndexOf("."));
           String objectName = "images/" + UUID.randomUUID() + extension;
 
           // stream does not support mark/reset 워닝 방지를 위해 BufferedInputStream으로 래핑
           InputStream bufferedInputStream =
-              inputStream.markSupported() ? inputStream : new BufferedInputStream(inputStream);
+              image.inputStream().markSupported()
+                  ? image.inputStream()
+                  : new BufferedInputStream(image.inputStream());
 
           return upload(
               ociProperties.imageBucketName(),
               objectName,
-              contentType,
-              originalFileName,
+              image.contentType(),
+              image.originalFileName(),
               cdnProperties.imageBaseUrl(),
               request ->
-                  UploadRequest.builder(bufferedInputStream, contentLength)
+                  UploadRequest.builder(bufferedInputStream, image.contentLength())
                       .allowOverwrite(true)
                       .build(request));
         });

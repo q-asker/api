@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizmake.adapter;
+package com.icc.qasker.outbound.gemini;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;

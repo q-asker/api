@@ -1,4 +1,4 @@
-package com.icc.qasker.config.ai;
+package com.icc.qasker.outbound.gemini;
 
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageOptions;
