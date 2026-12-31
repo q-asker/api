@@ -1,10 +1,10 @@
 package com.icc.qasker.outbound.gemini;
 
+import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
 import com.icc.qasker.domain.ai.application.QuizOrchestrationService;
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
+import com.icc.qasker.domain.ai.exception.AiServerCommunicationException;
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.CustomException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -31,10 +31,8 @@ public class AIServerAdapter {
       throw ce;
     }
     if (t instanceof GeminiInfraException) {
-      throw new CustomException(
-          ExceptionMessage.AI_SERVER_COMMUNICATION_ERROR, t.getCause().getMessage(), t);
+      throw new AiServerCommunicationException(t.getCause().getMessage(), t);
     }
-    throw new CustomException(
-        ExceptionMessage.AI_SERVER_COMMUNICATION_ERROR, "AI Server Unknown Error", t);
+    throw new AiServerCommunicationException("AI Server Unknown Error", t);
   }
 }

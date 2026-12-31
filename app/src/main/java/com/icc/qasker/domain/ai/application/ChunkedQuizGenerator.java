@@ -1,20 +1,15 @@
 package com.icc.qasker.domain.ai.application;
 
 import com.icc.qasker.config.properties.QAskerAiProperties;
-import com.icc.qasker.domain.ai.GeminiFileService;
-import com.icc.qasker.domain.ai.QuizConsumer;
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest.Mode;
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest.Selection;
 import com.icc.qasker.domain.ai.application.prompt.PageScopePrompt;
 import com.icc.qasker.domain.ai.application.quality.QualityVerifier;
 import com.icc.qasker.domain.ai.application.regeneration.prompt.RegenerationPrompt;
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
-import com.icc.qasker.domain.ai.dto.QualityVerdict;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Mode;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Selection;
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
-import com.icc.qasker.domain.ai.support.ChunkPlanner;
-import com.icc.qasker.domain.common.error.CustomException;
+import com.icc.qasker.domain.ai.model.AIProblem;
+import com.icc.qasker.domain.ai.model.QualityVerdict;
+import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;

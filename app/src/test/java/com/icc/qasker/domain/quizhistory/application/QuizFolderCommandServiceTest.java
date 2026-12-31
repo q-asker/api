@@ -8,8 +8,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.quizhistory.exception.FolderLimitExceededException;
+import com.icc.qasker.domain.quizhistory.exception.FolderNameInvalidException;
+import com.icc.qasker.domain.quizhistory.exception.FolderNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
@@ -50,9 +52,7 @@ class QuizFolderCommandServiceTest {
     when(quizFolderRepository.countByUserId("u1")).thenReturn(100L);
 
     assertThatThrownBy(() -> service.createFolder("u1", "새폴더"))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getMessage())
-        .isEqualTo(ExceptionMessage.FOLDER_LIMIT_EXCEEDED.getMessage());
+        .isInstanceOf(FolderLimitExceededException.class);
     verify(quizFolderRepository, never()).save(any());
   }
 
@@ -60,15 +60,11 @@ class QuizFolderCommandServiceTest {
   @DisplayName("createFolder: 빈/공백/50자 초과 이름은 FOLDER_NAME_INVALID")
   void createFolder_invalidName_throws() {
     assertThatThrownBy(() -> service.createFolder("u1", "   "))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getMessage())
-        .isEqualTo(ExceptionMessage.FOLDER_NAME_INVALID.getMessage());
+        .isInstanceOf(FolderNameInvalidException.class);
 
     String tooLong = "a".repeat(51);
     assertThatThrownBy(() -> service.createFolder("u1", tooLong))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getMessage())
-        .isEqualTo(ExceptionMessage.FOLDER_NAME_INVALID.getMessage());
+        .isInstanceOf(FolderNameInvalidException.class);
 
     verify(quizFolderRepository, never()).countByUserId(any());
     verify(quizFolderRepository, never()).save(any());
@@ -105,9 +101,7 @@ class QuizFolderCommandServiceTest {
     when(quizFolderRepository.findByIdAndUserId(7L, "u1")).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.renameFolder("u1", 7L, "new"))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getMessage())
-        .isEqualTo(ExceptionMessage.FOLDER_NOT_FOUND.getMessage());
+        .isInstanceOf(FolderNotFoundException.class);
   }
 
   @Test

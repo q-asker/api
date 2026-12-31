@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.ai.application.i18n;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.exception.AiServerResponseException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -13,7 +12,7 @@ public final class GuideLines {
     return switch (language) {
       case "EN" -> base + ENGLISH.content;
       case "KO" -> base;
-      default -> throw new CustomException(ExceptionMessage.AI_SERVER_RESPONSE_ERROR);
+      default -> throw new AiServerResponseException();
     };
   }
 }

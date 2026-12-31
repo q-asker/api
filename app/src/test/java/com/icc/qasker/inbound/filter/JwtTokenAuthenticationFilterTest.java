@@ -7,7 +7,7 @@ import static org.mockito.Mockito.when;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.icc.qasker.config.properties.JwtProperties;
-import com.icc.qasker.domain.auth.component.JwtProvider;
+import com.icc.qasker.domain.auth.application.JwtProvider;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.repository.UserRepository;
 import java.util.Date;

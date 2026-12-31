@@ -1,6 +1,5 @@
 package com.icc.qasker.domain.ai.application;
 
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
 import com.icc.qasker.domain.common.model.QuizType;
 import java.util.EnumMap;
 import java.util.List;

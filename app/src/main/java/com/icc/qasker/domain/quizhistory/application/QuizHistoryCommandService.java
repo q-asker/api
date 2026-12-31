@@ -1,15 +1,16 @@
 package com.icc.qasker.domain.quizhistory.application;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.exception.FolderNotFoundException;
+import com.icc.qasker.domain.quizhistory.exception.QuizHistoryNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.AnswerSheet;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
+import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -34,7 +35,7 @@ public class QuizHistoryCommandService {
       quizHistory =
           quizHistoryRepository
               .findByUserIdAndProblemSetId(userId, problemSetId)
-              .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+              .orElseThrow(() -> new ProblemSetNotFoundException());
     }
     return quizHistory;
   }
@@ -73,7 +74,7 @@ public class QuizHistoryCommandService {
               } catch (DataIntegrityViolationException e) {
                 return quizHistoryRepository
                     .findByUserIdAndProblemSetId(userId, problemSetId)
-                    .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+                    .orElseThrow(() -> new ProblemSetNotFoundException());
               }
             });
   }
@@ -103,7 +104,7 @@ public class QuizHistoryCommandService {
     QuizHistory history =
         quizHistoryRepository
             .findByIdAndUserId(historyId, userId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND));
+            .orElseThrow(() -> new QuizHistoryNotFoundException());
     history.updateTitle(title);
   }
 
@@ -112,14 +113,14 @@ public class QuizHistoryCommandService {
     QuizHistory history =
         quizHistoryRepository
             .findByIdAndUserId(historyId, userId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND));
+            .orElseThrow(() -> new QuizHistoryNotFoundException());
 
     Long targetFolderId = null;
     if (folderId != null) {
       targetFolderId =
           quizFolderRepository
               .findByIdAndUserId(folderId, userId)
-              .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND))
+              .orElseThrow(() -> new FolderNotFoundException())
               .getId();
     }
     history.assignFolder(targetFolderId);

@@ -1,6 +1,6 @@
 package com.icc.qasker.outbound.gemini.response;
 
-import com.icc.qasker.domain.ai.dto.AIProblem;
+import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.common.model.QuizType;
 import java.util.List;
 import java.util.Optional;

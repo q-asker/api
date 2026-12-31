@@ -5,13 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.error.CustomException;
+import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
-import com.icc.qasker.domain.quizset.dto.SelectionDetail;
+import com.icc.qasker.domain.quizset.model.ProblemDetail;
+import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader.GradeOutcome;
+import com.icc.qasker.domain.quizset.model.SelectionDetail;
 import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
 import java.time.Instant;
 import java.util.List;

@@ -7,11 +7,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.ai.application.quality.QualityVerifier;
-import com.icc.qasker.domain.ai.dto.QualityVerdict;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.model.QualityVerdict;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.application.quality.QualityReviewService;
+import com.icc.qasker.domain.quizset.exception.QualityReviewNoTargetException;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemId;
 import com.icc.qasker.domain.quizset.model.ProblemQualityLog;
@@ -59,11 +58,7 @@ class QualityReviewLegacyTest extends JpaIntegrationTestBase {
     flushAndClear();
 
     assertThatThrownBy(() -> service.review(List.of(set.getId())))
-        .isInstanceOf(CustomException.class)
-        .satisfies(
-            e ->
-                assertThat(((CustomException) e).getMessage())
-                    .isEqualTo(ExceptionMessage.QUALITY_REVIEW_NO_TARGET.getMessage()));
+        .isInstanceOf(QualityReviewNoTargetException.class);
   }
 
   @Test

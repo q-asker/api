@@ -8,8 +8,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.document.exception.ConvertFailedException;
+import com.icc.qasker.domain.document.exception.UnsupportedFileTypeException;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.File;
@@ -84,8 +84,7 @@ class ConvertServiceImplTest {
     // When & Then: convertToPdf 호출 시 CustomException이 발생하고,
     // 메시지가 UNSUPPORTED_FILE_TYPE의 메시지와 일치하는지 검증한다
     assertThatThrownBy(() -> convertService.convertToPdf(txtFile))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.UNSUPPORTED_FILE_TYPE.getMessage());
+        .isInstanceOf(UnsupportedFileTypeException.class);
   }
 
   // 보장: PPTX → PDF 변환 파이프라인(convert → to → execute)이 정상 연결되어 사용자가 PPT를 업로드할 수 있다
@@ -167,8 +166,7 @@ class ConvertServiceImplTest {
     // When & Then: 내부 RuntimeException이 CustomException(CONVERT_FAILED)으로 감싸져서 던져지는지 검증한다
     // 클라이언트는 항상 동일한 형태의 에러 응답을 받게 된다
     assertThatThrownBy(() -> convertService.convertToPdf(pptxFile))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.CONVERT_FAILED.getMessage());
+        .isInstanceOf(ConvertFailedException.class);
     // Then: 실패 경로에서 source_type=pptx/result=fail Timer가 1회 기록되었는지 검증한다
     // (리팩터링이 실패 계측을 헬퍼로 통합하므로 회귀 방지 필수)
     assertThat(timerCount("pptx", "fail")).isEqualTo(1);

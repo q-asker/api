@@ -5,10 +5,11 @@ import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
 import com.icc.qasker.config.properties.QAskerAiProperties;
-import com.icc.qasker.domain.ai.GeminiFileService;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.application.GeminiFileService;
+import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import com.icc.qasker.domain.oci.application.FileValidateService;
+import com.icc.qasker.domain.oci.exception.FileUploadFailedException;
 import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -92,7 +93,7 @@ public class GeminiFileServiceImpl implements GeminiFileService {
           objectName,
           Files.size(pdfFile));
     } catch (IOException e) {
-      throw new CustomException(ExceptionMessage.FILE_UPLOAD_FAILED, "GCS PDF 업로드 실패", e);
+      throw new FileUploadFailedException("GCS PDF 업로드 실패", e);
     } finally {
       sample.stop(uploadTimer);
     }
@@ -104,7 +105,7 @@ public class GeminiFileServiceImpl implements GeminiFileService {
     fileValidateService.checkCdnUrlWithThrowing(cdnUrl);
     String prefix = fileBaseUrl + "/";
     if (!cdnUrl.startsWith(prefix)) {
-      throw new CustomException(ExceptionMessage.INVALID_URL_REQUEST, "pdfUrl=" + cdnUrl);
+      throw new InvalidUrlException("pdfUrl=" + cdnUrl);
     }
     String objectName = stripQuery(cdnUrl.substring(prefix.length()));
 
@@ -117,7 +118,7 @@ public class GeminiFileServiceImpl implements GeminiFileService {
     // 객체가 없으면 보관 기한(GCS 수명 주기)이 지나 삭제된 것 — Gemini 호출 전에 확정해 사용자에게 사유를 알린다
     Blob blob = storage.get(BlobId.of(bucketName, objectName));
     if (blob == null) {
-      throw new CustomException(ExceptionMessage.UPLOADED_FILE_DELETED, "pdfUrl=" + cdnUrl);
+      throw new UploadedFileDeletedException("pdfUrl=" + cdnUrl);
     }
 
     return new FileMetadata(

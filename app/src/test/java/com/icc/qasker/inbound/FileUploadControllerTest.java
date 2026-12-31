@@ -13,12 +13,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.icc.qasker.domain.ai.GeminiFileService;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
-import com.icc.qasker.domain.document.ConvertService;
+import com.icc.qasker.domain.ai.application.GeminiFileService;
+import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.document.application.ConvertService;
 import com.icc.qasker.domain.oci.application.FileValidateService;
 import com.icc.qasker.domain.quizmake.application.upload.FileUploadService;
+import com.icc.qasker.domain.quizmake.exception.ExtensionNotExistException;
 import com.icc.qasker.domain.quizmake.usecase.UploadFileUseCase;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.file.Files;
@@ -83,7 +83,7 @@ class FileUploadControllerTest {
   @Test
   @DisplayName("검증에 걸린 파일은 저장하지 않는다")
   void rejectsInvalidFile() {
-    doThrow(new CustomException(ExceptionMessage.EXTENSION_NOT_EXIST))
+    doThrow(new ExtensionNotExistException())
         .when(fileValidateService)
         .validateFileWithThrowing(any(), any(Long.class), any());
 

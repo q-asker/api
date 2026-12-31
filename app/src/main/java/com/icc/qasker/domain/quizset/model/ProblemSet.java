@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.model;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.NotEnoughAccessException;
 import com.icc.qasker.domain.common.model.CreatedAt;
 import com.icc.qasker.domain.common.model.QuizType;
 import jakarta.persistence.CascadeType;
@@ -51,7 +50,7 @@ public class ProblemSet extends CreatedAt {
   // 생성이 FAILED 로 끝난 사유. 그 외 상태와 V22 이전 실패 세트는 null.
   @Enumerated(EnumType.STRING)
   @Column(length = 50)
-  private ExceptionMessage generationErrorCode;
+  private GenerationFailure generationErrorCode;
 
   @Enumerated(EnumType.STRING)
   private QuizType quizType;
@@ -97,7 +96,7 @@ public class ProblemSet extends CreatedAt {
   }
 
   /** 생성을 실패로 마감하고 사용자에게 전할 사유를 남긴다. */
-  public void failGeneration(ExceptionMessage reason) {
+  public void failGeneration(GenerationFailure reason) {
     this.generationStatus = GenerationStatus.FAILED;
     this.generationErrorCode = reason;
   }
@@ -114,7 +113,7 @@ public class ProblemSet extends CreatedAt {
   /** 소유자만 제목을 바꿀 수 있다. 소유자가 없는 세트는 아무도 바꾸지 못한다. */
   public void changeTitle(String userId, String title) {
     if (this.userId == null || !this.userId.equals(userId)) {
-      throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
+      throw new NotEnoughAccessException();
     }
     this.title = title;
   }

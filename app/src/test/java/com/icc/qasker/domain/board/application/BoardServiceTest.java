@@ -8,15 +8,17 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.auth.application.UserService;
 import com.icc.qasker.domain.auth.model.User;
-import com.icc.qasker.domain.board.dto.BoardCategory;
+import com.icc.qasker.domain.board.exception.AlreadyAnsweredException;
+import com.icc.qasker.domain.board.exception.PostNotFoundException;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.model.Reply;
 import com.icc.qasker.domain.board.repository.BoardRepository;
 import com.icc.qasker.domain.board.usecase.GetPostUseCase;
 import com.icc.qasker.domain.board.usecase.GetPostsUseCase;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.NotEnoughAccessException;
+import com.icc.qasker.domain.common.exception.UnauthorizedException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -249,8 +251,7 @@ class BoardServiceTest {
               () ->
                   new GetPostUseCase(boardService, userService)
                       .invoke(new GetPostUseCase.Input(999L, "user1")))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.POST_NOT_FOUND.getMessage());
+          .isInstanceOf(PostNotFoundException.class);
     }
   }
 
@@ -262,8 +263,7 @@ class BoardServiceTest {
     @DisplayName("userId=null → UNAUTHORIZED 예외")
     void nullUserId_unauthorized() {
       assertThatThrownBy(() -> boardService.createPost("제목", "내용", null))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.UNAUTHORIZED.getMessage());
+          .isInstanceOf(UnauthorizedException.class);
     }
 
     @Test
@@ -283,8 +283,7 @@ class BoardServiceTest {
     @DisplayName("userId=null → UNAUTHORIZED 예외")
     void nullUserId_unauthorized() {
       assertThatThrownBy(() -> boardService.updatePost(1L, "수정제목", "수정내용", null))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.UNAUTHORIZED.getMessage());
+          .isInstanceOf(UnauthorizedException.class);
     }
 
     @Test
@@ -293,8 +292,7 @@ class BoardServiceTest {
       when(boardRepository.findById(2L)).thenReturn(Optional.of(updateLogBoard("admin1")));
 
       assertThatThrownBy(() -> boardService.updatePost(2L, "수정제목", "수정내용", "admin1"))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+          .isInstanceOf(NotEnoughAccessException.class);
     }
 
     @Test
@@ -305,8 +303,7 @@ class BoardServiceTest {
       when(boardRepository.findById(1L)).thenReturn(Optional.of(board));
 
       assertThatThrownBy(() -> boardService.updatePost(1L, "수정제목", "수정내용", "user1"))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.ALREADY_ANSWERED.getMessage());
+          .isInstanceOf(AlreadyAnsweredException.class);
     }
 
     @Test
@@ -315,8 +312,7 @@ class BoardServiceTest {
       when(boardRepository.findById(1L)).thenReturn(Optional.of(inquiryBoard("user1")));
 
       assertThatThrownBy(() -> boardService.updatePost(1L, "수정제목", "수정내용", "other-user"))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+          .isInstanceOf(NotEnoughAccessException.class);
     }
 
     @Test
@@ -340,8 +336,7 @@ class BoardServiceTest {
     @DisplayName("userId=null → UNAUTHORIZED 예외")
     void nullUserId_unauthorized() {
       assertThatThrownBy(() -> boardService.deletePost(1L, null))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.UNAUTHORIZED.getMessage());
+          .isInstanceOf(UnauthorizedException.class);
     }
 
     @Test
@@ -350,8 +345,7 @@ class BoardServiceTest {
       when(boardRepository.findById(2L)).thenReturn(Optional.of(updateLogBoard("admin1")));
 
       assertThatThrownBy(() -> boardService.deletePost(2L, "admin1"))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+          .isInstanceOf(NotEnoughAccessException.class);
     }
 
     @Test
@@ -362,8 +356,7 @@ class BoardServiceTest {
       when(boardRepository.findById(1L)).thenReturn(Optional.of(board));
 
       assertThatThrownBy(() -> boardService.deletePost(1L, "user1"))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.ALREADY_ANSWERED.getMessage());
+          .isInstanceOf(AlreadyAnsweredException.class);
     }
 
     @Test
@@ -372,8 +365,7 @@ class BoardServiceTest {
       when(boardRepository.findById(1L)).thenReturn(Optional.of(inquiryBoard("user1")));
 
       assertThatThrownBy(() -> boardService.deletePost(1L, "other-user"))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+          .isInstanceOf(NotEnoughAccessException.class);
     }
 
     @Test

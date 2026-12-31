@@ -3,8 +3,7 @@ package com.icc.qasker.domain.quizset.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.NotEnoughAccessException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -27,8 +26,7 @@ class ProblemSetTest {
       ProblemSet problemSet = ProblemSet.builder().userId(owner).title("이전").build();
 
       assertThatThrownBy(() -> problemSet.changeTitle("u2", "새 제목"))
-          .isInstanceOf(CustomException.class)
-          .hasMessage(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+          .isInstanceOf(NotEnoughAccessException.class);
       assertThat(problemSet.getTitle()).isEqualTo("이전");
     }
   }

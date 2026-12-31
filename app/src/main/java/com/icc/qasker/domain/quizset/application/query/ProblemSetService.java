@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.application.query;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import lombok.AllArgsConstructor;
@@ -18,7 +17,7 @@ public class ProblemSetService {
   public ProblemSet getProblemSet(long problemSetId) {
     return problemSetRepository
         .findById(problemSetId)
-        .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+        .orElseThrow(() -> new ProblemSetNotFoundException());
   }
 
   /** 소유자 확인 후 제목을 바꾸고 바뀐 세트를 돌려준다. */

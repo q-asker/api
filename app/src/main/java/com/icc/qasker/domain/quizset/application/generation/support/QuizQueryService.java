@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.application.generation.support;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
@@ -22,7 +21,7 @@ public class QuizQueryService {
   public ProblemSet getProblemSetBySessionId(String sessionId) {
     return problemSetRepository
         .findFirstBySessionIdOrderByCreatedAtDesc(sessionId)
-        .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+        .orElseThrow(() -> new ProblemSetNotFoundException());
   }
 
   /** {@code lastNumber}보다 뒤에 저장된 문항을 번호 순으로 읽는다. */

@@ -5,13 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressReader;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressStore;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizQueryService;
+import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
@@ -88,11 +88,11 @@ class GetGenerationProgressUseCaseTest {
   void returns_failure_reason() {
     ProblemSet set = givenSet(GenerationStatus.FAILED, QuizType.OX);
     assertThat(useCase.invoke(new GetGenerationProgressUseCase.Input("sess", 0)).errorMessage())
-        .isEqualTo(ExceptionMessage.AI_GENERATION_FAILED.getMessage());
+        .isEqualTo(GenerationFailure.AI_GENERATION_FAILED.getMessage());
 
-    set.failGeneration(ExceptionMessage.UPLOADED_FILE_DELETED);
+    set.failGeneration(GenerationFailure.UPLOADED_FILE_DELETED);
     assertThat(useCase.invoke(new GetGenerationProgressUseCase.Input("sess", 0)).errorMessage())
-        .isEqualTo(ExceptionMessage.UPLOADED_FILE_DELETED.getMessage());
+        .isEqualTo(GenerationFailure.UPLOADED_FILE_DELETED.getMessage());
   }
 
   @Test

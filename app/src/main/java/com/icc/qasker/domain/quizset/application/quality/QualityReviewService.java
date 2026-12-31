@@ -1,12 +1,13 @@
 package com.icc.qasker.domain.quizset.application.quality;
 
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest;
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest.Mode;
 import com.icc.qasker.domain.ai.application.quality.QualityVerifier;
-import com.icc.qasker.domain.ai.dto.QualityVerdict;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Mode;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.model.QualityVerdict;
+import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.ServerErrorException;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizset.exception.QualityReviewNoTargetException;
 import com.icc.qasker.domain.quizset.model.ProblemQualityLog;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.model.QualityReviewResult;
@@ -100,7 +101,7 @@ public class QualityReviewService {
     List<ProblemQualityLog> targets =
         qualityLogRepository.findWithPass2ByProblemSetIdIn(problemSetIds);
     if (targets.isEmpty()) {
-      throw new CustomException(ExceptionMessage.QUALITY_REVIEW_NO_TARGET);
+      throw new QualityReviewNoTargetException();
     }
     Map<Long, ProblemSet> setById =
         problemSetRepository.findAllById(problemSetIds).stream()
@@ -132,9 +133,9 @@ public class QualityReviewService {
           out.add(f.get());
         } catch (InterruptedException e) {
           Thread.currentThread().interrupt();
-          throw new CustomException(ExceptionMessage.DEFAULT_ERROR);
+          throw new ServerErrorException();
         } catch (ExecutionException e) {
-          throw new CustomException(ExceptionMessage.DEFAULT_ERROR);
+          throw new ServerErrorException();
         }
       }
       return out;
@@ -220,7 +221,7 @@ public class QualityReviewService {
       }
       return new QuestionSnapshot(stem, selections, appliedInstruction);
     } catch (JacksonException e) {
-      throw new CustomException(ExceptionMessage.DEFAULT_ERROR);
+      throw new ServerErrorException();
     }
   }
 

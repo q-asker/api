@@ -1,9 +1,9 @@
 package com.icc.qasker.outbound.gemini;
 
+import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
 import com.icc.qasker.domain.ai.application.QuizOrchestrationService;
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.AISelection;
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
+import com.icc.qasker.domain.ai.model.AIProblem;
+import com.icc.qasker.domain.ai.model.AISelection;
 import com.icc.qasker.domain.common.model.QuizType;
 import java.util.ArrayList;
 import java.util.List;

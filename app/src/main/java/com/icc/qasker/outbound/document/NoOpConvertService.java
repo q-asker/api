@@ -1,6 +1,6 @@
 package com.icc.qasker.outbound.document;
 
-import com.icc.qasker.domain.document.ConvertService;
+import com.icc.qasker.domain.document.application.ConvertService;
 import java.nio.file.Path;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

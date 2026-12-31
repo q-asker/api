@@ -2,8 +2,8 @@ package com.icc.qasker.config.security;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
-import com.icc.qasker.domain.auth.component.JwtProvider;
-import com.icc.qasker.domain.auth.oauth.PrincipalOAuth2UserService;
+import com.icc.qasker.domain.auth.application.JwtProvider;
+import com.icc.qasker.domain.auth.application.PrincipalOAuth2UserService;
 import com.icc.qasker.domain.auth.repository.UserRepository;
 import com.icc.qasker.inbound.filter.JwtTokenAuthenticationFilter;
 import com.icc.qasker.inbound.filter.RateLimitFilter;

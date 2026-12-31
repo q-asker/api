@@ -1,11 +1,10 @@
 package com.icc.qasker.domain.board.application;
 
-import com.icc.qasker.domain.board.dto.BoardCategory;
+import com.icc.qasker.domain.board.exception.PostNotFoundException;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.repository.BoardRepository;
 import com.icc.qasker.domain.board.repository.ReplyRepository;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,20 +33,14 @@ public class BoardAdminService {
   /** 게시글에 관리자 답변(댓글)을 단다. */
   @Transactional
   public void reply(Long boardId, String adminUserId, String content) {
-    Board board =
-        boardRepository
-            .findById(boardId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.POST_NOT_FOUND));
+    Board board = boardRepository.findById(boardId).orElseThrow(() -> new PostNotFoundException());
     replyRepository.save(board.answerBy(adminUserId, content));
   }
 
   /** 업데이트 로그 게시글을 수정한다. */
   @Transactional
   public void updateUpdateLog(Long boardId, String title, String content, String adminUserId) {
-    Board board =
-        boardRepository
-            .findById(boardId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.POST_NOT_FOUND));
+    Board board = boardRepository.findById(boardId).orElseThrow(() -> new PostNotFoundException());
     board.ensureUpdateLog();
     board.update(title, content);
   }

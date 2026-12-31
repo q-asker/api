@@ -3,7 +3,7 @@ package com.icc.qasker.domain.quizset.model;
 import static jakarta.persistence.FetchType.LAZY;
 
 import com.icc.qasker.domain.common.model.CreatedAt;
-import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.model.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;

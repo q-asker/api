@@ -1,7 +1,6 @@
 package com.icc.qasker.util;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hashids.Hashids;
@@ -21,7 +20,7 @@ public class HashUtil {
   public long decode(String hashId) {
     long[] decoded = hashids.decode(hashId);
     if (decoded.length == 0) {
-      throw new CustomException(ExceptionMessage.INVALID_URL_REQUEST);
+      throw new InvalidUrlException();
     }
     if (decoded.length > 1) {
       log.error("[해시 디코딩 이상] 중복된 ID 발견 hashId={}", hashId);

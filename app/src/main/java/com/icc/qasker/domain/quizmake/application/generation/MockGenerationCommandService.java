@@ -2,9 +2,8 @@ package com.icc.qasker.domain.quizmake.application.generation;
 
 import static com.icc.qasker.domain.quizset.model.GenerationStatus.COMPLETED;
 
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
+import com.icc.qasker.domain.quizmake.exception.DuplicatedGenerationException;
 import com.icc.qasker.domain.quizset.application.QualityLogService;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
 import com.icc.qasker.outbound.gemini.AIServerAdapter;
@@ -68,7 +67,7 @@ public class MockGenerationCommandService extends GenerationCommandService {
                   command.language().name())
               .getId();
     } catch (DataIntegrityViolationException e) {
-      throw new CustomException(ExceptionMessage.AI_DUPLICATED_GENERATION);
+      throw new DuplicatedGenerationException();
     }
 
     progressStore.start(command.sessionId(), problemSetId);

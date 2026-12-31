@@ -1,6 +1,6 @@
 package com.icc.qasker.outbound.gemini;
 
-import com.icc.qasker.domain.ai.dto.AIProblem;
+import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.outbound.gemini.request.GeminiChatRequest;
 import com.icc.qasker.outbound.gemini.request.GeminiQuizRequest;
 import com.icc.qasker.outbound.gemini.response.GeminiChatResponse;

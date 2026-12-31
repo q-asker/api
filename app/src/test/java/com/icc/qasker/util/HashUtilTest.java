@@ -3,7 +3,7 @@ package com.icc.qasker.util;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.icc.qasker.domain.common.error.CustomException;
+import com.icc.qasker.domain.common.exception.CustomException;
 import org.hashids.Hashids;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

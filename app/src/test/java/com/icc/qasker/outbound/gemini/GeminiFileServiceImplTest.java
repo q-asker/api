@@ -13,8 +13,8 @@ import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
 import com.icc.qasker.config.properties.QAskerAiProperties;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import com.icc.qasker.domain.oci.application.FileValidateService;
 import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -78,16 +78,12 @@ class GeminiFileServiceImplTest {
     when(storage.get(BlobId.of(BUCKET, "gone.pdf"))).thenReturn(null);
 
     assertThatThrownBy(() -> service.resolvePdf(BASE + "/gone.pdf"))
-        .isInstanceOfSatisfying(
-            CustomException.class,
-            e -> assertThat(e.getCode()).isEqualTo(ExceptionMessage.UPLOADED_FILE_DELETED.name()));
+        .isInstanceOf(UploadedFileDeletedException.class);
   }
 
   @Test
   void resolvePdfRejectsNonFileCdnUrl() {
     assertThatThrownBy(() -> service.resolvePdf("https://images.q-asker.com/images/a.png"))
-        .isInstanceOfSatisfying(
-            CustomException.class,
-            e -> assertThat(e.getCode()).isEqualTo(ExceptionMessage.INVALID_URL_REQUEST.name()));
+        .isInstanceOf(InvalidUrlException.class);
   }
 }

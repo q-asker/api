@@ -1,9 +1,8 @@
 package com.icc.qasker.domain.quizmake.application.generation;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.Language;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizmake.exception.QuizCountNotAllowedException;
 import java.util.List;
 import java.util.Set;
 
@@ -25,8 +24,7 @@ public record GenerateQuizCommand(
     Set<Integer> allowed =
         quizType == QuizType.ESSAY ? ESSAY_ALLOWED_COUNTS : DEFAULT_ALLOWED_COUNTS;
     if (!allowed.contains(quizCount)) {
-      throw new CustomException(
-          ExceptionMessage.QUIZ_COUNT_NOT_ALLOWED,
+      throw new QuizCountNotAllowedException(
           "퀴즈 생성 요청 quizType=" + quizType + " quizCount=" + quizCount);
     }
 

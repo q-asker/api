@@ -1,7 +1,8 @@
 package com.icc.qasker.config.security;
 
-import com.icc.qasker.domain.common.error.CustomErrorResponse;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.CustomErrorResponse;
+import com.icc.qasker.domain.common.exception.NotEnoughAccessException;
+import com.icc.qasker.domain.common.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
@@ -16,15 +17,11 @@ public class SecurityErrorResponder {
   private final ObjectMapper objectMapper;
 
   public void writeUnauthorized(HttpServletResponse response) throws IOException {
-    write(
-        response, HttpServletResponse.SC_UNAUTHORIZED, ExceptionMessage.UNAUTHORIZED.getMessage());
+    write(response, HttpServletResponse.SC_UNAUTHORIZED, UnauthorizedException.MESSAGE);
   }
 
   public void writeForbidden(HttpServletResponse response) throws IOException {
-    write(
-        response,
-        HttpServletResponse.SC_FORBIDDEN,
-        ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+    write(response, HttpServletResponse.SC_FORBIDDEN, NotEnoughAccessException.MESSAGE);
   }
 
   private void write(HttpServletResponse response, int status, String message) throws IOException {

@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound;
 
-import com.icc.qasker.domain.board.dto.BoardCategory;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.usecase.CreatePostUseCase;
 import com.icc.qasker.domain.board.usecase.DeletePostUseCase;
 import com.icc.qasker.domain.board.usecase.GetPostUseCase;

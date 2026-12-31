@@ -1,12 +1,12 @@
 package com.icc.qasker.domain.board.application;
 
 import com.icc.qasker.domain.auth.application.UserService;
-import com.icc.qasker.domain.board.dto.BoardCategory;
+import com.icc.qasker.domain.board.exception.PostNotFoundException;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.repository.BoardRepository;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,9 +33,7 @@ public class BoardService {
   @Transactional
   public Board getPost(Long boardId) {
     Board board =
-        boardRepository
-            .findByIdWithReplies(boardId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.POST_NOT_FOUND));
+        boardRepository.findByIdWithReplies(boardId).orElseThrow(() -> new PostNotFoundException());
     board.incrementViewCount();
     return board;
   }
@@ -51,10 +49,7 @@ public class BoardService {
   @Transactional
   public void updatePost(Long boardId, String title, String content, String userId) {
     requireUserId(userId);
-    Board board =
-        boardRepository
-            .findById(boardId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.POST_NOT_FOUND));
+    Board board = boardRepository.findById(boardId).orElseThrow(() -> new PostNotFoundException());
     board.ensureModifiableBy(userId);
     board.update(title, content);
   }
@@ -62,17 +57,14 @@ public class BoardService {
   @Transactional
   public void deletePost(Long boardId, String userId) {
     requireUserId(userId);
-    Board board =
-        boardRepository
-            .findById(boardId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.POST_NOT_FOUND));
+    Board board = boardRepository.findById(boardId).orElseThrow(() -> new PostNotFoundException());
     board.ensureModifiableBy(userId);
     board.changeStatus(BoardStatus.DELETED);
   }
 
   private void requireUserId(String userId) {
     if (userId == null) {
-      throw new CustomException(ExceptionMessage.UNAUTHORIZED);
+      throw new UnauthorizedException();
     }
   }
 }

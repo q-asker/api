@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.exception.FolderNotFoundException;
+import com.icc.qasker.domain.quizhistory.exception.QuizHistoryNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
@@ -16,9 +16,9 @@ import com.icc.qasker.domain.quizhistory.model.QuizHistory.QuizHistoryStatus;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
-import com.icc.qasker.domain.quizset.dto.SelectionDetail;
+import com.icc.qasker.domain.quizset.model.ProblemDetail;
+import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.model.SelectionDetail;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -73,9 +73,7 @@ class QuizHistoryCommandServiceTest {
     when(quizHistoryRepository.findByIdAndUserId(1L, "u1")).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.assignFolder("u1", 1L, 5L))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getMessage())
-        .isEqualTo(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND.getMessage());
+        .isInstanceOf(QuizHistoryNotFoundException.class);
   }
 
   @Test
@@ -86,9 +84,7 @@ class QuizHistoryCommandServiceTest {
     when(quizFolderRepository.findByIdAndUserId(5L, "u1")).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.assignFolder("u1", 1L, 5L))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getMessage())
-        .isEqualTo(ExceptionMessage.FOLDER_NOT_FOUND.getMessage());
+        .isInstanceOf(FolderNotFoundException.class);
   }
 
   @Test

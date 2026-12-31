@@ -2,7 +2,7 @@ package com.icc.qasker.outbound.oci;
 
 import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.config.properties.OciObjectStorageProperties;
-import com.icc.qasker.domain.oci.ObjectStorageService;
+import com.icc.qasker.domain.oci.application.ObjectStorageService;
 import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
 import com.oracle.bmc.objectstorage.requests.PutObjectRequest;
 import com.oracle.bmc.objectstorage.transfer.UploadManager;

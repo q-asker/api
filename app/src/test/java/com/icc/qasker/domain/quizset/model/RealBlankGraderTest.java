@@ -2,7 +2,6 @@ package com.icc.qasker.domain.quizset.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.icc.qasker.domain.quizset.dto.SelectionDetail;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

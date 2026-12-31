@@ -2,8 +2,8 @@ package com.icc.qasker.domain.board.application.mock;
 
 import com.icc.qasker.domain.auth.application.UserService;
 import com.icc.qasker.domain.board.application.BoardService;
-import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.repository.BoardRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;

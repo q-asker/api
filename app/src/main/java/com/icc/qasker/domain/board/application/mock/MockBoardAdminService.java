@@ -1,8 +1,8 @@
 package com.icc.qasker.domain.board.application.mock;
 
 import com.icc.qasker.domain.board.application.BoardAdminService;
-import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.model.Reply;
 import com.icc.qasker.domain.board.repository.BoardRepository;
 import com.icc.qasker.domain.board.repository.ReplyRepository;

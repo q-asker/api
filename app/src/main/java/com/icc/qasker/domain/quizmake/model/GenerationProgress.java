@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.quizmake.model;
 
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import java.util.List;
 import java.util.stream.Stream;
@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 public record GenerationProgress(
     Long problemSetId,
     GenerationStatus status,
-    ExceptionMessage errorCode,
+    GenerationFailure errorCode,
     List<GeneratedProblem> problems) {
 
   public static GenerationProgress started(Long problemSetId) {
@@ -32,7 +32,7 @@ public record GenerationProgress(
     return new GenerationProgress(problemSetId, GenerationStatus.COMPLETED, null, problems);
   }
 
-  public GenerationProgress failed(ExceptionMessage reason) {
+  public GenerationProgress failed(GenerationFailure reason) {
     return new GenerationProgress(problemSetId, GenerationStatus.FAILED, reason, problems);
   }
 
@@ -45,7 +45,7 @@ public record GenerationProgress(
     if (status != GenerationStatus.FAILED) {
       return null;
     }
-    return (errorCode == null ? ExceptionMessage.AI_GENERATION_FAILED : errorCode).getMessage();
+    return (errorCode == null ? GenerationFailure.AI_GENERATION_FAILED : errorCode).getMessage();
   }
 
   public record GeneratedProblem(

@@ -1,7 +1,6 @@
 package com.icc.qasker.inbound.filter;
 
-import com.icc.qasker.domain.common.error.CustomErrorResponse;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.CustomErrorResponse;
 import com.icc.qasker.inbound.ratelimit.RateLimitTier;
 import io.github.bucket4j.ConsumptionProbe;
 import jakarta.servlet.http.HttpServletResponse;
@@ -42,7 +41,6 @@ public class RateLimitResponseWriter {
     response.setHeader(HEADER_RETRY_AFTER, String.valueOf(retryAfter));
     addRateLimitHeaders(response, tier, probe);
     objectMapper.writeValue(
-        response.getWriter(),
-        new CustomErrorResponse(ExceptionMessage.RATE_LIMIT_EXCEEDED.getMessage()));
+        response.getWriter(), new CustomErrorResponse("요청이 너무 많습니다. 잠시 후 다시 시도해주세요."));
   }
 }

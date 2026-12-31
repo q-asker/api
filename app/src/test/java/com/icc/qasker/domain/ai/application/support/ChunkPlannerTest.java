@@ -2,7 +2,7 @@ package com.icc.qasker.domain.ai.application.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.icc.qasker.domain.ai.support.ChunkPlanner;
+import com.icc.qasker.domain.ai.application.ChunkPlanner;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

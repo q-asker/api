@@ -2,8 +2,8 @@ package com.icc.qasker.domain.board.usecase;
 
 import com.icc.qasker.domain.auth.application.UserService;
 import com.icc.qasker.domain.board.application.BoardService;
-import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.model.Reply;
 import java.time.Instant;
 import java.util.List;

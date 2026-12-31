@@ -4,8 +4,7 @@ import com.icc.qasker.domain.board.usecase.CreateUpdateLogUseCase;
 import com.icc.qasker.domain.board.usecase.ReplyUseCase;
 import com.icc.qasker.domain.board.usecase.UpdateUpdateLogUseCase;
 import com.icc.qasker.domain.board.usecase.UploadImageUseCase;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.oci.exception.FileUploadFailedException;
 import com.icc.qasker.domain.quizset.usecase.GetQualityReviewResultUseCase;
 import com.icc.qasker.domain.quizset.usecase.RequestExplanationReviewUseCase;
 import com.icc.qasker.domain.quizset.usecase.RequestQualityReviewBulkUseCase;
@@ -117,7 +116,7 @@ public class AdminController {
                   file.getOriginalFilename()));
       return ResponseEntity.ok(Map.of("url", output.imageUrl()));
     } catch (IOException e) {
-      throw new CustomException(ExceptionMessage.FILE_UPLOAD_FAILED);
+      throw new FileUploadFailedException();
     }
   }
 }

@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.board.repository;
 
-import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

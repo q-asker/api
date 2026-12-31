@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.auth.usecase;
 
-import com.icc.qasker.domain.auth.component.JwtProvider;
+import com.icc.qasker.domain.auth.application.JwtProvider;
 import com.icc.qasker.domain.auth.repository.UserRepository;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;

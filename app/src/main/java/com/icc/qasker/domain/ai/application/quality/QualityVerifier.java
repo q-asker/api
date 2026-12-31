@@ -1,11 +1,11 @@
 package com.icc.qasker.domain.ai.application.quality;
 
 import com.icc.qasker.config.properties.QualityProperties;
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest;
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest.Mode;
 import com.icc.qasker.domain.ai.application.quality.prompt.QualityGuideLine;
 import com.icc.qasker.domain.ai.application.quality.prompt.QualityRequestPrompt;
-import com.icc.qasker.domain.ai.dto.QualityVerdict;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Mode;
+import com.icc.qasker.domain.ai.model.QualityVerdict;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;

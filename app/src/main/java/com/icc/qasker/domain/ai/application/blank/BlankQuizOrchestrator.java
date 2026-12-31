@@ -1,13 +1,13 @@
 package com.icc.qasker.domain.ai.application.blank;
 
 import com.icc.qasker.domain.ai.application.ChunkedQuizGenerator;
+import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
 import com.icc.qasker.domain.ai.application.QuizTypeOrchestrator;
 import com.icc.qasker.domain.ai.application.QuizTypeSpec;
 import com.icc.qasker.domain.ai.application.blank.prompt.BlankGuideLine;
 import com.icc.qasker.domain.ai.application.blank.prompt.BlankRequestPrompt;
 import com.icc.qasker.domain.ai.application.i18n.GuideLines;
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
+import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.common.model.QuizType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

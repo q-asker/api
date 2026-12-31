@@ -16,18 +16,20 @@ import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.AISelection;
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
+import com.icc.qasker.domain.ai.exception.AiServerCommunicationException;
+import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
+import com.icc.qasker.domain.ai.model.AIProblem;
+import com.icc.qasker.domain.ai.model.AISelection;
 import com.icc.qasker.domain.common.model.Language;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
-import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
+import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
+import com.icc.qasker.domain.quizset.model.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import com.icc.qasker.outbound.gemini.AIServerAdapter;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -130,7 +132,8 @@ class GenerationCommandServiceTest {
 
     service.triggerGeneration("user-1", request);
 
-    verify(quizCommandService, timeout(2000)).markFailed(1L, ExceptionMessage.AI_GENERATION_FAILED);
+    verify(quizCommandService, timeout(2000))
+        .markFailed(1L, GenerationFailure.AI_GENERATION_FAILED);
     verify(resultRecorder, timeout(2000)).recordError(eq(1L), eq(QuizType.MULTIPLE), any());
   }
 
@@ -168,21 +171,22 @@ class GenerationCommandServiceTest {
 
     service.triggerGeneration("user-1", request);
 
-    verify(quizCommandService, timeout(2000)).markFailed(1L, ExceptionMessage.AI_GENERATION_FAILED);
+    verify(quizCommandService, timeout(2000))
+        .markFailed(1L, GenerationFailure.AI_GENERATION_FAILED);
     verify(resultRecorder, timeout(2000)).recordError(eq(1L), eq(QuizType.MULTIPLE), any());
   }
 
   @Test
   @DisplayName("finalize: 업로드 원본이 삭제됐으면 그 사유를 세트에 남긴다")
   void finalize_records_deleted_source_file() {
-    doThrow(new CustomException(ExceptionMessage.UPLOADED_FILE_DELETED, "pdfUrl=x"))
+    doThrow(new UploadedFileDeletedException("pdfUrl=x"))
         .when(aiServerAdapter)
         .streamRequest(any());
 
     service.triggerGeneration("user-1", request(QuizType.MULTIPLE));
 
     verify(quizCommandService, timeout(2000))
-        .markFailed(1L, ExceptionMessage.UPLOADED_FILE_DELETED);
+        .markFailed(1L, GenerationFailure.UPLOADED_FILE_DELETED);
   }
 
   @Test
@@ -192,14 +196,14 @@ class GenerationCommandServiceTest {
     breaker.transitionToOpenState();
     CallNotPermittedException open =
         CallNotPermittedException.createCallNotPermittedException(breaker);
-    doThrow(new CustomException(ExceptionMessage.AI_SERVER_COMMUNICATION_ERROR, "open", open))
+    doThrow(new AiServerCommunicationException("open", open))
         .when(aiServerAdapter)
         .streamRequest(any());
 
     service.triggerGeneration("user-1", request(QuizType.MULTIPLE));
 
     verify(quizCommandService, timeout(2000))
-        .markFailed(1L, ExceptionMessage.AI_SERVER_COMMUNICATION_ERROR);
+        .markFailed(1L, GenerationFailure.AI_SERVER_COMMUNICATION_ERROR);
   }
 
   @Test
@@ -260,14 +264,14 @@ class GenerationCommandServiceTest {
 
     verify(resultRecorder, timeout(2000)).recordError(eq(1L), eq(QuizType.MULTIPLE), any());
     assertThat(progressStore.find(request.sessionId()).orElseThrow().errorMessage())
-        .isEqualTo(ExceptionMessage.AI_GENERATION_FAILED.getMessage());
+        .isEqualTo(GenerationFailure.AI_GENERATION_FAILED.getMessage());
   }
 
   @Test
   @DisplayName("진행 상황: 마감 저장에 실패하면 메모리에서 비워 생성 중으로 남지 않는다")
   void discards_progress_when_finalize_fails() {
     GenerateQuizCommand request = request(QuizType.MULTIPLE);
-    doThrow(new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND))
+    doThrow(new ProblemSetNotFoundException())
         .when(quizCommandService)
         .markFailed(anyLong(), any());
 

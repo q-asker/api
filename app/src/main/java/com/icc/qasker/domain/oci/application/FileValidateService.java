@@ -1,8 +1,11 @@
 package com.icc.qasker.domain.oci.application;
 
 import com.icc.qasker.config.properties.FileValidationProperties;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
+import com.icc.qasker.domain.oci.exception.ExtensionInvalidException;
+import com.icc.qasker.domain.oci.exception.FileNameNotExistException;
+import com.icc.qasker.domain.oci.exception.FileNameTooLongException;
+import com.icc.qasker.domain.oci.exception.OutOfFileSizeException;
 import com.icc.qasker.outbound.cdn.CdnUrlMatcher;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +19,7 @@ public class FileValidateService {
 
   public void checkCdnUrlWithThrowing(String url) {
     if (!cdnUrlMatcher.matches(url)) {
-      throw new CustomException(ExceptionMessage.INVALID_URL_REQUEST);
+      throw new InvalidUrlException();
     }
   }
 
@@ -25,16 +28,16 @@ public class FileValidateService {
     String allowedExtensions = fileValidationProperties.allowedExtensions();
 
     if (fileSize > fileValidationProperties.maxFileSize()) {
-      throw new CustomException(ExceptionMessage.OUT_OF_FILE_SIZE);
+      throw new OutOfFileSizeException();
     }
     if (fileName == null) {
-      throw new CustomException(ExceptionMessage.FILE_NAME_NOT_EXIST);
+      throw new FileNameNotExistException();
     }
     if (fileName.length() > maxFileNameLength) {
-      throw new CustomException(ExceptionMessage.FILE_NAME_TOO_LONG);
+      throw new FileNameTooLongException();
     }
     if (contentType == null || !allowedExtensions.contains(contentType)) {
-      throw new CustomException(ExceptionMessage.EXTENSION_INVALID);
+      throw new ExtensionInvalidException();
     }
   }
 }

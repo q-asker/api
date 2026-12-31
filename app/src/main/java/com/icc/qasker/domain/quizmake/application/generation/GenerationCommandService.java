@@ -2,12 +2,12 @@ package com.icc.qasker.domain.quizmake.application.generation;
 
 import static com.icc.qasker.domain.quizset.model.GenerationStatus.COMPLETED;
 
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
+import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.application.QualityLogService;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
+import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.outbound.gemini.AIServerAdapter;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.Map;
@@ -106,20 +106,19 @@ public class GenerationCommandService {
     try {
       aiServerAdapter.streamRequest(requestToAI);
     } catch (Exception e) {
-      if (e instanceof CustomException ce
-          && ExceptionMessage.UPLOADED_FILE_DELETED.name().equals(ce.getCode())) {
+      if (e instanceof UploadedFileDeletedException ce) {
         // 보관 기한이 지나 원본이 삭제된 것 — 장애가 아니라 사용자에게 재업로드를 안내할 일이다
         log.warn("[AI 생성 실패] 업로드 원본 삭제 sessionId={}, {}", sessionId, ce.getContext());
         finalizeError(
-            sessionId, problemSetId, command.quizType(), ExceptionMessage.UPLOADED_FILE_DELETED);
+            sessionId, problemSetId, command.quizType(), GenerationFailure.UPLOADED_FILE_DELETED);
         return;
       }
       log.error("[AI 생성 실패] 퀴즈 생성 중 오류 발생 sessionId={}", sessionId, e);
       // 서킷이 열려 호출조차 못 한 것은 생성 실패가 아니라 AI 서버 장애로 안내한다
-      ExceptionMessage reason =
+      GenerationFailure reason =
           e.getCause() instanceof CallNotPermittedException
-              ? ExceptionMessage.AI_SERVER_COMMUNICATION_ERROR
-              : ExceptionMessage.AI_GENERATION_FAILED;
+              ? GenerationFailure.AI_SERVER_COMMUNICATION_ERROR
+              : GenerationFailure.AI_GENERATION_FAILED;
       finalizeError(sessionId, problemSetId, command.quizType(), reason);
       return;
     }
@@ -140,7 +139,7 @@ public class GenerationCommandService {
 
     if (generatedCount == 0) {
       finalizeError(
-          sessionId, problemSetId, command.quizType(), ExceptionMessage.AI_GENERATION_FAILED);
+          sessionId, problemSetId, command.quizType(), GenerationFailure.AI_GENERATION_FAILED);
     } else if (generatedCount == quizCount) {
       finalizeSuccess(sessionId, problemSetId, command.quizType(), generatedCount, ttfqMs, ttlqMs);
     } else {
@@ -176,7 +175,7 @@ public class GenerationCommandService {
   }
 
   private void finalizeError(
-      String sessionId, Long problemSetId, QuizType quizType, ExceptionMessage reason) {
+      String sessionId, Long problemSetId, QuizType quizType, GenerationFailure reason) {
     quizCommandService.markFailed(problemSetId, reason);
     progressStore.fail(sessionId, reason);
     resultRecorder.recordError(problemSetId, quizType, reason.getMessage());

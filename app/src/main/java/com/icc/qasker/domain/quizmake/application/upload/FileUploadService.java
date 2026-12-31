@@ -1,10 +1,11 @@
 package com.icc.qasker.domain.quizmake.application.upload;
 
-import com.icc.qasker.domain.ai.GeminiFileService;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
-import com.icc.qasker.domain.document.ConvertService;
+import com.icc.qasker.domain.ai.application.GeminiFileService;
+import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.ServerErrorException;
+import com.icc.qasker.domain.document.application.ConvertService;
 import com.icc.qasker.domain.oci.application.FileValidateService;
+import com.icc.qasker.domain.quizmake.exception.ExtensionNotExistException;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
@@ -71,8 +72,7 @@ public class FileUploadService {
       if (e instanceof CustomException ce) {
         throw ce;
       }
-      throw new CustomException(
-          ExceptionMessage.DEFAULT_ERROR, "파일 업로드 실패: " + originalFileName, e);
+      throw new ServerErrorException("파일 업로드 실패: " + originalFileName, e);
     } finally {
       deleteQuietly(tempFile);
       deleteQuietly(pdfFile);
@@ -81,11 +81,11 @@ public class FileUploadService {
 
   private String getExtensionOf(String fileName) {
     if (fileName == null) {
-      throw new CustomException(ExceptionMessage.EXTENSION_NOT_EXIST);
+      throw new ExtensionNotExistException();
     }
     int lastDotIndex = fileName.lastIndexOf(".");
     if (lastDotIndex == -1) {
-      throw new CustomException(ExceptionMessage.EXTENSION_NOT_EXIST);
+      throw new ExtensionNotExistException();
     }
     return fileName.substring(lastDotIndex);
   }

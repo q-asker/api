@@ -6,13 +6,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.model.Board;
+import com.icc.qasker.domain.board.model.BoardCategory;
 import com.icc.qasker.domain.board.model.BoardStatus;
 import com.icc.qasker.domain.board.repository.BoardRepository;
 import com.icc.qasker.domain.board.repository.ReplyRepository;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.NotEnoughAccessException;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -86,8 +85,7 @@ class BoardAdminServiceTest {
       when(boardRepository.findById(1L)).thenReturn(Optional.of(inquiryBoard()));
 
       assertThatThrownBy(() -> boardAdminService.updateUpdateLog(1L, "제목", "내용", "admin1"))
-          .isInstanceOf(CustomException.class)
-          .hasMessageContaining(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+          .isInstanceOf(NotEnoughAccessException.class);
     }
 
     @Test

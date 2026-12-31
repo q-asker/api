@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
+import com.icc.qasker.domain.quizset.exception.ProblemNotFoundException;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
@@ -55,8 +55,7 @@ class ExplanationServiceTest {
     when(problemSetRepository.findById(1L)).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> useCase.invoke(new GetExplanationUseCase.Input(1L)))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.PROBLEM_SET_NOT_FOUND.getMessage());
+        .isInstanceOf(ProblemSetNotFoundException.class);
   }
 
   @Test
@@ -66,8 +65,7 @@ class ExplanationServiceTest {
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setWithFileUrl()));
 
     assertThatThrownBy(() -> useCase.invoke(new GetExplanationUseCase.Input(1L)))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.PROBLEM_NOT_FOUND.getMessage());
+        .isInstanceOf(ProblemNotFoundException.class);
   }
 
   @Test

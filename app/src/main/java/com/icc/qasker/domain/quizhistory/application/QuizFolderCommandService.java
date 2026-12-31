@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizhistory.application;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizhistory.exception.FolderLimitExceededException;
+import com.icc.qasker.domain.quizhistory.exception.FolderNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.FolderName;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
@@ -24,7 +24,7 @@ public class QuizFolderCommandService {
   public QuizFolder createFolder(String userId, String name) {
     FolderName folderName = new FolderName(name);
     if (quizFolderRepository.countByUserId(userId) >= MAX_FOLDERS) {
-      throw new CustomException(ExceptionMessage.FOLDER_LIMIT_EXCEEDED);
+      throw new FolderLimitExceededException();
     }
     QuizFolder folder = QuizFolder.builder().userId(userId).name(folderName.value()).build();
     return quizFolderRepository.save(folder);
@@ -47,6 +47,6 @@ public class QuizFolderCommandService {
   private QuizFolder loadOwnedFolder(String userId, long folderId) {
     return quizFolderRepository
         .findByIdAndUserId(folderId, userId)
-        .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND));
+        .orElseThrow(() -> new FolderNotFoundException());
   }
 }

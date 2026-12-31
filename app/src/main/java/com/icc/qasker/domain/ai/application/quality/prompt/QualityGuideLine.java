@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.ai.application.quality.prompt;
 
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest.Mode;
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest.Mode;
 import com.icc.qasker.domain.common.model.QuizType;
 import java.util.EnumMap;
 import java.util.EnumSet;

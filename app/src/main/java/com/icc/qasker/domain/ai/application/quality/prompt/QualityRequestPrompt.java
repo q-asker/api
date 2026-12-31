@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.ai.application.quality.prompt;
 
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest;
 import java.util.List;
 import java.util.Map;
 import lombok.AccessLevel;

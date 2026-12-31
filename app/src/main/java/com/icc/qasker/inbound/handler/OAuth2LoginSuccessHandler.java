@@ -2,8 +2,8 @@ package com.icc.qasker.inbound.handler;
 
 import com.icc.qasker.config.properties.QAskerProperties;
 import com.icc.qasker.domain.auth.application.TokenRotationService;
+import com.icc.qasker.domain.auth.application.UserPrincipal;
 import com.icc.qasker.domain.auth.model.User;
-import com.icc.qasker.domain.auth.principal.UserPrincipal;
 import com.icc.qasker.inbound.cookie.RefreshTokenCookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

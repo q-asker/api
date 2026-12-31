@@ -12,9 +12,8 @@ import com.icc.qasker.domain.board.usecase.CreateUpdateLogUseCase;
 import com.icc.qasker.domain.board.usecase.ReplyUseCase;
 import com.icc.qasker.domain.board.usecase.UpdateUpdateLogUseCase;
 import com.icc.qasker.domain.board.usecase.UploadImageUseCase;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
-import com.icc.qasker.domain.oci.ObjectStorageService;
+import com.icc.qasker.domain.oci.application.ObjectStorageService;
+import com.icc.qasker.domain.oci.exception.FileUploadFailedException;
 import com.icc.qasker.domain.quizset.application.quality.ExplanationReviewService;
 import com.icc.qasker.domain.quizset.application.quality.QualityReviewService;
 import com.icc.qasker.domain.quizset.usecase.GetQualityReviewResultUseCase;
@@ -99,8 +98,7 @@ class AdminControllerTest {
     when(file.getInputStream()).thenThrow(new IOException("stream closed"));
 
     assertThatThrownBy(() -> adminController.uploadImage(file))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.FILE_UPLOAD_FAILED.getMessage());
+        .isInstanceOf(FileUploadFailedException.class);
   }
 
   @Nested

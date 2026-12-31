@@ -5,8 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.config.properties.FileValidationProperties;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
+import com.icc.qasker.domain.oci.exception.ExtensionInvalidException;
+import com.icc.qasker.domain.oci.exception.FileNameNotExistException;
+import com.icc.qasker.domain.oci.exception.FileNameTooLongException;
+import com.icc.qasker.domain.oci.exception.OutOfFileSizeException;
 import com.icc.qasker.outbound.cdn.CdnUrlMatcher;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,8 +55,7 @@ class FileValidateServiceTest {
   @DisplayName("허용된 prefix가 아니면 INVALID_URL_REQUEST를 던진다")
   void checkCdnUrl_invalidPrefix_throws() {
     assertException(
-        () -> service.checkCdnUrlWithThrowing("https://evil.com/a.png"),
-        ExceptionMessage.INVALID_URL_REQUEST);
+        () -> service.checkCdnUrlWithThrowing("https://evil.com/a.png"), InvalidUrlException.class);
   }
 
   // ── validateFileWithThrowing ────────────────────────────────────
@@ -69,7 +72,7 @@ class FileValidateServiceTest {
   void validateFile_oversized_throws() {
     assertException(
         () -> service.validateFileWithThrowing("a.png", MAX_FILE_SIZE + 1, "image/png"),
-        ExceptionMessage.OUT_OF_FILE_SIZE);
+        OutOfFileSizeException.class);
   }
 
   @Test
@@ -77,7 +80,7 @@ class FileValidateServiceTest {
   void validateFile_nullName_throws() {
     assertException(
         () -> service.validateFileWithThrowing(null, 50, "image/png"),
-        ExceptionMessage.FILE_NAME_NOT_EXIST);
+        FileNameNotExistException.class);
   }
 
   @Test
@@ -86,15 +89,14 @@ class FileValidateServiceTest {
     String longName = "a".repeat(MAX_FILE_NAME_LENGTH + 1);
     assertException(
         () -> service.validateFileWithThrowing(longName, 50, "image/png"),
-        ExceptionMessage.FILE_NAME_TOO_LONG);
+        FileNameTooLongException.class);
   }
 
   @Test
   @DisplayName("contentType이 null이면 EXTENSION_INVALID를 던진다")
   void validateFile_nullContentType_throws() {
     assertException(
-        () -> service.validateFileWithThrowing("a.png", 50, null),
-        ExceptionMessage.EXTENSION_INVALID);
+        () -> service.validateFileWithThrowing("a.png", 50, null), ExtensionInvalidException.class);
   }
 
   @Test
@@ -102,12 +104,10 @@ class FileValidateServiceTest {
   void validateFile_disallowedContentType_throws() {
     assertException(
         () -> service.validateFileWithThrowing("a.gif", 50, "image/gif"),
-        ExceptionMessage.EXTENSION_INVALID);
+        ExtensionInvalidException.class);
   }
 
-  private void assertException(ThrowingCallable callable, ExceptionMessage message) {
-    assertThatThrownBy(callable)
-        .isInstanceOf(CustomException.class)
-        .hasMessage(message.getMessage());
+  private void assertException(ThrowingCallable callable, Class<? extends CustomException> type) {
+    assertThatThrownBy(callable).isInstanceOf(type);
   }
 }

@@ -2,7 +2,7 @@ package com.icc.qasker.outbound.gemini.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import com.icc.qasker.domain.ai.dto.QualityVerdict;
+import com.icc.qasker.domain.ai.model.QualityVerdict;
 
 /** 품질 검증 응답 구조. 이진 판정(passed)과 미달 시 개선 피드백(feedback)만 산출한다. */
 @JsonIgnoreProperties(ignoreUnknown = true)

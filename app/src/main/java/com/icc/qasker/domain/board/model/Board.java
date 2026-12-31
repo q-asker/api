@@ -1,8 +1,7 @@
 package com.icc.qasker.domain.board.model;
 
-import com.icc.qasker.domain.board.dto.BoardCategory;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.board.exception.AlreadyAnsweredException;
+import com.icc.qasker.domain.common.exception.NotEnoughAccessException;
 import com.icc.qasker.domain.common.model.CreatedAt;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -86,13 +85,13 @@ public class Board extends CreatedAt {
 
   public void ensureModifiableBy(String userId) {
     if (category == BoardCategory.UPDATE_LOG) {
-      throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
+      throw new NotEnoughAccessException();
     }
     if (status == BoardStatus.ANSWERED) {
-      throw new CustomException(ExceptionMessage.ALREADY_ANSWERED);
+      throw new AlreadyAnsweredException();
     }
     if (!userId.equals(this.userId)) {
-      throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
+      throw new NotEnoughAccessException();
     }
   }
 
@@ -104,7 +103,7 @@ public class Board extends CreatedAt {
 
   public void ensureUpdateLog() {
     if (category != BoardCategory.UPDATE_LOG) {
-      throw new CustomException(ExceptionMessage.NOT_ENOUGH_ACCESS);
+      throw new NotEnoughAccessException();
     }
   }
 }

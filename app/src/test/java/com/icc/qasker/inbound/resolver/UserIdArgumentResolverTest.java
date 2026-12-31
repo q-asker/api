@@ -3,9 +3,9 @@ package com.icc.qasker.inbound.resolver;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import com.icc.qasker.domain.auth.component.PrincipalExtractor;
+import com.icc.qasker.domain.auth.application.PrincipalExtractor;
+import com.icc.qasker.domain.auth.application.UserPrincipal;
 import com.icc.qasker.domain.auth.model.User;
-import com.icc.qasker.domain.auth.principal.UserPrincipal;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

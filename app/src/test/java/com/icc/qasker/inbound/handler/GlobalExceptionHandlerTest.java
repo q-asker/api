@@ -12,8 +12,9 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.exception.AiServerCommunicationException;
+import com.icc.qasker.domain.auth.exception.UserNotFoundException;
+import com.icc.qasker.domain.common.exception.ServerErrorException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import jakarta.validation.Valid;
@@ -87,9 +88,7 @@ class GlobalExceptionHandlerTest {
     mockMvc
         .perform(get("/circuit"))
         .andExpect(status().isInternalServerError())
-        .andExpect(
-            jsonPath("$.message")
-                .value(ExceptionMessage.AI_SERVER_COMMUNICATION_ERROR.getMessage()));
+        .andExpect(jsonPath("$.message").value(AiServerCommunicationException.MESSAGE));
   }
 
   @Test
@@ -97,8 +96,8 @@ class GlobalExceptionHandlerTest {
   void maxUploadSize() throws Exception {
     mockMvc
         .perform(get("/upload-too-large"))
-        .andExpect(status().is(ExceptionMessage.FILE_SIZE_EXCEEDED.getHttpStatus().value()))
-        .andExpect(jsonPath("$.message").value(ExceptionMessage.FILE_SIZE_EXCEEDED.getMessage()));
+        .andExpect(status().isPayloadTooLarge())
+        .andExpect(jsonPath("$.message").value("파일 크기가 제한을 초과했습니다."));
   }
 
   @Test
@@ -125,7 +124,7 @@ class GlobalExceptionHandlerTest {
     mockMvc
         .perform(get("/boom"))
         .andExpect(status().isInternalServerError())
-        .andExpect(jsonPath("$.message").value(ExceptionMessage.DEFAULT_ERROR.getMessage()));
+        .andExpect(jsonPath("$.message").value(ServerErrorException.MESSAGE));
   }
 
   @Test
@@ -135,7 +134,7 @@ class GlobalExceptionHandlerTest {
         .perform(get("/validate"))
         .andExpect(status().isMethodNotAllowed())
         .andExpect(header().string("Allow", "POST"))
-        .andExpect(jsonPath("$.message").value(ExceptionMessage.METHOD_NOT_ALLOWED.getMessage()));
+        .andExpect(jsonPath("$.message").value("허용되지 않은 요청 메서드입니다."));
 
     assertThat(logAppender.list)
         .anyMatch(e -> e.getLevel() == Level.WARN && e.getFormattedMessage().contains("GET"));
@@ -155,12 +154,12 @@ class GlobalExceptionHandlerTest {
 
     @GetMapping("/custom-4xx")
     public void custom4xx() {
-      throw new CustomException(ExceptionMessage.USER_NOT_FOUND);
+      throw new UserNotFoundException();
     }
 
     @GetMapping("/custom-5xx")
     public void custom5xx() {
-      throw new CustomException(ExceptionMessage.DEFAULT_ERROR, "userId=5");
+      throw new ServerErrorException("userId=5");
     }
 
     @GetMapping("/circuit")

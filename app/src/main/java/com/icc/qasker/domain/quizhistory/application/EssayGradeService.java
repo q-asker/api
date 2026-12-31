@@ -2,13 +2,12 @@ package com.icc.qasker.domain.quizhistory.application;
 
 import com.icc.qasker.domain.ai.application.essay.EssayGradingService;
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.SelectionDetail;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
+import com.icc.qasker.domain.quizset.model.ProblemDetail;
+import com.icc.qasker.domain.quizset.model.SelectionDetail;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +31,7 @@ public class EssayGradeService {
         problems.stream()
             .filter(p -> p.number() == problemNumber)
             .findFirst()
-            .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+            .orElseThrow(() -> new ProblemSetNotFoundException());
 
     // 모범답안 추출 (selections[0].content)
     String modelAnswer =
@@ -40,12 +39,12 @@ public class EssayGradeService {
             .filter(SelectionDetail::correct)
             .map(SelectionDetail::content)
             .findFirst()
-            .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+            .orElseThrow(() -> new ProblemSetNotFoundException());
 
     // 루브릭 추출 (explanationContent)
     String rubric = problem.explanationContent();
     if (rubric == null || rubric.isBlank()) {
-      throw new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND);
+      throw new ProblemSetNotFoundException();
     }
 
     // AI 채점 (시도 횟수에 따라 피드백 구체성 차등 적용)

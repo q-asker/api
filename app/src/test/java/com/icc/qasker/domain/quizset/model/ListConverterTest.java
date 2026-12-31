@@ -3,8 +3,7 @@ package com.icc.qasker.domain.quizset.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizset.exception.FailConvertException;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -43,8 +42,7 @@ class ListConverterTest {
     @DisplayName("파싱 실패 시 FAIL_CONVERT")
     void parse_failure() {
       assertThatThrownBy(() -> converter.convertToEntityAttribute("not-json"))
-          .isInstanceOf(CustomException.class)
-          .hasMessage(ExceptionMessage.FAIL_CONVERT.getMessage());
+          .isInstanceOf(FailConvertException.class);
     }
   }
 
@@ -78,8 +76,7 @@ class ListConverterTest {
     @DisplayName("파싱 실패 시 FAIL_CONVERT")
     void parse_failure() {
       assertThatThrownBy(() -> converter.convertToEntityAttribute("{bad}"))
-          .isInstanceOf(CustomException.class)
-          .hasMessage(ExceptionMessage.FAIL_CONVERT.getMessage());
+          .isInstanceOf(FailConvertException.class);
     }
   }
 }

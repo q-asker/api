@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.board.usecase;
 
-import com.icc.qasker.domain.oci.ObjectStorageService;
+import com.icc.qasker.domain.oci.application.ObjectStorageService;
 import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
 import java.io.InputStream;
 import lombok.RequiredArgsConstructor;

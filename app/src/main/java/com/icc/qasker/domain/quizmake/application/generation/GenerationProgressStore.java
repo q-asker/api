@@ -2,14 +2,14 @@ package com.icc.qasker.domain.quizmake.application.generation;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress.GeneratedProblem;
 import com.icc.qasker.domain.quizmake.model.GenerationProgress.GeneratedSelection;
-import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
+import com.icc.qasker.domain.quizset.model.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +56,7 @@ public class GenerationProgressStore {
     update(sessionId, GenerationProgress::completed);
   }
 
-  void fail(String sessionId, ExceptionMessage reason) {
+  void fail(String sessionId, GenerationFailure reason) {
     update(sessionId, progress -> progress.failed(reason));
   }
 

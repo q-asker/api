@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.model;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizset.exception.FailConvertException;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import java.util.List;
@@ -22,7 +21,7 @@ public class SelectionListConverter implements AttributeConverter<List<Selection
     try {
       return MAPPER.writeValueAsString(attribute);
     } catch (JacksonException e) {
-      throw new CustomException(ExceptionMessage.FAIL_CONVERT);
+      throw new FailConvertException();
     }
   }
 
@@ -34,7 +33,7 @@ public class SelectionListConverter implements AttributeConverter<List<Selection
     try {
       return List.copyOf(MAPPER.readValue(dbData, new TypeReference<>() {}));
     } catch (JacksonException e) {
-      throw new CustomException(ExceptionMessage.FAIL_CONVERT);
+      throw new FailConvertException();
     }
   }
 }

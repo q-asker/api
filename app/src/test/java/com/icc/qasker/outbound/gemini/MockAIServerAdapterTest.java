@@ -3,10 +3,10 @@ package com.icc.qasker.outbound.gemini;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import com.icc.qasker.domain.ai.QuizConsumer;
+import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
+import com.icc.qasker.domain.ai.application.QuizConsumer;
 import com.icc.qasker.domain.ai.application.QuizOrchestrationService;
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.GenerationRequestToAI;
+import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.common.model.QuizType;
 import java.util.ArrayList;
 import java.util.List;

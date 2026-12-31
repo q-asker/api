@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.NotEnoughAccessException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
@@ -54,8 +54,7 @@ class ProblemSetServiceTest {
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy("owner")));
 
     assertThatThrownBy(() -> service.changeProblemSetTitle("intruder", 1L, "x"))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+        .isInstanceOf(NotEnoughAccessException.class);
   }
 
   @Test
@@ -64,8 +63,7 @@ class ProblemSetServiceTest {
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy(null)));
 
     assertThatThrownBy(() -> service.changeProblemSetTitle("user-1", 1L, "x"))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.NOT_ENOUGH_ACCESS.getMessage());
+        .isInstanceOf(NotEnoughAccessException.class);
   }
 
   @Test
@@ -137,7 +135,6 @@ class ProblemSetServiceTest {
             () ->
                 new GetRegenerationConditionUseCase(service)
                     .invoke(new GetRegenerationConditionUseCase.Input(1L)))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.PROBLEM_SET_NOT_FOUND.getMessage());
+        .isInstanceOf(ProblemSetNotFoundException.class);
   }
 }

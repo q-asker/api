@@ -1,12 +1,12 @@
 package com.icc.qasker.domain.quizset.application.generation.support;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
-import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
+import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
+import com.icc.qasker.domain.quizset.model.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import java.util.List;
@@ -51,15 +51,15 @@ public class QuizCommandService {
     ProblemSet problemSet =
         problemSetRepository
             .findById(problemSetId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+            .orElseThrow(() -> new ProblemSetNotFoundException());
     problemSet.updateStatus(status);
   }
 
-  public void markFailed(Long problemSetId, ExceptionMessage reason) {
+  public void markFailed(Long problemSetId, GenerationFailure reason) {
     ProblemSet problemSet =
         problemSetRepository
             .findById(problemSetId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+            .orElseThrow(() -> new ProblemSetNotFoundException());
     problemSet.failGeneration(reason);
   }
 

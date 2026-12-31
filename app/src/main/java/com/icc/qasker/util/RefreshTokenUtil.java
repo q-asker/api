@@ -1,10 +1,11 @@
 package com.icc.qasker.util;
 
 import com.icc.qasker.config.properties.JwtProperties;
+import com.icc.qasker.domain.auth.exception.LoginRequiredException;
+import com.icc.qasker.domain.auth.exception.TokenGenerationFailedException;
 import com.icc.qasker.domain.auth.model.RefreshToken;
 import com.icc.qasker.domain.auth.repository.RefreshTokenRepository;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.UnauthorizedException;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,7 @@ public class RefreshTokenUtil {
       refreshTokenRepository.save(new RefreshToken(userId, rtHash, nextExpiry()));
       return rtPlain;
     } catch (Exception e) {
-      throw new CustomException(ExceptionMessage.TOKEN_GENERATION_FAILED, e);
+      throw new TokenGenerationFailedException(e);
     }
   }
 
@@ -35,10 +36,10 @@ public class RefreshTokenUtil {
     RefreshToken refreshToken =
         refreshTokenRepository
             .findByRtHash(oldRtHash)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.LOGIN_REQUIRED));
+            .orElseThrow(() -> new LoginRequiredException());
 
     if (refreshToken.isExpired(Instant.now())) {
-      throw new CustomException(ExceptionMessage.UNAUTHORIZED);
+      throw new UnauthorizedException();
     }
 
     String newRtPlain = TokenCrypto.randomUrlSafe(64);

@@ -1,8 +1,7 @@
 package com.icc.qasker.domain.quizhistory.application.wronganswer;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.exception.FolderNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.AnswerSheet;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
@@ -16,7 +15,7 @@ import com.icc.qasker.domain.quizhistory.model.WrongAnswerSetResult.EmptyReason;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +53,7 @@ public class WrongAnswerSetService {
     QuizFolder folder =
         quizFolderRepository
             .findByIdAndUserId(folderId, userId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.FOLDER_NOT_FOUND));
+            .orElseThrow(() -> new FolderNotFoundException());
 
     Scope scope = scope(userId, folder.getId());
     List<TypeGroup> groups = WrongAnswerCollector.collect(scope.answeredSets());

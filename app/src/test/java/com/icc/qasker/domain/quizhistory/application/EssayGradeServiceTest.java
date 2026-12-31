@@ -11,12 +11,12 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.ai.application.essay.EssayGradingService;
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
-import com.icc.qasker.domain.common.error.CustomException;
+import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.SelectionDetail;
+import com.icc.qasker.domain.quizset.model.ProblemDetail;
+import com.icc.qasker.domain.quizset.model.SelectionDetail;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

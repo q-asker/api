@@ -13,14 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.icc.qasker.config.properties.JwtProperties;
 import com.icc.qasker.config.properties.QAskerProperties;
+import com.icc.qasker.domain.auth.application.AccessTokenHandler;
 import com.icc.qasker.domain.auth.application.LogoutService;
 import com.icc.qasker.domain.auth.application.TokenRotationService;
-import com.icc.qasker.domain.auth.component.AccessTokenHandler;
+import com.icc.qasker.domain.auth.application.UserPrincipal;
 import com.icc.qasker.domain.auth.model.User;
-import com.icc.qasker.domain.auth.principal.UserPrincipal;
 import com.icc.qasker.domain.auth.usecase.LogoutUseCase;
 import com.icc.qasker.domain.auth.usecase.RefreshTokenUseCase;
-import com.icc.qasker.domain.common.error.CustomException;
+import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.inbound.cookie.RefreshTokenCookie;
 import com.icc.qasker.inbound.handler.OAuth2LoginSuccessHandler;
 import com.icc.qasker.util.RefreshTokenUtil;

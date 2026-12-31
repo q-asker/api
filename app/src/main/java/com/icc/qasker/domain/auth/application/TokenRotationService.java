@@ -1,6 +1,5 @@
 package com.icc.qasker.domain.auth.application;
 
-import com.icc.qasker.domain.auth.component.AccessTokenHandler;
 import com.icc.qasker.util.RefreshTokenUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

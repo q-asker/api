@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizhistory.application;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizhistory.exception.FolderIdRequiredException;
+import com.icc.qasker.domain.quizhistory.exception.QuizHistoryNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.model.HistoryScope;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
@@ -10,8 +10,9 @@ import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizFolderRepository;
 import com.icc.qasker.domain.quizhistory.repository.QuizHistoryRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
+import com.icc.qasker.domain.quizset.model.ProblemDetail;
+import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +21,6 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,7 +50,7 @@ public class QuizHistoryQueryService {
               userId, pageable);
       case FOLDER -> {
         if (folderId == null) {
-          throw new CustomException(HttpStatus.BAD_REQUEST, "folderId가 필요합니다.");
+          throw new FolderIdRequiredException();
         }
         yield quizHistoryRepository.findAllByUserIdAndFolderIdOrderByCreatedAtDesc(
             userId, folderId, pageable);
@@ -77,13 +77,13 @@ public class QuizHistoryQueryService {
     return quizHistoryRepository
         .findById(historyId)
         .filter(h -> h.getUserId().equals(userId))
-        .orElseThrow(() -> new CustomException(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND));
+        .orElseThrow(() -> new QuizHistoryNotFoundException());
   }
 
   public ProblemSetSummary getProblemSet(Long problemSetId) {
     return problemSetReadService
         .findProblemSetById(problemSetId)
-        .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+        .orElseThrow(() -> new ProblemSetNotFoundException());
   }
 
   public List<ProblemDetail> findProblems(Long problemSetId) {

@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.application.query;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
@@ -30,6 +29,6 @@ public class ExplanationService {
   public ProblemSet getProblemSet(long problemSetId) {
     return problemSetRepository
         .findById(problemSetId)
-        .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
+        .orElseThrow(() -> new ProblemSetNotFoundException());
   }
 }

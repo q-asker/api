@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizset.application;
 
-import com.icc.qasker.domain.quizset.dto.QualityLogEntry;
 import com.icc.qasker.domain.quizset.model.ProblemQualityLog;
+import com.icc.qasker.domain.quizset.model.QualityLogEntry;
 import com.icc.qasker.domain.quizset.repository.ProblemQualityLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

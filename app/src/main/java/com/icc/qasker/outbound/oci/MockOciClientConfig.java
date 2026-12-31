@@ -1,7 +1,7 @@
 package com.icc.qasker.outbound.oci;
 
 import com.icc.qasker.config.properties.CdnProperties;
-import com.icc.qasker.domain.oci.ObjectStorageService;
+import com.icc.qasker.domain.oci.application.ObjectStorageService;
 import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;

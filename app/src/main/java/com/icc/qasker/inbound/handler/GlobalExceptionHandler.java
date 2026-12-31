@@ -1,8 +1,9 @@
 package com.icc.qasker.inbound.handler;
 
-import com.icc.qasker.domain.common.error.CustomErrorResponse;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.ai.exception.AiServerCommunicationException;
+import com.icc.qasker.domain.common.exception.CustomErrorResponse;
+import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.ServerErrorException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.Objects;
 import java.util.Set;
@@ -62,7 +63,7 @@ public class GlobalExceptionHandler {
     log.error("[서킷 브레이커] AI 서버 차단 상태", exception);
 
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-        .body(new CustomErrorResponse(ExceptionMessage.AI_SERVER_COMMUNICATION_ERROR.getMessage()));
+        .body(new CustomErrorResponse(AiServerCommunicationException.MESSAGE));
   }
 
   /**
@@ -77,7 +78,7 @@ public class GlobalExceptionHandler {
             .map(FieldError::getDefaultMessage)
             .filter(Objects::nonNull)
             .findFirst()
-            .orElse(ExceptionMessage.INVALID_REQUEST.getMessage());
+            .orElse("잘못된 요청입니다.");
     log.warn("[요청 검증 실패] {}", message);
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new CustomErrorResponse(message));
   }
@@ -97,15 +98,15 @@ public class GlobalExceptionHandler {
     if (supported != null && !supported.isEmpty()) {
       builder.allow(supported.toArray(new HttpMethod[0]));
     }
-    return builder.body(new CustomErrorResponse(ExceptionMessage.METHOD_NOT_ALLOWED.getMessage()));
+    return builder.body(new CustomErrorResponse("허용되지 않은 요청 메서드입니다."));
   }
 
   @ExceptionHandler(MaxUploadSizeExceededException.class)
   public ResponseEntity<CustomErrorResponse> handleMaxUploadSizeExceededException(
       MaxUploadSizeExceededException e) {
     log.warn("[파일 업로드 제한] 업로드 크기 초과", e);
-    return ResponseEntity.status(ExceptionMessage.FILE_SIZE_EXCEEDED.getHttpStatus())
-        .body(new CustomErrorResponse(ExceptionMessage.FILE_SIZE_EXCEEDED.getMessage()));
+    return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+        .body(new CustomErrorResponse("파일 크기가 제한을 초과했습니다."));
   }
 
   @ExceptionHandler({AsyncRequestNotUsableException.class, ClientAbortException.class})
@@ -116,6 +117,6 @@ public class GlobalExceptionHandler {
     log.error("[예상치 못한 오류] 처리되지 않은 예외 발생", exception);
 
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-        .body(new CustomErrorResponse(ExceptionMessage.DEFAULT_ERROR.getMessage()));
+        .body(new CustomErrorResponse(ServerErrorException.MESSAGE));
   }
 }

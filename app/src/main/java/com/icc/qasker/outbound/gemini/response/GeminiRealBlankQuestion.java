@@ -5,8 +5,8 @@ import static com.icc.qasker.outbound.gemini.response.SourcePageNumbers.remapTex
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import com.icc.qasker.domain.ai.dto.AIProblem;
-import com.icc.qasker.domain.ai.dto.AISelection;
+import com.icc.qasker.domain.ai.model.AIProblem;
+import com.icc.qasker.domain.ai.model.AISelection;
 import java.util.List;
 
 /**

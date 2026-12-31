@@ -1,8 +1,7 @@
 package com.icc.qasker.domain.quizset.usecase;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.quizset.application.query.ExplanationService;
+import com.icc.qasker.domain.quizset.exception.ProblemNotFoundException;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
@@ -23,7 +22,7 @@ public class GetExplanationUseCase {
     List<Problem> problems = explanationService.findProblemsWithExplanation(input.problemSetId());
     ProblemSet problemSet = explanationService.getProblemSet(input.problemSetId());
     if (problems.isEmpty()) {
-      throw new CustomException(ExceptionMessage.PROBLEM_NOT_FOUND);
+      throw new ProblemNotFoundException();
     }
 
     GenerationStatus status = problemSet.getGenerationStatus();

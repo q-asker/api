@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound.filter;
 
-import com.icc.qasker.domain.auth.component.JwtProvider;
+import com.icc.qasker.domain.auth.application.JwtProvider;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.repository.UserRepository;
 import jakarta.servlet.FilterChain;

@@ -1,7 +1,6 @@
 package com.icc.qasker.outbound.oauth;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.common.exception.ServerErrorException;
 import java.util.Map;
 
 public interface OAuth2UserInfo {
@@ -10,9 +9,7 @@ public interface OAuth2UserInfo {
     return switch (registrationId) {
       case "google" -> new GoogleUserInfo(attributes);
       case "kakao" -> new KakaoUserInfo(attributes);
-      default ->
-          throw new CustomException(
-              ExceptionMessage.DEFAULT_ERROR, "Unsupported OAuth2 provider: " + registrationId);
+      default -> throw new ServerErrorException("Unsupported OAuth2 provider: " + registrationId);
     };
   }
 

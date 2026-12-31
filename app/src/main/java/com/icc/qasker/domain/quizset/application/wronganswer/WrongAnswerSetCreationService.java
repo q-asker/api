@@ -1,12 +1,12 @@
 package com.icc.qasker.domain.quizset.application.wronganswer;
 
-import com.icc.qasker.domain.quizset.dto.ProblemLineage;
-import com.icc.qasker.domain.quizset.dto.WrongAnswerSetCreation;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemId;
+import com.icc.qasker.domain.quizset.model.ProblemLineage;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.model.ProblemSetOrigin;
+import com.icc.qasker.domain.quizset.model.WrongAnswerSetCreation;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import java.util.ArrayList;

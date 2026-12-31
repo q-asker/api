@@ -5,9 +5,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.icc.qasker.domain.ai.application.QualityVerificationRequest;
 import com.icc.qasker.domain.ai.application.quality.QualityVerifier;
-import com.icc.qasker.domain.ai.dto.QualityVerdict;
-import com.icc.qasker.domain.ai.dto.QualityVerificationRequest;
+import com.icc.qasker.domain.ai.model.QualityVerdict;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.application.quality.QualityReviewService;
 import com.icc.qasker.domain.quizset.model.Problem;

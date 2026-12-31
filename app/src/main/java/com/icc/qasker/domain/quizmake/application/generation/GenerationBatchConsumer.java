@@ -1,12 +1,12 @@
 package com.icc.qasker.domain.quizmake.application.generation;
 
-import com.icc.qasker.domain.ai.QuizConsumer;
-import com.icc.qasker.domain.ai.dto.AIProblem;
+import com.icc.qasker.domain.ai.application.QuizConsumer;
+import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.quizmake.model.SelectionArrangement;
 import com.icc.qasker.domain.quizset.application.QualityLogService;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
-import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
-import com.icc.qasker.domain.quizset.dto.QualityLogEntry;
+import com.icc.qasker.domain.quizset.model.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.model.QualityLogEntry;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;

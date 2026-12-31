@@ -6,9 +6,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.exception.FolderIdRequiredException;
+import com.icc.qasker.domain.quizhistory.exception.QuizHistoryNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.model.HistoryScope;
@@ -22,9 +22,9 @@ import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryDetailUseCase.AnsweredProblem;
 import com.icc.qasker.domain.quizhistory.usecase.GetHistoryListUseCase;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
-import com.icc.qasker.domain.quizset.dto.ProblemDetail;
-import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
-import com.icc.qasker.domain.quizset.dto.SelectionDetail;
+import com.icc.qasker.domain.quizset.model.ProblemDetail;
+import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
+import com.icc.qasker.domain.quizset.model.SelectionDetail;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -305,9 +305,7 @@ class QuizHistoryQueryServiceTest {
                 new GetHistoryListUseCase(service)
                     .invoke(
                         new GetHistoryListUseCase.Input("user1", HistoryScope.FOLDER, null, 0, 10)))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getHttpStatus())
-        .isEqualTo(org.springframework.http.HttpStatus.BAD_REQUEST);
+        .isInstanceOf(FolderIdRequiredException.class);
   }
 
   @Test
@@ -320,8 +318,6 @@ class QuizHistoryQueryServiceTest {
             () ->
                 new GetHistoryDetailUseCase(service)
                     .invoke(new GetHistoryDetailUseCase.Input("intruder", 30L)))
-        .isInstanceOf(CustomException.class)
-        .extracting(e -> ((CustomException) e).getMessage())
-        .isEqualTo(ExceptionMessage.QUIZ_HISTORY_NOT_FOUND.getMessage());
+        .isInstanceOf(QuizHistoryNotFoundException.class);
   }
 }

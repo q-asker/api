@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.ai.application;
 
-import com.icc.qasker.domain.ai.dto.AIProblem;
+import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.common.model.QuizType;
 
 public interface QuizTypeSpec {

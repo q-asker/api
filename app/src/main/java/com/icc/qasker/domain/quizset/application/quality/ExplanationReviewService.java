@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.quizset.application.quality;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizset.exception.QualityReviewNoTargetException;
 import com.icc.qasker.domain.quizset.model.ExplanationReviewResult;
 import com.icc.qasker.domain.quizset.model.ProblemQualityLog;
 import com.icc.qasker.domain.quizset.repository.ProblemQualityLogRepository;
@@ -49,7 +48,7 @@ public class ExplanationReviewService {
     for (Long problemSetId : problemSetIds) {
       List<ProblemQualityLog> logs = logsBySet.get(problemSetId);
       if (logs == null) {
-        throw new CustomException(ExceptionMessage.QUALITY_REVIEW_NO_TARGET);
+        throw new QualityReviewNoTargetException();
       }
 
       int violations = 0;

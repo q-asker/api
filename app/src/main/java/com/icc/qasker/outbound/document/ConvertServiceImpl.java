@@ -1,8 +1,9 @@
 package com.icc.qasker.outbound.document;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
-import com.icc.qasker.domain.document.ConvertService;
+import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.document.application.ConvertService;
+import com.icc.qasker.domain.document.exception.ConvertFailedException;
+import com.icc.qasker.domain.document.exception.UnsupportedFileTypeException;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import jakarta.annotation.PostConstruct;
@@ -70,7 +71,7 @@ public class ConvertServiceImpl implements ConvertService {
 
     // 지원하지 않는 확장자 검증
     if (!SUPPORTED_EXTENSIONS.contains(extension)) {
-      throw new CustomException(ExceptionMessage.UNSUPPORTED_FILE_TYPE);
+      throw new UnsupportedFileTypeException();
     }
 
     String pdfFileName = fileName.substring(0, fileName.lastIndexOf(".")) + ".pdf";
@@ -90,7 +91,7 @@ public class ConvertServiceImpl implements ConvertService {
       if (e instanceof CustomException ce) {
         throw ce;
       }
-      throw new CustomException(ExceptionMessage.CONVERT_FAILED, "PDF 변환 중 오류: " + inputFile, e);
+      throw new ConvertFailedException("PDF 변환 중 오류: " + inputFile, e);
     }
   }
 }

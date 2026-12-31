@@ -3,8 +3,7 @@ package com.icc.qasker.domain.quizhistory.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.icc.qasker.domain.common.error.CustomException;
-import com.icc.qasker.domain.common.error.ExceptionMessage;
+import com.icc.qasker.domain.quizhistory.exception.FolderNameInvalidException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,8 +24,6 @@ class FolderNameTest {
   @ValueSource(strings = {"", "   ", "123456789012345678901234567890123456789012345678901"})
   @DisplayName("비어 있거나 50자를 넘으면 만들 수 없다")
   void rejectsInvalid(String name) {
-    assertThatThrownBy(() -> new FolderName(name))
-        .isInstanceOf(CustomException.class)
-        .hasMessage(ExceptionMessage.FOLDER_NAME_INVALID.getMessage());
+    assertThatThrownBy(() -> new FolderName(name)).isInstanceOf(FolderNameInvalidException.class);
   }
 }
