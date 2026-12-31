@@ -81,7 +81,7 @@ class ArchitectureTest {
         .check(importedClasses);
   }
 
-  /** 상태 코드, 쿠키, 업로드 파일, 로그인 연결, 공개 ID 변환은 inbound 가 맡는다. */
+  /** 상태 코드는 GlobalExceptionHandler 가, 쿠키, 업로드 파일, 로그인 연결, 공개 ID 변환은 inbound 가 맡는다. */
   @ArchTest
   static void domainDoesNotKnowWeb(JavaClasses importedClasses) {
     noClasses()

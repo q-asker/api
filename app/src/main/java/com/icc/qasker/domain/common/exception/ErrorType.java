@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.common.exception;
 
-/** 오류의 종류. 어떤 HTTP 상태 코드로 답할지는 inbound 가 정한다. */
+/** 오류의 종류. 어떤 HTTP 상태 코드로 답할지는 GlobalExceptionHandler 가 정한다. */
 public enum ErrorType {
   /** 요청이 잘못됐다. */
   INVALID_REQUEST,

@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.icc.qasker.config.GlobalExceptionHandler;
 import com.icc.qasker.domain.board.usecase.CreateUpdateLogUseCase;
 import com.icc.qasker.domain.board.usecase.ReplyUseCase;
 import com.icc.qasker.domain.board.usecase.UpdateUpdateLogUseCase;
@@ -31,7 +32,6 @@ import com.icc.qasker.domain.quizmake.usecase.GetGenerationProgressUseCase;
 import com.icc.qasker.domain.quizset.usecase.GetQualityReviewResultUseCase;
 import com.icc.qasker.domain.quizset.usecase.RequestExplanationReviewUseCase;
 import com.icc.qasker.domain.quizset.usecase.RequestQualityReviewBulkUseCase;
-import com.icc.qasker.inbound.handler.GlobalExceptionHandler;
 import com.icc.qasker.inbound.request.SaveHistoryRequest;
 import com.icc.qasker.inbound.request.UserAnswer;
 import com.icc.qasker.util.HashUtil;

@@ -1,8 +1,9 @@
-package com.icc.qasker.inbound.handler;
+package com.icc.qasker.config;
 
 import com.icc.qasker.domain.ai.exception.AiServerCommunicationException;
 import com.icc.qasker.domain.common.exception.CustomErrorResponse;
 import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.ErrorType;
 import com.icc.qasker.domain.common.exception.ServerErrorException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.Objects;
@@ -35,12 +36,25 @@ public class GlobalExceptionHandler {
       CustomException customException) {
     logCustomException(customException);
 
-    return ResponseEntity.status(ErrorStatus.of(customException.getType()))
+    return ResponseEntity.status(statusOf(customException.getType()))
         .body(new CustomErrorResponse(customException.getCode(), customException.getMessage()));
   }
 
+  private static HttpStatus statusOf(ErrorType type) {
+    return switch (type) {
+      case INVALID_REQUEST -> HttpStatus.BAD_REQUEST;
+      case UNAUTHENTICATED -> HttpStatus.UNAUTHORIZED;
+      case NO_PERMISSION -> HttpStatus.FORBIDDEN;
+      case NOT_FOUND -> HttpStatus.NOT_FOUND;
+      case CONFLICT -> HttpStatus.CONFLICT;
+      case DELETED -> HttpStatus.GONE;
+      case UNACCEPTABLE_VALUE -> HttpStatus.UNPROCESSABLE_CONTENT;
+      case SERVER_FAILURE -> HttpStatus.INTERNAL_SERVER_ERROR;
+    };
+  }
+
   private void logCustomException(CustomException customException) {
-    if (ErrorStatus.of(customException.getType()).is4xxClientError()) {
+    if (statusOf(customException.getType()).is4xxClientError()) {
       if (customException.getContext() != null) {
         log.warn(
             "[{}] {}", customException.getContext(), customException.getMessage(), customException);
