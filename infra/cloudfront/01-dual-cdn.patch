@@ -1,0 +1,126 @@
+--- a/infra/blue-green/docker-compose.yml
++++ b/infra/blue-green/docker-compose.yml
+@@ -9,6 +9,8 @@
+     volumes:
+       - ./nginx/conf.d:/etc/nginx/conf.d
+       - /etc/ssl/cloudflare:/etc/ssl/cloudflare:ro
++      - /etc/letsencrypt:/etc/letsencrypt:ro
++      - /etc/nginx-secrets:/etc/nginx/secrets:ro
+ 
+   app-blue:
+     image: ${DOCKER_IMAGE}
+--- a/infra/blue-green/nginx/conf.d/default.conf	2026-12-26 15:47:40
++++ b/infra/blue-green/nginx/conf.d/default.conf	2026-12-26 15:47:40
+@@ -1,5 +1,5 @@
+-# Cloudflare 실제 클라이언트 IP 복원
+-# https://www.cloudflare.com/ips/
++# CDN 뒤의 실제 클라이언트 IP 복원
++# Cloudflare: https://www.cloudflare.com/ips/
+ # IPv4
+ set_real_ip_from 173.245.48.0/20;
+ set_real_ip_from 103.21.244.0/22;
+@@ -26,12 +26,76 @@
+ set_real_ip_from 2a06:98c0::/29;
+ set_real_ip_from 2c0f:f248::/32;
+ 
+-real_ip_header CF-Connecting-IP;
++# CloudFront → 원본: https://ip-ranges.amazonaws.com/ip-ranges.json (CLOUDFRONT_ORIGIN_FACING)
++# infra/oci/cloudfront_ingress.tf 의 목록과 함께 갱신한다
++set_real_ip_from 3.29.57.0/26;
++set_real_ip_from 3.172.0.0/18;
++set_real_ip_from 3.172.64.0/18;
++set_real_ip_from 13.124.199.0/24;
++set_real_ip_from 15.158.0.0/16;
++set_real_ip_from 18.68.0.0/16;
++set_real_ip_from 24.110.128.0/17;
++set_real_ip_from 51.72.40.128/28;
++set_real_ip_from 51.72.40.144/28;
++set_real_ip_from 51.72.96.0/23;
++set_real_ip_from 51.74.20.0/24;
++set_real_ip_from 51.74.21.0/24;
++set_real_ip_from 51.74.22.0/24;
++set_real_ip_from 52.46.0.0/18;
++set_real_ip_from 52.82.128.0/23;
++set_real_ip_from 52.82.134.0/23;
++set_real_ip_from 54.182.128.0/20;
++set_real_ip_from 54.182.144.0/21;
++set_real_ip_from 54.182.154.0/23;
++set_real_ip_from 54.182.156.0/22;
++set_real_ip_from 54.182.160.0/21;
++set_real_ip_from 54.182.172.0/22;
++set_real_ip_from 54.182.176.0/21;
++set_real_ip_from 54.182.184.0/22;
++set_real_ip_from 54.182.188.0/23;
++set_real_ip_from 54.182.224.0/21;
++set_real_ip_from 54.182.240.0/21;
++set_real_ip_from 54.182.248.0/22;
++set_real_ip_from 54.239.134.0/23;
++set_real_ip_from 54.239.170.0/23;
++set_real_ip_from 54.239.204.0/22;
++set_real_ip_from 54.239.208.0/21;
++set_real_ip_from 64.252.64.0/18;
++set_real_ip_from 64.252.128.0/18;
++set_real_ip_from 70.132.0.0/18;
++set_real_ip_from 130.176.0.0/18;
++set_real_ip_from 130.176.64.0/21;
++set_real_ip_from 130.176.72.0/22;
++set_real_ip_from 130.176.76.0/24;
++set_real_ip_from 130.176.78.0/23;
++set_real_ip_from 130.176.80.0/22;
++set_real_ip_from 130.176.86.0/23;
++set_real_ip_from 130.176.88.0/21;
++set_real_ip_from 130.176.96.0/19;
++set_real_ip_from 130.176.128.0/21;
++set_real_ip_from 130.176.136.0/23;
++set_real_ip_from 130.176.140.0/22;
++set_real_ip_from 130.176.144.0/20;
++set_real_ip_from 130.176.160.0/19;
++set_real_ip_from 130.176.192.0/19;
++set_real_ip_from 204.246.166.0/24;
++set_real_ip_from 205.251.218.0/24;
+ 
++# 두 CDN 모두 접속자 IP 를 X-Forwarded-For 의 맨 끝에 붙인다. recursive 를 켜지 않으면
++# Nginx 는 맨 끝 값만 쓰므로, 접속자가 앞쪽에 넣은 위조 값은 무시된다.
++real_ip_header X-Forwarded-For;
++
++# CloudFront 는 캐시를 끈 응답을 압축하지 않으므로 원본에서 압축한다
++gzip on;
++gzip_proxied any;
++gzip_vary on;
++gzip_min_length 1024;
++gzip_types application/json text/plain;
++
+ # HTTP → HTTPS 리다이렉트
+ server {
+     listen 80;
+-    server_name api.q-asker.com;
++    server_name api.q-asker.com api-test.q-asker.com;
+ 
+     location / {
+         return 301 https://$host$request_uri;
+@@ -42,11 +106,11 @@
+ server {
+     listen 443 ssl;
+     http2 on;
+-    server_name api.q-asker.com;
++    server_name api.q-asker.com api-test.q-asker.com;
+ 
+-    # SSL 인증서 (Cloudflare Origin CA)
+-    ssl_certificate /etc/ssl/cloudflare/api.q-asker.com.pem;
+-    ssl_certificate_key /etc/ssl/cloudflare/api.q-asker.com.key;
++    # SSL 인증서 (Let's Encrypt — CloudFront 는 Cloudflare Origin CA 를 신뢰하지 않는다)
++    ssl_certificate /etc/letsencrypt/live/api.q-asker.com/fullchain.pem;
++    ssl_certificate_key /etc/letsencrypt/live/api.q-asker.com/privkey.pem;
+ 
+     # SSL 보안 설정
+     ssl_protocols TLSv1.2 TLSv1.3;
+@@ -74,7 +138,8 @@
+         # [헤더 설정] 실제 클라이언트의 정보를 Spring Boot에 전달하기 위함
+         proxy_set_header Host $host;
+         proxy_set_header X-Real-IP $remote_addr;
+-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
++        # 앱은 첫 번째 값을 레이트리밋 키로 쓴다. 위에서 복원한 IP 하나만 넘겨 위조를 막는다
++        proxy_set_header X-Forwarded-For $remote_addr;
+         proxy_set_header X-Forwarded-Proto $scheme;
+ 
+         # 1. 브라우저가 보낸 Origin(출처)을 백엔드에 그대로 전달

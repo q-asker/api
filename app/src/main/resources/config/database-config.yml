@@ -17,8 +17,6 @@ spring:
   config:
     activate:
       on-profile: local
-  cache:
-    type: none
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
@@ -39,8 +37,6 @@ spring:
   config:
     activate:
       on-profile: prod
-  cache:
-    type: simple
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:

@@ -5,7 +5,7 @@ on:
     branches:
       - develop
     paths:
-      - 'modules/**/src/main/java/**'
+      - 'app/src/main/java/**'
       - 'app/src/main/resources/application*.yml'
       - 'app/src/main/resources/config/**'
 

@@ -1,9 +1,0 @@
-plugins {
-    id "java-library"
-}
-
-dependencies {
-
-    api project(":global")
-    api project(":quiz-set-api")
-}

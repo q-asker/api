@@ -1,0 +1,44 @@
+--- a/infra/blue-green/nginx/conf.d/default.conf	2026-12-26 15:47:40
++++ b/infra/blue-green/nginx/conf.d/default.conf	2026-12-26 15:47:40
+@@ -92,6 +92,12 @@
+ gzip_min_length 1024;
+ gzip_types application/json text/plain;
+ 
++# CloudFront 배포를 거친 요청인지 확인. 파일 내용: "<시크릿>" 1;
++map $http_x_origin_verify $from_cloudfront {
++    default 0;
++    include /etc/nginx/secrets/origin-verify.map;
++}
++
+ # HTTP → HTTPS 리다이렉트
+ server {
+     listen 80;
+@@ -128,7 +134,20 @@
+     # [핵심] service-url.inc 파일을 포함하여 $service_url 변수를 가져옴
+     include /etc/nginx/conf.d/service-url.inc;
+ 
++    # deploy.sh 가 서버 안에서 직접 호출해 현재 색상을 판별하므로 검사하지 않는다
++    location = /status {
++        proxy_pass $service_url;
++        proxy_http_version 2;
++        proxy_set_header Host $host;
++        proxy_set_header X-Forwarded-For $remote_addr;
++        proxy_set_header X-Forwarded-Proto $scheme;
++    }
++
+     location / {
++        if ($from_cloudfront = 0) {
++            return 403;
++        }
++
+         # Docker DNS가 $service_url(예: app-blue)을 내부 IP로 변환하여 전달
+         proxy_pass $service_url;
+         proxy_http_version 2;
+@@ -138,6 +157,7 @@
+         # [헤더 설정] 실제 클라이언트의 정보를 Spring Boot에 전달하기 위함
+         proxy_set_header Host $host;
+         proxy_set_header X-Real-IP $remote_addr;
++        proxy_set_header X-Origin-Verify "";
+         # 앱은 첫 번째 값을 레이트리밋 키로 쓴다. 위에서 복원한 IP 하나만 넘겨 위조를 막는다
+         proxy_set_header X-Forwarded-For $remote_addr;
+         proxy_set_header X-Forwarded-Proto $scheme;

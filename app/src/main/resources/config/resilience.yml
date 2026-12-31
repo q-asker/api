@@ -9,7 +9,7 @@ resilience4j:
         # [서킷의 계측 단위] AIServerAdapter.streamRequest 가 @CircuitBreaker 지점이고 그 안에서
         # generateQuiz 가 끝날 때까지 머문다 — 서킷이 재는 '한 호출'은 HTTP 호출 1건이 아니라 생성 세션 전체다.
         # 세션 직렬 상한 = 청크 2회 600s + 검증 꼬리 300s + 보류 재생성 300s = 1200s (구간별 상한은 call-timeout 300s).
-        # 관측 최대 971s (2026-09-04). q-asker.sse.timeout-ms 와 같은 산식이므로 함께 재산정한다.
+        # 관측 최대 971s (2026-09-04).
         #
         # slow-call 경로 비활성 — 느림을 별도 모수로 잡지 않는다. 타임아웃 계층(connect 10s / read 150s /
         # call 300s)이 병리적 느림을 GeminiInfraException(실패)으로 변환하므로, 실패율 경로가 이를 단일 실패
@@ -51,14 +51,14 @@ resilience4j:
         # 이벤트 링버퍼(상태전이·호출 이벤트 보관, 모니터링/리스너용) — 동작 무관. 최근 10개면 저트래픽 디버깅에 충분.
         event-consumer-buffer-size: 10
         # [실패의 정의 — 서킷의 공리] 화이트리스트: 등록된 GeminiInfraException만 '실패'로 세고 나머지 예외는
-        # 성공 취급. GeminiInfraException은 두 필터를 다 통과할 때만 throw — ①종류: CustomException(비즈니스·
+        # 성공 취급. GeminiInfraException은 두 필터를 다 통과할 때만 throw — ①종류: 업무 예외(비즈니스·
         # 검증·사용자 오류) 제외한 인프라 예외(타임아웃 connect/read/call·SDK 오류 등) ②진행도: delivered==0
         # (첫 문제조차 못 냄). 부분 전달(delivered>0) 후 오류나 비즈니스 오류는 실패 아님.
         # 화이트리스트인 이유: 서킷은 인프라 보호용 — 기본값(모든 예외=실패)이면 사용자 불량입력 급증이 서킷을
         # 열어 전체 차단(인프라는 멀쩡한데 오작동). → 모든 지표(33%·51%)·과반 논리가 이 '인프라·출력0' 정의 위에
         # 서고, 그래서 실패가 희소·비군집이라 과반 신호가 깨끗하다.
         record-exceptions:
-          - com.icc.qasker.ai.exception.GeminiInfraException
+          - com.icc.qasker.domain.ai.exception.GeminiInfraException
     metrics:
       enabled: true
 
@@ -72,9 +72,10 @@ q-asker:
       CRITICAL:
         capacity: 10
         refill-per-minute: 10
-      HEAVY:
-        capacity: 10
-        refill-per-minute: 10
+      # 2초 간격 폴링 = 클라이언트당 분당 30회. 비로그인은 IP 단위라 같은 NAT 뒤 10명까지 동시 생성을 버틴다.
+      POLLING:
+        capacity: 300
+        refill-per-minute: 300
       WRITE:
         capacity: 20
         refill-per-minute: 20

@@ -1,0 +1,43 @@
+package com.icc.qasker.domain.ai.application.blank;
+
+import com.icc.qasker.domain.ai.application.ChunkedQuizGenerator;
+import com.icc.qasker.domain.ai.application.QuizTypeSpec;
+import com.icc.qasker.domain.ai.application.blank.prompt.BlankGuideLine;
+import com.icc.qasker.domain.ai.application.blank.prompt.BlankRequestPrompt;
+import com.icc.qasker.domain.ai.application.i18n.GuideLines;
+import com.icc.qasker.domain.ai.model.AIProblem;
+import com.icc.qasker.domain.common.model.QuizType;
+import org.springframework.stereotype.Component;
+
+/** 빈칸채우기(BLANK) 퀴즈 유형. 생성 엔진은 {@link ChunkedQuizGenerator} 하나를 공유하고, 이 클래스는 이 유형의 차이만 정의한다. */
+@Component
+public class BlankQuizOrchestrator implements QuizTypeSpec {
+
+  /** 이 유형에서 허용하는 최대 선지 수. 초과 문항은 채택하지 않는다. */
+  private static final int MAX_SELECTION_COUNT = 4;
+
+  @Override
+  public QuizType getSupportedType() {
+    return QuizType.BLANK;
+  }
+
+  @Override
+  public String systemGuideLine(String language) {
+    return GuideLines.withLanguage(BlankGuideLine.content, language);
+  }
+
+  @Override
+  public String requestPrompt(int quizCount, String customInstruction) {
+    return BlankRequestPrompt.generate(quizCount, customInstruction);
+  }
+
+  @Override
+  public String dedupInstruction() {
+    return BlankRequestPrompt.DEDUP_INSTRUCTION;
+  }
+
+  @Override
+  public boolean accept(AIProblem problem) {
+    return problem.hasAtMostSelections(MAX_SELECTION_COUNT);
+  }
+}
