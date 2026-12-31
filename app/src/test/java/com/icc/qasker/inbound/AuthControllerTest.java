@@ -16,16 +16,17 @@ import com.icc.qasker.config.properties.QAskerProperties;
 import com.icc.qasker.domain.auth.application.AccessTokenHandler;
 import com.icc.qasker.domain.auth.application.LogoutService;
 import com.icc.qasker.domain.auth.application.TokenRotationService;
-import com.icc.qasker.domain.auth.application.UserPrincipal;
-import com.icc.qasker.domain.auth.model.User;
+import com.icc.qasker.domain.auth.usecase.IssueRefreshTokenUseCase;
 import com.icc.qasker.domain.auth.usecase.LogoutUseCase;
 import com.icc.qasker.domain.auth.usecase.RefreshTokenUseCase;
 import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.inbound.auth.UserPrincipal;
 import com.icc.qasker.inbound.cookie.RefreshTokenCookie;
 import com.icc.qasker.inbound.handler.OAuth2LoginSuccessHandler;
 import com.icc.qasker.util.RefreshTokenUtil;
 import com.icc.qasker.util.RefreshTokenUtil.RotateResult;
 import jakarta.servlet.http.Cookie;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,10 @@ class AuthControllerTest {
         new TokenRotationService(refreshTokenUtil, accessTokenHandler);
     RefreshTokenCookie refreshTokenCookie = new RefreshTokenCookie(jwtProperties);
     loginSuccessHandler =
-        new OAuth2LoginSuccessHandler(tokenRotationService, refreshTokenCookie, qAskerProperties);
+        new OAuth2LoginSuccessHandler(
+            new IssueRefreshTokenUseCase(tokenRotationService),
+            refreshTokenCookie,
+            qAskerProperties);
     mockMvc =
         MockMvcBuilders.standaloneSetup(
                 new AuthController(
@@ -122,10 +126,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("소셜 로그인에 성공하면 리프레시 토큰 쿠키를 심고 프론트로 돌려보낸다")
   void loginIssuesRefreshCookie() throws Exception {
-    User user = mock(User.class);
-    when(user.getUserId()).thenReturn("user-1");
-    UserPrincipal principal = mock(UserPrincipal.class);
-    when(principal.getUser()).thenReturn(user);
+    UserPrincipal principal = new UserPrincipal("user-1", "ROLE_USER", Map.of());
     Authentication authentication = mock(Authentication.class);
     when(authentication.getPrincipal()).thenReturn(principal);
     when(refreshTokenUtil.issue("user-1")).thenReturn("new-rt");

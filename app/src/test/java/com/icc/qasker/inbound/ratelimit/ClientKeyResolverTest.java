@@ -2,8 +2,7 @@ package com.icc.qasker.inbound.ratelimit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.icc.qasker.domain.auth.application.PrincipalExtractor;
-import com.icc.qasker.domain.auth.model.User;
+import com.icc.qasker.inbound.auth.PrincipalExtractor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,13 +37,12 @@ class ClientKeyResolverTest {
   class Authenticated {
 
     @Test
-    @DisplayName("User principal이면 'user:{userId}' 형식을 반환한다")
+    @DisplayName("userId principal이면 'user:{userId}' 형식을 반환한다")
     void returnsUserKey() {
-      User user = User.builder().userId("user-abc").role("ROLE_USER").build();
       SecurityContextHolder.getContext()
           .setAuthentication(
               new UsernamePasswordAuthenticationToken(
-                  user, null, AuthorityUtils.createAuthorityList("ROLE_USER")));
+                  "user-abc", null, AuthorityUtils.createAuthorityList("ROLE_USER")));
 
       assertThat(resolver.resolve(new MockHttpServletRequest())).isEqualTo("user:user-abc");
     }

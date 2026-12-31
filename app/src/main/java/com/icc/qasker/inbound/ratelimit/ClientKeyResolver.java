@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound.ratelimit;
 
-import com.icc.qasker.domain.auth.application.PrincipalExtractor;
+import com.icc.qasker.inbound.auth.PrincipalExtractor;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;

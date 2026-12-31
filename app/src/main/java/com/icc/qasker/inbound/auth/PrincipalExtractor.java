@@ -1,6 +1,5 @@
-package com.icc.qasker.domain.auth.application;
+package com.icc.qasker.inbound.auth;
 
-import com.icc.qasker.domain.auth.model.User;
 import java.util.Optional;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,11 +16,8 @@ public class PrincipalExtractor {
       return Optional.empty();
     }
     Object principal = authentication.getPrincipal();
-    if (principal instanceof User user) {
-      return Optional.of(user.getUserId());
-    }
     if (principal instanceof UserPrincipal userPrincipal) {
-      return Optional.of(userPrincipal.getUser().getUserId());
+      return Optional.of(userPrincipal.getUserId());
     }
     if (principal instanceof String s && !s.isBlank() && !"anonymousUser".equalsIgnoreCase(s)) {
       return Optional.of(s);

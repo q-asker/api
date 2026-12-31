@@ -35,12 +35,12 @@ public class GlobalExceptionHandler {
       CustomException customException) {
     logCustomException(customException);
 
-    return ResponseEntity.status(customException.getHttpStatus())
+    return ResponseEntity.status(ErrorStatus.of(customException.getType()))
         .body(new CustomErrorResponse(customException.getCode(), customException.getMessage()));
   }
 
   private void logCustomException(CustomException customException) {
-    if (customException.getHttpStatus().is4xxClientError()) {
+    if (ErrorStatus.of(customException.getType()).is4xxClientError()) {
       if (customException.getContext() != null) {
         log.warn(
             "[{}] {}", customException.getContext(), customException.getMessage(), customException);

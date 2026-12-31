@@ -1,15 +1,13 @@
 package com.icc.qasker.inbound.filter;
 
-import com.icc.qasker.domain.auth.application.JwtProvider;
-import com.icc.qasker.domain.auth.model.User;
-import com.icc.qasker.domain.auth.repository.UserRepository;
+import com.icc.qasker.domain.auth.usecase.AuthenticateUseCase;
+import com.icc.qasker.domain.auth.usecase.AuthenticateUseCase.AuthenticatedUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
-import java.util.Objects;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,14 +19,12 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 public class JwtTokenAuthenticationFilter extends BasicAuthenticationFilter {
 
   private static final String BEARER_PREFIX = "Bearer ";
-  private final JwtProvider jwtProvider;
-  private final UserRepository userRepository;
+  private final AuthenticateUseCase authenticateUseCase;
 
   public JwtTokenAuthenticationFilter(
-      AuthenticationManager authManager, UserRepository userRepository, JwtProvider jwtProvider) {
+      AuthenticationManager authManager, AuthenticateUseCase authenticateUseCase) {
     super(authManager);
-    this.jwtProvider = jwtProvider;
-    this.userRepository = userRepository;
+    this.authenticateUseCase = authenticateUseCase;
   }
 
   @Override
@@ -43,28 +39,22 @@ public class JwtTokenAuthenticationFilter extends BasicAuthenticationFilter {
     }
     String accessToken = authorizationHeader.substring(BEARER_PREFIX.length());
 
-    String userId = jwtProvider.verifyAndExtractUserId(accessToken);
-    if (userId == null || userId.isBlank()) {
-      chain.doFilter(request, response);
-      return;
-    }
-
     Authentication existing = SecurityContextHolder.getContext().getAuthentication();
     if (existing != null && existing.isAuthenticated()) {
       chain.doFilter(request, response);
       return;
     }
 
-    User user = userRepository.findById(userId).orElse(null);
+    AuthenticatedUser user =
+        authenticateUseCase.invoke(new AuthenticateUseCase.Input(accessToken)).user().orElse(null);
     if (user == null) {
       chain.doFilter(request, response);
       return;
     }
 
-    String role = Objects.toString(user.getRole(), "ROLE_USER");
-    var authorities = List.of(new SimpleGrantedAuthority(role));
+    var authorities = List.of(new SimpleGrantedAuthority(user.role()));
     UsernamePasswordAuthenticationToken authentication =
-        new UsernamePasswordAuthenticationToken(user, null, authorities);
+        new UsernamePasswordAuthenticationToken(user.userId(), null, authorities);
     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
     SecurityContextHolder.getContext().setAuthentication(authentication);
     chain.doFilter(request, response);

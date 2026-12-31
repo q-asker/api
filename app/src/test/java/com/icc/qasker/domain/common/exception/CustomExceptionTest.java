@@ -37,15 +37,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.http.HttpStatus;
 
 class CustomExceptionTest {
 
   @ParameterizedTest
   @MethodSource("exceptions")
-  @DisplayName("오류마다 밖으로 나가는 상태 코드, code, 문구를 고정한다")
-  void contract(CustomException e, HttpStatus httpStatus, String code, String message) {
-    assertThat(e.getHttpStatus()).isEqualTo(httpStatus);
+  @DisplayName("오류마다 밖으로 나가는 종류, code, 문구를 고정한다")
+  void contract(CustomException e, ErrorType type, String code, String message) {
+    assertThat(e.getType()).isEqualTo(type);
     assertThat(e.getCode()).isEqualTo(code);
     assertThat(e.getMessage()).isEqualTo(message);
   }
@@ -54,156 +53,153 @@ class CustomExceptionTest {
     return Stream.of(
         arguments(
             new ServerErrorException(),
-            HttpStatus.INTERNAL_SERVER_ERROR,
+            ErrorType.SERVER_FAILURE,
             "DEFAULT_ERROR",
             "서버 오류가 발생했습니다."),
         arguments(
             new InvalidUrlException(),
-            HttpStatus.UNPROCESSABLE_CONTENT,
+            ErrorType.UNACCEPTABLE_VALUE,
             "INVALID_URL_REQUEST",
             "유효하지 않은 url입니다"),
         arguments(
-            new UnauthorizedException(), HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "로그인이 필요합니다."),
+            new UnauthorizedException(), ErrorType.UNAUTHENTICATED, "UNAUTHORIZED", "로그인이 필요합니다."),
         arguments(
             new NotEnoughAccessException(),
-            HttpStatus.FORBIDDEN,
+            ErrorType.NO_PERMISSION,
             "NOT_ENOUGH_ACCESS",
             "접근 권한이 없습니다."),
         arguments(
             new UserNotFoundException(),
-            HttpStatus.UNAUTHORIZED,
+            ErrorType.UNAUTHENTICATED,
             "USER_NOT_FOUND",
             "사용자를 찾을 수 없습니다."),
         arguments(
             new TokenGenerationFailedException(new RuntimeException()),
-            HttpStatus.INTERNAL_SERVER_ERROR,
+            ErrorType.SERVER_FAILURE,
             "TOKEN_GENERATION_FAILED",
             "로그인에 실패했습니다."),
         arguments(
             new LoginRequiredException(),
-            HttpStatus.UNAUTHORIZED,
+            ErrorType.UNAUTHENTICATED,
             "LOGIN_REQUIRED",
             "재로그인이 필요합니다."),
         arguments(
-            new PostNotFoundException(), HttpStatus.NOT_FOUND, "POST_NOT_FOUND", "게시글을 찾을 수 없습니다."),
+            new PostNotFoundException(), ErrorType.NOT_FOUND, "POST_NOT_FOUND", "게시글을 찾을 수 없습니다."),
         arguments(
             new AlreadyAnsweredException(),
-            HttpStatus.FORBIDDEN,
+            ErrorType.NO_PERMISSION,
             "ALREADY_ANSWERED",
             "답변이 달린 글은 수정 및 삭제가 불가능합니다."),
         arguments(
             new OutOfFileSizeException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "OUT_OF_FILE_SIZE",
             "허용되지 않은 파일 크기입니다."),
         arguments(
             new FileNameNotExistException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "FILE_NAME_NOT_EXIST",
             "파일 이름이 존재하지 않습니다"),
         arguments(
             new FileNameTooLongException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "FILE_NAME_TOO_LONG",
             "파일 이름이 깁니다"),
         arguments(
             new ExtensionInvalidException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "EXTENSION_INVALID",
             "허용하지 않는 확장자입니다."),
         arguments(
             new FileUploadFailedException(),
-            HttpStatus.INTERNAL_SERVER_ERROR,
+            ErrorType.SERVER_FAILURE,
             "FILE_UPLOAD_FAILED",
             "파일 업로드에 실패했습니다."),
         arguments(
             new UnsupportedFileTypeException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "UNSUPPORTED_FILE_TYPE",
             "지원하지 않는 파일 형식입니다."),
         arguments(
             new ConvertFailedException("id=5", new RuntimeException()),
-            HttpStatus.INTERNAL_SERVER_ERROR,
+            ErrorType.SERVER_FAILURE,
             "CONVERT_FAILED",
             "파일 변환에 실패했습니다."),
         arguments(
             new AiServerCommunicationException("id=5", new RuntimeException()),
-            HttpStatus.INTERNAL_SERVER_ERROR,
+            ErrorType.SERVER_FAILURE,
             "AI_SERVER_COMMUNICATION_ERROR",
             "AI 서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요."),
         arguments(
             new AiServerResponseException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "AI_SERVER_RESPONSE_ERROR",
             "퀴즈 생성에 실패했습니다"),
         arguments(
             new UploadedFileDeletedException("id=5"),
-            HttpStatus.GONE,
+            ErrorType.DELETED,
             "UPLOADED_FILE_DELETED",
             "업로드한 파일이 삭제되었습니다. 파일을 다시 업로드해주세요."),
         arguments(
             new ExtensionNotExistException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "EXTENSION_NOT_EXIST",
             "확장자가 존재하지 않습니다"),
         arguments(
             new QuizCountNotAllowedException("id=5"),
-            HttpStatus.UNPROCESSABLE_CONTENT,
+            ErrorType.UNACCEPTABLE_VALUE,
             "QUIZ_COUNT_NOT_ALLOWED",
             "선택할 수 없는 문제 수입니다."),
         arguments(
             new DuplicatedGenerationException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "AI_DUPLICATED_GENERATION",
             "이미 생성중인 퀴즈입니다."),
         arguments(
             new ProblemNotFoundException(),
-            HttpStatus.NOT_FOUND,
+            ErrorType.NOT_FOUND,
             "PROBLEM_NOT_FOUND",
             "해당 문제를 찾을 수 없습니다."),
         arguments(
             new ProblemSetNotFoundException(),
-            HttpStatus.NOT_FOUND,
+            ErrorType.NOT_FOUND,
             "PROBLEM_SET_NOT_FOUND",
             "문제 세트를 찾을 수 없습니다."),
         arguments(
             new QualityReviewNoTargetException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "QUALITY_REVIEW_NO_TARGET",
             "품질 재검토할 문항이 없는 세트입니다."),
         arguments(
             new GradeUnsupportedQuizTypeException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "GRADE_UNSUPPORTED_QUIZ_TYPE",
             "REAL_BLANK 유형만 채점할 수 있습니다."),
         arguments(
-            new FailConvertException(),
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            "FAIL_CONVERT",
-            "컨버팅에 실패했습니다."),
+            new FailConvertException(), ErrorType.SERVER_FAILURE, "FAIL_CONVERT", "컨버팅에 실패했습니다."),
         arguments(
             new QuizHistoryNotFoundException(),
-            HttpStatus.NOT_FOUND,
+            ErrorType.NOT_FOUND,
             "QUIZ_HISTORY_NOT_FOUND",
             "퀴즈 히스토리를 찾을 수 없습니다."),
         arguments(
             new FolderNotFoundException(),
-            HttpStatus.NOT_FOUND,
+            ErrorType.NOT_FOUND,
             "FOLDER_NOT_FOUND",
             "폴더를 찾을 수 없습니다."),
         arguments(
             new FolderLimitExceededException(),
-            HttpStatus.CONFLICT,
+            ErrorType.CONFLICT,
             "FOLDER_LIMIT_EXCEEDED",
             "폴더는 최대 100개까지 만들 수 있습니다."),
         arguments(
             new FolderNameInvalidException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "FOLDER_NAME_INVALID",
             "폴더 이름은 1자 이상 50자 이하여야 합니다."),
         arguments(
             new FolderIdRequiredException(),
-            HttpStatus.BAD_REQUEST,
+            ErrorType.INVALID_REQUEST,
             "FOLDER_ID_REQUIRED",
             "folderId가 필요합니다."));
   }

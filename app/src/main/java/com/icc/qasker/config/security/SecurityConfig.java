@@ -2,9 +2,8 @@ package com.icc.qasker.config.security;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
-import com.icc.qasker.domain.auth.application.JwtProvider;
-import com.icc.qasker.domain.auth.application.PrincipalOAuth2UserService;
-import com.icc.qasker.domain.auth.repository.UserRepository;
+import com.icc.qasker.domain.auth.usecase.AuthenticateUseCase;
+import com.icc.qasker.inbound.auth.PrincipalOAuth2UserService;
 import com.icc.qasker.inbound.filter.JwtTokenAuthenticationFilter;
 import com.icc.qasker.inbound.filter.RateLimitFilter;
 import com.icc.qasker.inbound.handler.OAuth2LoginSuccessHandler;
@@ -26,11 +25,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @AllArgsConstructor
 public class SecurityConfig {
 
-  private final UserRepository userRepository;
+  private final AuthenticateUseCase authenticateUseCase;
   private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
   private final PrincipalOAuth2UserService principalOauth2UserService;
   private final RateLimitFilter rateLimitFilter;
-  private final JwtProvider jwtProvider;
   private final SecurityErrorResponder securityErrorResponder;
 
   @Bean
@@ -57,7 +55,7 @@ public class SecurityConfig {
                         (request, response, accessDeniedException) ->
                             securityErrorResponder.writeForbidden(response)))
         .addFilterBefore(
-            new JwtTokenAuthenticationFilter(authenticationManager, userRepository, jwtProvider),
+            new JwtTokenAuthenticationFilter(authenticationManager, authenticateUseCase),
             UsernamePasswordAuthenticationFilter.class)
         .addFilterAfter(rateLimitFilter, JwtTokenAuthenticationFilter.class)
         .authorizeHttpRequests(

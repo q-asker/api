@@ -1,8 +1,8 @@
 package com.icc.qasker.domain.quizset.usecase;
 
 import com.icc.qasker.domain.quizset.application.grade.GradeService;
-import com.icc.qasker.domain.quizset.application.grade.SubmittedAnswer;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader.GradeOutcome;
+import com.icc.qasker.domain.quizset.model.SubmittedAnswer;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

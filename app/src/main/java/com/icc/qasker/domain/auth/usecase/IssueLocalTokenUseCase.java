@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.auth.usecase;
 
-import com.icc.qasker.domain.auth.application.JwtProvider;
-import com.icc.qasker.domain.auth.repository.UserRepository;
+import com.icc.qasker.domain.auth.application.AccessTokenService;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
@@ -13,12 +12,11 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class IssueLocalTokenUseCase {
 
-  private final UserRepository userRepository;
-  private final JwtProvider jwtProvider;
+  private final AccessTokenService accessTokenService;
 
   /** 기존 User의 액세스 토큰을 발급한다. */
   public Output invoke(Input input) {
-    return new Output(userRepository.findById(input.userId()).map(jwtProvider::sign));
+    return new Output(accessTokenService.issue(input.userId()));
   }
 
   public record Input(String userId) {}

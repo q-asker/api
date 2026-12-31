@@ -1,6 +1,5 @@
-package com.icc.qasker.domain.auth.application;
+package com.icc.qasker.inbound.auth;
 
-import com.icc.qasker.domain.auth.model.User;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
@@ -13,12 +12,13 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 @AllArgsConstructor
 public class UserPrincipal implements OAuth2User {
 
-  private User user;
+  private String userId;
+  private String role;
   private Map<String, Object> attributes;
 
   @Override
   public String getName() {
-    return user.getUserId();
+    return userId;
   }
 
   @Override
@@ -29,7 +29,7 @@ public class UserPrincipal implements OAuth2User {
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
     Collection<GrantedAuthority> collect = new ArrayList<GrantedAuthority>();
-    collect.add(() -> user.getRole());
+    collect.add(() -> role);
     return collect;
   }
 }

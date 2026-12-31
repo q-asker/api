@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.board.application.BoardAdminService;
+import com.icc.qasker.domain.board.application.ImageUploadService;
 import com.icc.qasker.domain.board.usecase.CreateUpdateLogUseCase;
 import com.icc.qasker.domain.board.usecase.ReplyUseCase;
 import com.icc.qasker.domain.board.usecase.UpdateUpdateLogUseCase;
@@ -56,7 +57,7 @@ class AdminControllerTest {
             new CreateUpdateLogUseCase(boardAdminService),
             new UpdateUpdateLogUseCase(boardAdminService),
             new ReplyUseCase(boardAdminService),
-            new UploadImageUseCase(objectStorageService));
+            new UploadImageUseCase(new ImageUploadService(objectStorageService)));
   }
 
   private MultipartFile validImageFile() throws IOException {

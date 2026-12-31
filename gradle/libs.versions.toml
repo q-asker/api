@@ -22,6 +22,7 @@ hashids = "1.0.3"
 resilience4j = "2.4.0"
 oci = "3.95.1"
 httpclient5 = "5.6.4"
+archunit = "1.5.1"
 
 [libraries]
 # ── BOMs ────────────────────────────────────────────────
@@ -42,6 +43,7 @@ resilience4j-spring-boot3 = { module = "io.github.resilience4j:resilience4j-spri
 oci-objectstorage = { module = "com.oracle.oci.sdk:oci-java-sdk-objectstorage", version.ref = "oci" }
 oci-httpclient-jersey3 = { module = "com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey3", version.ref = "oci" }
 httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version.ref = "httpclient5" }
+archunit-junit6 = { module = "com.tngtech.archunit:archunit-junit6", version.ref = "archunit" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

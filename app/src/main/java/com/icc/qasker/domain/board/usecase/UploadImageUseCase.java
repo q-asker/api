@@ -1,7 +1,6 @@
 package com.icc.qasker.domain.board.usecase;
 
-import com.icc.qasker.domain.oci.application.ObjectStorageService;
-import com.icc.qasker.outbound.oci.request.ImageUploadRequest;
+import com.icc.qasker.domain.board.application.ImageUploadService;
 import java.io.InputStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -11,16 +10,15 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class UploadImageUseCase {
 
-  private final ObjectStorageService objectStorageService;
+  private final ImageUploadService imageUploadService;
 
   public Output invoke(Input input) {
     return new Output(
-        objectStorageService.uploadImage(
-            ImageUploadRequest.of(
-                input.inputStream(),
-                input.contentLength(),
-                input.contentType(),
-                input.originalFileName())));
+        imageUploadService.upload(
+            input.inputStream(),
+            input.contentLength(),
+            input.contentType(),
+            input.originalFileName()));
   }
 
   public record Input(

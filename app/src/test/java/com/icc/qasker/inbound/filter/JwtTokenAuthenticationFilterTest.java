@@ -7,9 +7,11 @@ import static org.mockito.Mockito.when;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.icc.qasker.config.properties.JwtProperties;
+import com.icc.qasker.domain.auth.application.AccessTokenService;
 import com.icc.qasker.domain.auth.application.JwtProvider;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.repository.UserRepository;
+import com.icc.qasker.domain.auth.usecase.AuthenticateUseCase;
 import java.util.Date;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -46,7 +48,8 @@ class JwtTokenAuthenticationFilterTest {
     userRepository = mock(UserRepository.class);
     filter =
         new JwtTokenAuthenticationFilter(
-            mock(AuthenticationManager.class), userRepository, jwtProvider);
+            mock(AuthenticationManager.class),
+            new AuthenticateUseCase(new AccessTokenService(jwtProvider, userRepository)));
   }
 
   @AfterEach
@@ -86,7 +89,7 @@ class JwtTokenAuthenticationFilterTest {
   class ValidToken {
 
     @Test
-    @DisplayName("SecurityContext에 User principal과 role이 세팅된다")
+    @DisplayName("SecurityContext에 userId와 role이 세팅된다")
     void setsAuthentication() throws Exception {
       User user = User.builder().userId(USER_ID).role("ROLE_USER").build();
       when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
@@ -97,7 +100,7 @@ class JwtTokenAuthenticationFilterTest {
       Authentication auth = SecurityContextHolder.getContext().getAuthentication();
       assertThat(auth).isNotNull();
       assertThat(auth.isAuthenticated()).isTrue();
-      assertThat(((User) auth.getPrincipal()).getUserId()).isEqualTo(USER_ID);
+      assertThat(auth.getPrincipal()).isEqualTo(USER_ID);
       assertThat(auth.getAuthorities()).extracting(Object::toString).containsExactly("ROLE_USER");
     }
 

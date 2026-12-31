@@ -1,6 +1,7 @@
 package com.icc.qasker.domain.quizset.application.bench;
 
 import com.icc.qasker.domain.quizset.application.quality.ExplanationFormatValidator;
+import com.icc.qasker.domain.quizset.model.Measurement;
 import com.icc.qasker.domain.quizset.model.ProblemQualityLog;
 import com.icc.qasker.domain.quizset.repository.ProblemQualityLogRepository;
 import com.sun.management.OperatingSystemMXBean;
@@ -216,21 +217,6 @@ public class ExplanationReviewBench {
                     .executeUpdate());
     return deleted == null ? 0 : deleted;
   }
-
-  /**
-   * 반복 측정 결과. CPU·힙·DB 카운터는 배치 전후 차이다.
-   *
-   * @param dbDelta performance_schema.global_status 카운터별 델타
-   */
-  public record Measurement(
-      int iterations,
-      int reviewedPerCall,
-      long totalReviews,
-      long wallMicros,
-      long appCpuMicros,
-      long heapBeforeBytes,
-      long heapAfterBytes,
-      Map<String, Long> dbDelta) {}
 
   private static String largeJson(int approxChars) {
     return "{\"stem\":\"" + filler(approxChars) + "\",\"selections\":[]}";

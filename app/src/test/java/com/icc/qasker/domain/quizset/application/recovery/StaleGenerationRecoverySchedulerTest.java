@@ -10,6 +10,7 @@ import com.icc.qasker.domain.quizset.model.Selection;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import com.icc.qasker.domain.quizset.support.JpaIntegrationTestBase;
+import com.icc.qasker.domain.quizset.usecase.PurgeStaleProblemSetsUseCase;
 import com.icc.qasker.inbound.scheduler.StaleGenerationRecoveryScheduler;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -59,7 +60,7 @@ class StaleGenerationRecoverySchedulerTest extends JpaIntegrationTestBase {
 
   private StaleGenerationRecoveryScheduler scheduler() {
     return new StaleGenerationRecoveryScheduler(
-        new StaleGenerationRecoveryService(problemSetRepository));
+        new PurgeStaleProblemSetsUseCase(new StaleGenerationRecoveryService(problemSetRepository)));
   }
 
   private ProblemSet persistSet(String sessionId, GenerationStatus status) {

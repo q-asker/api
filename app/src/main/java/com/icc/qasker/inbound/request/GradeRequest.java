@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound.request;
 
-import com.icc.qasker.domain.quizset.application.grade.SubmittedAnswer;
+import com.icc.qasker.domain.quizset.model.SubmittedAnswer;
 import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
 import com.icc.qasker.util.HashUtil;
 import jakarta.validation.constraints.NotBlank;

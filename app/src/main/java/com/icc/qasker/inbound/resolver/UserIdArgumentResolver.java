@@ -1,7 +1,7 @@
 package com.icc.qasker.inbound.resolver;
 
-import com.icc.qasker.domain.auth.application.PrincipalExtractor;
 import com.icc.qasker.inbound.annotation.UserId;
+import com.icc.qasker.inbound.auth.PrincipalExtractor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.MethodParameter;
 import org.springframework.lang.Nullable;

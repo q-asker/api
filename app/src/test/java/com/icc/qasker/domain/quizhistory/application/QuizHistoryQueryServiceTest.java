@@ -298,7 +298,7 @@ class QuizHistoryQueryServiceTest {
   }
 
   @Test
-  @DisplayName("getHistoryList FOLDER: folderId 누락 시 400(BAD_REQUEST)")
+  @DisplayName("getHistoryList FOLDER: folderId 누락 시 FOLDER_ID_REQUIRED")
   void getHistoryList_folderScope_missingFolderId_throwsBadRequest() {
     assertThatThrownBy(
             () ->

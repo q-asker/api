@@ -1,7 +1,7 @@
 package com.icc.qasker.domain.quizset.usecase;
 
 import com.icc.qasker.domain.quizset.application.bench.ExplanationReviewBench;
-import com.icc.qasker.domain.quizset.application.bench.ExplanationReviewBench.Measurement;
+import com.icc.qasker.domain.quizset.model.Measurement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;

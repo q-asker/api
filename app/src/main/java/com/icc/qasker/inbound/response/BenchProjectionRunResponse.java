@@ -1,6 +1,6 @@
 package com.icc.qasker.inbound.response;
 
-import com.icc.qasker.domain.quizset.application.bench.ExplanationReviewBench.Measurement;
+import com.icc.qasker.domain.quizset.model.Measurement;
 import com.icc.qasker.domain.quizset.usecase.RunProjectionBenchUseCase;
 import java.util.Map;
 

@@ -12,6 +12,7 @@ import com.icc.qasker.domain.quizset.model.ProblemDetail;
 import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader.GradeOutcome;
 import com.icc.qasker.domain.quizset.model.SelectionDetail;
+import com.icc.qasker.domain.quizset.model.SubmittedAnswer;
 import com.icc.qasker.domain.quizset.usecase.GradeUseCase;
 import java.time.Instant;
 import java.util.List;
