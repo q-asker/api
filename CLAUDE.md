@@ -28,7 +28,7 @@
 | 컨테이너          | Jib (Docker)                                                          | 3.5.3          |
 | 포맷터           | Spotless + Google Java Format                                         | 8.8.0 / 1.25.2 |
 | DB 마이그레이션     | Flyway                                                                | (Boot BOM)     |
-| 테스트           | JUnit 5                                                               | 5.14.4         |
+| 테스트           | JUnit 6                                                               | 6.1.3          |
 
 ## 명령어 (Scripts)
 
