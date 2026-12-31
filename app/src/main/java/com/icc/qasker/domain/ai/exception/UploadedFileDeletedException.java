@@ -1,14 +1,18 @@
 package com.icc.qasker.domain.ai.exception;
 
-import com.icc.qasker.domain.common.exception.CustomException;
-import com.icc.qasker.domain.common.exception.ErrorType;
+import lombok.Getter;
 
 /** 올린 파일이 이미 지워졌다. */
-public class UploadedFileDeletedException extends CustomException {
+@Getter
+public class UploadedFileDeletedException extends RuntimeException {
 
   public static final String MESSAGE = "업로드한 파일이 삭제되었습니다. 파일을 다시 업로드해주세요.";
 
+  // 로그에만 남기는 부가 정보.
+  private final String context;
+
   public UploadedFileDeletedException(String context) {
-    super(ErrorType.DELETED, "UPLOADED_FILE_DELETED", MESSAGE, context);
+    super(MESSAGE);
+    this.context = context;
   }
 }

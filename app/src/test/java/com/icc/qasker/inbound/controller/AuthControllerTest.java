@@ -19,7 +19,7 @@ import com.icc.qasker.domain.auth.application.TokenRotationService;
 import com.icc.qasker.domain.auth.usecase.IssueRefreshTokenUseCase;
 import com.icc.qasker.domain.auth.usecase.LogoutUseCase;
 import com.icc.qasker.domain.auth.usecase.RefreshTokenUseCase;
-import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.UnauthorizedException;
 import com.icc.qasker.inbound.auth.UserPrincipal;
 import com.icc.qasker.inbound.cookie.RefreshTokenCookie;
 import com.icc.qasker.inbound.handler.OAuth2LoginSuccessHandler;
@@ -95,7 +95,7 @@ class AuthControllerTest {
   @DisplayName("쿠키 없이 재발급을 요청하면 인증 오류이고 토큰을 회전하지 않는다")
   void refreshWithoutCookie() {
     assertThat(catchThrowable(() -> mockMvc.perform(post("/auth/refresh"))))
-        .hasRootCauseInstanceOf(CustomException.class);
+        .hasRootCauseInstanceOf(UnauthorizedException.class);
     verify(refreshTokenUtil, never()).validateAndRotate(any());
   }
 

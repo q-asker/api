@@ -81,7 +81,7 @@ class ConvertServiceImplTest {
     // Given: 지원하지 않는 .txt 파일 경로를 준비한다
     Path txtFile = resourcePath("sample.txt");
 
-    // When & Then: convertToPdf 호출 시 CustomException이 발생하고,
+    // When & Then: convertToPdf 호출 시 UnsupportedFileTypeException이 발생하고,
     // 메시지가 UNSUPPORTED_FILE_TYPE의 메시지와 일치하는지 검증한다
     assertThatThrownBy(() -> convertService.convertToPdf(txtFile))
         .isInstanceOf(UnsupportedFileTypeException.class);
@@ -152,7 +152,7 @@ class ConvertServiceImplTest {
     verify(targetJob).execute();
   }
 
-  // 보장: LibreOffice 장애 시 원본 예외가 CustomException으로 래핑되어 클라이언트에 일관된 에러 응답을 반환한다
+  // 보장: LibreOffice 장애 시 원본 예외가 ConvertFailedException으로 래핑되어 클라이언트에 일관된 에러 응답을 반환한다
   @Test
   @DisplayName("변환 중 예외 발생 시 CONVERT_FAILED 예외를 던진다")
   void convertToPdf_conversionFails_throwsConvertFailed() {
@@ -163,7 +163,7 @@ class ConvertServiceImplTest {
     // (실제로는 LibreOffice 프로세스 오류, 타임아웃 등이 원인)
     when(documentConverter.convert(any(File.class))).thenThrow(new RuntimeException("변환 실패"));
 
-    // When & Then: 내부 RuntimeException이 CustomException(CONVERT_FAILED)으로 감싸져서 던져지는지 검증한다
+    // When & Then: 내부 RuntimeException이 ConvertFailedException으로 감싸져서 던져지는지 검증한다
     // 클라이언트는 항상 동일한 형태의 에러 응답을 받게 된다
     assertThatThrownBy(() -> convertService.convertToPdf(pptxFile))
         .isInstanceOf(ConvertFailedException.class);

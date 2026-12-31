@@ -14,8 +14,6 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.icc.qasker.domain.ai.exception.AiServerCommunicationException;
 import com.icc.qasker.domain.auth.exception.UserNotFoundException;
-import com.icc.qasker.domain.common.exception.CustomException;
-import com.icc.qasker.domain.common.exception.ErrorType;
 import com.icc.qasker.domain.common.exception.ServerErrorException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -26,8 +24,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -63,28 +59,8 @@ class GlobalExceptionHandlerTest {
     handlerLogger.detachAppender(logAppender);
   }
 
-  @ParameterizedTest
-  @CsvSource({
-    "INVALID_REQUEST, 400",
-    "UNAUTHENTICATED, 401",
-    "NO_PERMISSION, 403",
-    "NOT_FOUND, 404",
-    "CONFLICT, 409",
-    "DELETED, 410",
-    "UNACCEPTABLE_VALUE, 422",
-    "SERVER_FAILURE, 500"
-  })
-  @DisplayName("오류 종류마다 답하는 상태 코드를 고정한다")
-  void statusOfEveryType(ErrorType type, int status) {
-    CustomException exception = new CustomException(type, "CODE", "문구") {};
-
-    assertThat(
-            new GlobalExceptionHandler().handleCustomException(exception).getStatusCode().value())
-        .isEqualTo(status);
-  }
-
   @Test
-  @DisplayName("CustomException(4xx) → 해당 status + body message + WARN 로그")
+  @DisplayName("업무 예외(4xx) → 해당 status + body message + WARN 로그")
   void customException4xx() throws Exception {
     mockMvc
         .perform(get("/custom-4xx"))
@@ -95,7 +71,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  @DisplayName("CustomException(5xx, context 포함) → status + [context] ERROR 로그")
+  @DisplayName("업무 예외(5xx, context 포함) → status + [context] ERROR 로그")
   void customException5xxWithContext() throws Exception {
     mockMvc
         .perform(get("/custom-5xx"))

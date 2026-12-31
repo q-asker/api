@@ -10,8 +10,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizhistory.exception.FolderNotFoundException;
 import com.icc.qasker.domain.quizhistory.model.AnswerSnapshot;
 import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
@@ -124,7 +124,7 @@ class WrongAnswerSetServiceTest {
   void rejectsForeignFolder() {
     when(quizFolderRepository.findByIdAndUserId(FOLDER_ID, USER)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(this::run).isInstanceOf(CustomException.class);
+    assertThatThrownBy(this::run).isInstanceOf(FolderNotFoundException.class);
   }
 
   @Test

@@ -8,7 +8,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.quizhistory.exception.FolderLimitExceededException;
 import com.icc.qasker.domain.quizhistory.exception.FolderNameInvalidException;
 import com.icc.qasker.domain.quizhistory.exception.FolderNotFoundException;
@@ -121,7 +120,8 @@ class QuizFolderCommandServiceTest {
   void deleteFolder_notOwned_throws() {
     when(quizFolderRepository.findByIdAndUserId(9L, "u1")).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.deleteFolder("u1", 9L)).isInstanceOf(CustomException.class);
+    assertThatThrownBy(() -> service.deleteFolder("u1", 9L))
+        .isInstanceOf(FolderNotFoundException.class);
     verify(quizHistoryRepository, never()).clearFolderByFolderIdAndUserId(anyLong(), any());
     verify(quizFolderRepository, never()).delete(any());
   }

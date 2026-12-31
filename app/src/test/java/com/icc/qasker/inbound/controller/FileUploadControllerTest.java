@@ -14,7 +14,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.icc.qasker.domain.ai.application.GeminiFileService;
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.document.application.ConvertService;
 import com.icc.qasker.domain.oci.application.FileValidateService;
 import com.icc.qasker.domain.quizmake.application.upload.FileUploadService;
@@ -93,7 +92,7 @@ class FileUploadControllerTest {
                     mockMvc.perform(
                         multipart("/upload-doc")
                             .file(new MockMultipartFile("file", "lecture", null, CONTENT)))))
-        .hasRootCauseInstanceOf(CustomException.class);
+        .hasRootCauseInstanceOf(ExtensionNotExistException.class);
     verify(geminiFileService, never()).storePdf(any(), any());
   }
 }

@@ -51,7 +51,7 @@ resilience4j:
         # 이벤트 링버퍼(상태전이·호출 이벤트 보관, 모니터링/리스너용) — 동작 무관. 최근 10개면 저트래픽 디버깅에 충분.
         event-consumer-buffer-size: 10
         # [실패의 정의 — 서킷의 공리] 화이트리스트: 등록된 GeminiInfraException만 '실패'로 세고 나머지 예외는
-        # 성공 취급. GeminiInfraException은 두 필터를 다 통과할 때만 throw — ①종류: CustomException(비즈니스·
+        # 성공 취급. GeminiInfraException은 두 필터를 다 통과할 때만 throw — ①종류: 업무 예외(비즈니스·
         # 검증·사용자 오류) 제외한 인프라 예외(타임아웃 connect/read/call·SDK 오류 등) ②진행도: delivered==0
         # (첫 문제조차 못 냄). 부분 전달(delivered>0) 후 오류나 비즈니스 오류는 실패 아님.
         # 화이트리스트인 이유: 서킷은 인프라 보호용 — 기본값(모든 예외=실패)이면 사용자 불량입력 급증이 서킷을

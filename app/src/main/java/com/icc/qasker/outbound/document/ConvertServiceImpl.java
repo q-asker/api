@@ -1,6 +1,5 @@
 package com.icc.qasker.outbound.document;
 
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.document.application.ConvertService;
 import com.icc.qasker.domain.document.exception.ConvertFailedException;
 import com.icc.qasker.domain.document.exception.UnsupportedFileTypeException;
@@ -88,9 +87,6 @@ public class ConvertServiceImpl implements ConvertService {
       return pdfFile.toPath();
     } catch (Exception e) {
       sample.stop(conversionTimer(sourceType, "fail"));
-      if (e instanceof CustomException ce) {
-        throw ce;
-      }
       throw new ConvertFailedException("PDF 변환 중 오류: " + inputFile, e);
     }
   }

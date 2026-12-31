@@ -1,10 +1,12 @@
 package com.icc.qasker.domain.quizmake.application.upload;
 
 import com.icc.qasker.domain.ai.application.GeminiFileService;
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.exception.ServerErrorException;
 import com.icc.qasker.domain.document.application.ConvertService;
+import com.icc.qasker.domain.document.exception.ConvertFailedException;
+import com.icc.qasker.domain.document.exception.UnsupportedFileTypeException;
 import com.icc.qasker.domain.oci.application.FileValidateService;
+import com.icc.qasker.domain.oci.exception.FileUploadFailedException;
 import com.icc.qasker.domain.quizmake.exception.ExtensionNotExistException;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -68,10 +70,12 @@ public class FileUploadService {
       // 3. GCS 업로드 — PDF 의 단일 저장소. CDN 이 같은 객체를 사용자에게, 생성 시 Gemini 가 gs:// 로 직접 읽는다
       String cdnUrl = geminiFileService.storePdf(pdfFile, originalFileName);
       return cdnUrl;
+    } catch (ExtensionNotExistException
+        | UnsupportedFileTypeException
+        | ConvertFailedException
+        | FileUploadFailedException e) {
+      throw e;
     } catch (Exception e) {
-      if (e instanceof CustomException ce) {
-        throw ce;
-      }
       throw new ServerErrorException("파일 업로드 실패: " + originalFileName, e);
     } finally {
       deleteQuietly(tempFile);

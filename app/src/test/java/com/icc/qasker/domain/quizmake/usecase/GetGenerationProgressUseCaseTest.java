@@ -5,12 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressReader;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressStore;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizQueryService;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
@@ -102,7 +102,7 @@ class GetGenerationProgressUseCaseTest {
         .thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> useCase.invoke(new GetGenerationProgressUseCase.Input("nope", 0)))
-        .isInstanceOf(CustomException.class);
+        .isInstanceOf(ProblemSetNotFoundException.class);
   }
 
   private ProblemSet givenSet(GenerationStatus status, QuizType type) {

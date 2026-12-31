@@ -4,7 +4,6 @@ import com.icc.qasker.domain.ai.application.QualityVerificationRequest;
 import com.icc.qasker.domain.ai.application.QualityVerificationRequest.Mode;
 import com.icc.qasker.domain.ai.application.quality.QualityVerifier;
 import com.icc.qasker.domain.ai.model.QualityVerdict;
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.exception.ServerErrorException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.exception.QualityReviewNoTargetException;
@@ -85,7 +84,7 @@ public class QualityReviewService {
         () -> {
           try {
             review(problemSetIds);
-          } catch (CustomException e) {
+          } catch (QualityReviewNoTargetException | ServerErrorException e) {
             log.info("[품질 재검토] 비동기 일괄 {} 스킵/실패: {}", problemSetIds, e.getMessage());
           }
         });

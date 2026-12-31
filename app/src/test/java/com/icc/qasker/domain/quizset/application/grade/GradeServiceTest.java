@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
+import com.icc.qasker.domain.quizset.exception.GradeUnsupportedQuizTypeException;
 import com.icc.qasker.domain.quizset.model.ProblemDetail;
 import com.icc.qasker.domain.quizset.model.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.RealBlankGrader.GradeOutcome;
@@ -96,7 +96,7 @@ class GradeServiceTest {
   void non_real_blank_rejected() {
     givenSet(QuizType.MULTIPLE, List.of());
 
-    assertThatThrownBy(() -> grade(1, "x")).isInstanceOf(CustomException.class);
+    assertThatThrownBy(() -> grade(1, "x")).isInstanceOf(GradeUnsupportedQuizTypeException.class);
   }
 
   @Test

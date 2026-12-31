@@ -11,7 +11,7 @@ import static org.mockito.Mockito.when;
 import com.icc.qasker.domain.auth.application.SocialLoginService;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.repository.UserRepository;
-import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.ServerErrorException;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,6 +68,6 @@ class SocialLoginUseCaseTest {
   @DisplayName("지원하지 않는 제공자는 거부한다")
   void rejectsUnknownProvider() {
     assertThatThrownBy(() -> useCase.invoke(new SocialLoginUseCase.Input("naver", ATTRIBUTES)))
-        .isInstanceOf(CustomException.class);
+        .isInstanceOf(ServerErrorException.class);
   }
 }

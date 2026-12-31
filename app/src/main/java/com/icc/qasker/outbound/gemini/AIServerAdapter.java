@@ -3,8 +3,10 @@ package com.icc.qasker.outbound.gemini;
 import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
 import com.icc.qasker.domain.ai.application.QuizOrchestrationService;
 import com.icc.qasker.domain.ai.exception.AiServerCommunicationException;
+import com.icc.qasker.domain.ai.exception.AiServerResponseException;
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
-import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -27,12 +29,13 @@ public class AIServerAdapter {
   @SuppressWarnings("unused")
   private void fallback(GenerationRequestToAI request, Throwable t) {
     // 비즈니스 오류(예: 업로드 원본 삭제)는 사용자에게 사유를 전해야 하므로 그대로 올린다
-    if (t instanceof CustomException ce) {
-      throw ce;
+    switch (t) {
+      case UploadedFileDeletedException e -> throw e;
+      case InvalidUrlException e -> throw e;
+      case AiServerResponseException e -> throw e;
+      case GeminiInfraException e ->
+          throw new AiServerCommunicationException(e.getCause().getMessage(), e);
+      default -> throw new AiServerCommunicationException("AI Server Unknown Error", t);
     }
-    if (t instanceof GeminiInfraException) {
-      throw new AiServerCommunicationException(t.getCause().getMessage(), t);
-    }
-    throw new AiServerCommunicationException("AI Server Unknown Error", t);
   }
 }

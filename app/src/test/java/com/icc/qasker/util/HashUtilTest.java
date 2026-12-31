@@ -3,7 +3,7 @@ package com.icc.qasker.util;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import org.hashids.Hashids;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,8 +25,8 @@ class HashUtilTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"", "!!!invalid!!!", "###"})
-  @DisplayName("디코딩 결과가 비어 있으면 CustomException을 던진다")
+  @DisplayName("디코딩 결과가 비어 있으면 InvalidUrlException을 던진다")
   void decodeInvalidThrows(String invalid) {
-    assertThatThrownBy(() -> hashUtil.decode(invalid)).isInstanceOf(CustomException.class);
+    assertThatThrownBy(() -> hashUtil.decode(invalid)).isInstanceOf(InvalidUrlException.class);
   }
 }

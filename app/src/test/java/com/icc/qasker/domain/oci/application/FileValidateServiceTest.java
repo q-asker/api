@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.icc.qasker.config.properties.CdnProperties;
 import com.icc.qasker.config.properties.FileValidationProperties;
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import com.icc.qasker.domain.oci.exception.ExtensionInvalidException;
 import com.icc.qasker.domain.oci.exception.FileNameNotExistException;
@@ -107,7 +106,7 @@ class FileValidateServiceTest {
         ExtensionInvalidException.class);
   }
 
-  private void assertException(ThrowingCallable callable, Class<? extends CustomException> type) {
+  private void assertException(ThrowingCallable callable, Class<? extends RuntimeException> type) {
     assertThatThrownBy(callable).isInstanceOf(type);
   }
 }

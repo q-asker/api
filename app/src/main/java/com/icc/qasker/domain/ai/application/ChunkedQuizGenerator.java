@@ -7,9 +7,10 @@ import com.icc.qasker.domain.ai.application.prompt.PageScopePrompt;
 import com.icc.qasker.domain.ai.application.quality.QualityVerifier;
 import com.icc.qasker.domain.ai.application.regeneration.prompt.RegenerationPrompt;
 import com.icc.qasker.domain.ai.exception.GeminiInfraException;
+import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
 import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.ai.model.QualityVerdict;
-import com.icc.qasker.domain.common.exception.CustomException;
+import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
@@ -133,15 +134,8 @@ public class ChunkedQuizGenerator {
         awaitVerifications();
         // 5. 재생성 — 평가에서 탈락한 문항을 1문제씩 다시 만든다
         regenerateHeld();
-      } catch (CustomException e) {
-        // [③ 세션] 비즈니스 오류 — delivered 판정 전에 검증을 정착시킨다(finally 는 catch 뒤라 늦다)
-        awaitVerifications();
-        if (delivered.get() == 0) {
-          throw e;
-        }
-        log.warn("{} 퀴즈 생성 중 비즈니스 오류. {}문항 보존.", quizType.name(), delivered.get(), e);
       } catch (Exception e) {
-        // [③ 세션] 인프라 오류 — 한 문항도 못 냈을 때만 장애로 올린다
+        // [③ 세션] 인프라 오류 — 한 문항도 못 냈을 때만 장애로 올린다. 판정 전에 검증을 정착시킨다(finally 는 catch 뒤라 늦다)
         awaitVerifications();
         if (delivered.get() == 0) {
           throw new GeminiInfraException("Gemini 인프라 장애", e);
@@ -429,7 +423,7 @@ public class ChunkedQuizGenerator {
     // 페이지는 프롬프트로 지정하므로 원본 전체를 쓴다. 업로드 때 GCS 에 저장된 객체를 gs:// 경로로 그대로 넘긴다
     try {
       return geminiFileService.resolvePdf(request.fileUrl());
-    } catch (CustomException e) {
+    } catch (InvalidUrlException | UploadedFileDeletedException e) {
       throw e;
     } catch (Exception e) {
       throw new GeminiInfraException("PDF 업로드 실패", e);

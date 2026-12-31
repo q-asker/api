@@ -11,10 +11,10 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.ai.application.essay.EssayGradingService;
 import com.icc.qasker.domain.ai.model.EssayGradingResult;
-import com.icc.qasker.domain.common.exception.CustomException;
 import com.icc.qasker.domain.quizhistory.model.EssayGradeLog;
 import com.icc.qasker.domain.quizhistory.repository.EssayGradeLogRepository;
 import com.icc.qasker.domain.quizset.application.query.ProblemSetReadService;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.ProblemDetail;
 import com.icc.qasker.domain.quizset.model.SelectionDetail;
 import java.util.List;
@@ -46,7 +46,7 @@ class EssayGradeServiceTest {
         .thenReturn(List.of(problem(List.of(new SelectionDetail("only", false)), "rubric")));
 
     assertThatThrownBy(() -> service.grade("user1", 1L, 1, "answer", 1))
-        .isInstanceOf(CustomException.class);
+        .isInstanceOf(ProblemSetNotFoundException.class);
   }
 
   @Test
@@ -56,7 +56,7 @@ class EssayGradeServiceTest {
         .thenReturn(List.of(problem(List.of(new SelectionDetail("model", true)), "  ")));
 
     assertThatThrownBy(() -> service.grade("user1", 1L, 1, "answer", 1))
-        .isInstanceOf(CustomException.class);
+        .isInstanceOf(ProblemSetNotFoundException.class);
   }
 
   @Test
