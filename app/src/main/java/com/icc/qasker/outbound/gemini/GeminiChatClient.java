@@ -49,7 +49,7 @@ public class GeminiChatClient {
             response -> {
               for (T question : extractor.feed(response.text())) {
                 try {
-                  onProblem.accept(format.toProblem().apply(question, request.sourcePages()));
+                  onProblem.accept(format.toProblem().apply(question));
                 } catch (Exception e) {
                   // 여기서 새면 Flux 에러가 되어 청크 전체가 죽는다
                   log.warn("{} 문항 처리 실패 — 문항 제외", request.quizType().name(), e);

@@ -10,6 +10,7 @@ import com.icc.qasker.domain.quizset.TestEntityFactory;
 import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
+import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
 import com.icc.qasker.domain.quizset.usecase.GetRegenerationConditionUseCase;
 import java.util.List;
@@ -25,12 +26,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ProblemSetServiceTest {
 
   @Mock private ProblemSetRepository problemSetRepository;
+  @Mock private ProblemRepository problemRepository;
 
   private ProblemSetService service;
 
   @BeforeEach
   void setUp() {
-    service = new ProblemSetService(problemSetRepository);
+    service = new ProblemSetService(problemSetRepository, problemRepository);
   }
 
   private ProblemSet setOwnedBy(String userId) {

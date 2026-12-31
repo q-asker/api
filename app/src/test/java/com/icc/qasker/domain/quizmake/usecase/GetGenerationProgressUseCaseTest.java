@@ -9,7 +9,7 @@ import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressReader;
 import com.icc.qasker.domain.quizmake.application.generation.GenerationProgressStore;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
-import com.icc.qasker.domain.quizset.application.generation.support.QuizQueryService;
+import com.icc.qasker.domain.quizset.application.query.ProblemSetService;
 import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.GenerationFailure;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
@@ -39,7 +39,7 @@ class GetGenerationProgressUseCaseTest {
         new GetGenerationProgressUseCase(
             new GenerationProgressStore(),
             new GenerationProgressReader(
-                new QuizQueryService(problemSetRepository, problemRepository)));
+                new ProblemSetService(problemSetRepository, problemRepository)));
   }
 
   @Test

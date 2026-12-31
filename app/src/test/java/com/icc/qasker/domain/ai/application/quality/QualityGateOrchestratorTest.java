@@ -18,7 +18,6 @@ import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
 import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
-import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -56,21 +55,19 @@ class QualityGateOrchestratorTest {
     aiProperties.getChunk().setChunkSize(15);
     verifier = mock(QualityVerifier.class);
 
-    FileMetadata meta =
-        new FileMetadata(null, null, null, null, null, null, null, "gs://b/x.pdf", null);
-    when(fileService.resolvePdf("http://f/x.pdf")).thenReturn(meta);
+    when(fileService.resolvePdf("http://f/x.pdf")).thenReturn("gs://b/x.pdf");
   }
 
-  private MultipleQuizOrchestrator orchestrator() {
-    return new MultipleQuizOrchestrator(
-        new ChunkedQuizGenerator(
+  private void generateQuiz(GenerationRequestToAI request) {
+    new ChunkedQuizGenerator(
             fileService,
             new GeminiChatClient(chatModel, new ObjectMapper()),
             new GeminiContextCacheManager(chatModel, metricsRecorder),
             new ObjectMapper(),
             metricsRecorder,
             aiProperties,
-            verifier));
+            verifier)
+        .generate(request, new MultipleQuizOrchestrator());
   }
 
   private GenerationRequestToAI request(int quizCount, QuizConsumer consumer) {
@@ -125,7 +122,7 @@ class QualityGateOrchestratorTest {
                   : QualityVerdict.pass();
             });
 
-    orchestrator().generateQuiz(request(3, consumer));
+    generateQuiz(request(3, consumer));
 
     // v1 Q1은 저장되지 않고, 통과분(Q0,Q2) + 재생성본(Q1v2)만 저장.
     // 통과분은 비동기 검증 순서라 집합으로 검증하고, 재생성본은 배리어 이후 저장되므로 항상 마지막이다.
@@ -150,7 +147,7 @@ class QualityGateOrchestratorTest {
                     ? QualityVerdict.below("미달")
                     : QualityVerdict.pass());
 
-    orchestrator().generateQuiz(request(3, consumer));
+    generateQuiz(request(3, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q2");
   }

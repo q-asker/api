@@ -1,7 +1,5 @@
 package com.icc.qasker.config;
 
-import org.springframework.cache.CacheManager;
-import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
@@ -16,10 +14,5 @@ public class Boot4CompatConfig {
   @Bean
   public RestClient.Builder restClientBuilder() {
     return RestClient.builder();
-  }
-
-  @Bean
-  public CacheManager cacheManager() {
-    return new ConcurrentMapCacheManager();
   }
 }

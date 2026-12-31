@@ -20,7 +20,6 @@ import com.icc.qasker.outbound.gemini.request.GeminiChatRequest.Turn;
 import com.icc.qasker.outbound.gemini.request.GeminiQuizRequest;
 import com.icc.qasker.outbound.gemini.response.CacheRef;
 import com.icc.qasker.outbound.gemini.response.GeminiChatResponse;
-import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import com.icc.qasker.outbound.gemini.response.GeminiTokenUsage;
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +82,7 @@ public class ChunkedQuizGenerator {
     private final String genGuideLine;
 
     // PDF (외부 자원 핸들)
-    private final FileMetadata metadata;
+    private final String pdfUri;
 
     // 컨텍스트 캐시 — ① 캐시 생성 단계가 채우고 finally 에서 해제한다
     private CacheRef genCache;
@@ -119,7 +118,7 @@ public class ChunkedQuizGenerator {
       this.quizCount = request.quizCount();
       this.quizType = spec.getSupportedType();
       this.genGuideLine = spec.systemGuideLine(request.language());
-      this.metadata = resolvePdf(request);
+      this.pdfUri = resolvePdf(request);
     }
 
     private void run() {
@@ -160,12 +159,12 @@ public class ChunkedQuizGenerator {
             cacheManager
                 .create(
                     GeminiCacheRequest.of(
-                        quizType.name(), genGuideLine, metadata.uri(), aiProperties.getCacheTtl()))
+                        quizType.name(), genGuideLine, pdfUri, aiProperties.getCacheTtl()))
                 .orElse(null);
       }
 
       if (aiProperties.isQualityGateEnabled()) {
-        this.verifyCache = verifier.createPass1Cache(metadata.uri(), quizType).orElse(null);
+        this.verifyCache = verifier.createPass1Cache(pdfUri, quizType).orElse(null);
       }
     }
 
@@ -207,7 +206,7 @@ public class ChunkedQuizGenerator {
         }
         Turn chunkRequest =
             genCache == null && chunkIndex == 0
-                ? Turn.userWithPdf(userPrompt, metadata.uri())
+                ? Turn.userWithPdf(userPrompt, pdfUri)
                 : Turn.user(userPrompt);
 
         List<AIProblem> streamed = new ArrayList<>();
@@ -252,12 +251,7 @@ public class ChunkedQuizGenerator {
       List<Turn> turns = new ArrayList<>(conversation);
       turns.add(next);
       return GeminiQuizRequest.of(
-          quizType,
-          request.customInstruction(),
-          genGuideLine,
-          turns,
-          metadata.sourcePages(),
-          genCache);
+          quizType, request.customInstruction(), genGuideLine, turns, genCache);
     }
 
     // ══════════════════════════════════════════════════════════════════
@@ -387,10 +381,7 @@ public class ChunkedQuizGenerator {
       recordUsage(response.usage(), quizType.name() + " regenerate");
 
       // [① 문항] 셋 중 어디서 걸리든 null — 호출부가 "재생성 불가"로 보고 이 문항을 제외한다
-      return response
-          .firstProblem(quizType, metadata.sourcePages())
-          .filter(spec::accept)
-          .orElse(null);
+      return response.firstProblem(quizType).filter(spec::accept).orElse(null);
     }
 
     // ══════════════════════════════════════════════════════════════════
@@ -419,7 +410,7 @@ public class ChunkedQuizGenerator {
     }
   }
 
-  private FileMetadata resolvePdf(GenerationRequestToAI request) {
+  private String resolvePdf(GenerationRequestToAI request) {
     // 페이지는 프롬프트로 지정하므로 원본 전체를 쓴다. 업로드 때 GCS 에 저장된 객체를 gs:// 경로로 그대로 넘긴다
     try {
       return geminiFileService.resolvePdf(request.fileUrl());

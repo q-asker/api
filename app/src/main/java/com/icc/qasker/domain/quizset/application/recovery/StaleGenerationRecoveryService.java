@@ -9,10 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * 방치된 ProblemSet 정리 로직. 스케줄러(주기 발화)와 loadtest 온디맨드 트리거가 공유한다. 항상 등록되는 서비스라 loadtest에서도 호출할 수 있고, 그
- * SELECT(findStaleIds)가 계측 파이프라인에 태깅된다.
- */
+/** 방치된 ProblemSet 정리 로직. 스케줄러가 주기적으로 호출한다. */
 @Service
 @RequiredArgsConstructor
 public class StaleGenerationRecoveryService {

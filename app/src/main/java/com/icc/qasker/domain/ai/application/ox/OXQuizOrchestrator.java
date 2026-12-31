@@ -1,15 +1,12 @@
 package com.icc.qasker.domain.ai.application.ox;
 
 import com.icc.qasker.domain.ai.application.ChunkedQuizGenerator;
-import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
-import com.icc.qasker.domain.ai.application.QuizTypeOrchestrator;
 import com.icc.qasker.domain.ai.application.QuizTypeSpec;
 import com.icc.qasker.domain.ai.application.i18n.GuideLines;
 import com.icc.qasker.domain.ai.application.ox.prompt.OXGuideLine;
 import com.icc.qasker.domain.ai.application.ox.prompt.OXRequestPrompt;
 import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.common.model.QuizType;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,22 +14,14 @@ import org.springframework.stereotype.Component;
  * 유형의 차이만 정의한다.
  */
 @Component
-@RequiredArgsConstructor
-public class OXQuizOrchestrator implements QuizTypeOrchestrator, QuizTypeSpec {
+public class OXQuizOrchestrator implements QuizTypeSpec {
 
   /** 이 유형에서 허용하는 최대 선지 수. 초과 문항은 채택하지 않는다. */
   private static final int MAX_SELECTION_COUNT = 2;
 
-  private final ChunkedQuizGenerator generator;
-
   @Override
   public QuizType getSupportedType() {
     return QuizType.OX;
-  }
-
-  @Override
-  public void generateQuiz(GenerationRequestToAI request) {
-    generator.generate(request, this);
   }
 
   @Override

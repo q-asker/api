@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.auth.usecase;
 
-import com.icc.qasker.domain.auth.application.LogoutService;
+import com.icc.qasker.domain.auth.application.TokenRotationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -9,10 +9,10 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class LogoutUseCase {
 
-  private final LogoutService logoutService;
+  private final TokenRotationService tokenRotationService;
 
   public void invoke(Input input) {
-    logoutService.logout(input.refreshToken());
+    tokenRotationService.logout(input.refreshToken());
   }
 
   public record Input(String refreshToken) {}

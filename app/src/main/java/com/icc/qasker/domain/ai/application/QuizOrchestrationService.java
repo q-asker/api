@@ -9,17 +9,19 @@ import org.springframework.stereotype.Service;
 @Service
 public class QuizOrchestrationService {
 
-  private final Map<QuizType, QuizTypeOrchestrator> orchestrators = new EnumMap<>(QuizType.class);
+  private final Map<QuizType, QuizTypeSpec> specs = new EnumMap<>(QuizType.class);
+  private final ChunkedQuizGenerator generator;
 
-  public QuizOrchestrationService(List<QuizTypeOrchestrator> orchestratorList) {
-    orchestratorList.forEach(o -> orchestrators.put(o.getSupportedType(), o));
+  public QuizOrchestrationService(List<QuizTypeSpec> specList, ChunkedQuizGenerator generator) {
+    this.generator = generator;
+    specList.forEach(spec -> specs.put(spec.getSupportedType(), spec));
     for (QuizType type : QuizType.values()) {
-      if (!orchestrators.containsKey(type))
-        throw new IllegalStateException("오케스트레이터 구현이 필요합니다: " + type.toString());
+      if (!specs.containsKey(type))
+        throw new IllegalStateException("QuizTypeSpec 구현이 필요합니다: " + type.toString());
     }
   }
 
   public void generateQuiz(GenerationRequestToAI request) {
-    orchestrators.get(request.quizType()).generateQuiz(request);
+    generator.generate(request, specs.get(request.quizType()));
   }
 }

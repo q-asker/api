@@ -53,13 +53,12 @@ class ErrorResponseTest {
 
   @ParameterizedTest
   @MethodSource("exceptions")
-  @DisplayName("오류마다 밖으로 나가는 상태 코드, code, 문구를 고정한다")
-  void contract(RuntimeException e, int status, String code, String message) {
+  @DisplayName("오류마다 밖으로 나가는 상태 코드와 문구를 고정한다")
+  void contract(RuntimeException e, int status, String message) {
     ResponseEntity<CustomErrorResponse> response =
         new GlobalExceptionHandler().handleRuntimeException(e);
 
     assertThat(response.getStatusCode().value()).isEqualTo(status);
-    assertThat(response.getBody().getCode()).isEqualTo(code);
     assertThat(response.getBody().getMessage()).isEqualTo(message);
   }
 
@@ -81,82 +80,42 @@ class ErrorResponseTest {
 
   static Stream<Arguments> exceptions() {
     return Stream.of(
-        arguments(new ServerErrorException(), 500, "DEFAULT_ERROR", "서버 오류가 발생했습니다."),
-        arguments(new InvalidUrlException(), 422, "INVALID_URL_REQUEST", "유효하지 않은 url입니다"),
-        arguments(new UnauthorizedException(), 401, "UNAUTHORIZED", "로그인이 필요합니다."),
-        arguments(new NotEnoughAccessException(), 403, "NOT_ENOUGH_ACCESS", "접근 권한이 없습니다."),
-        arguments(new UserNotFoundException(), 401, "USER_NOT_FOUND", "사용자를 찾을 수 없습니다."),
+        arguments(new ServerErrorException(), 500, "서버 오류가 발생했습니다."),
+        arguments(new InvalidUrlException(), 422, "유효하지 않은 url입니다"),
+        arguments(new UnauthorizedException(), 401, "로그인이 필요합니다."),
+        arguments(new NotEnoughAccessException(), 403, "접근 권한이 없습니다."),
+        arguments(new UserNotFoundException(), 401, "사용자를 찾을 수 없습니다."),
+        arguments(new TokenGenerationFailedException(new RuntimeException()), 500, "로그인에 실패했습니다."),
+        arguments(new LoginRequiredException(), 401, "재로그인이 필요합니다."),
+        arguments(new PostNotFoundException(), 404, "게시글을 찾을 수 없습니다."),
+        arguments(new AlreadyAnsweredException(), 403, "답변이 달린 글은 수정 및 삭제가 불가능합니다."),
+        arguments(new OutOfFileSizeException(), 400, "허용되지 않은 파일 크기입니다."),
+        arguments(new FileNameNotExistException(), 400, "파일 이름이 존재하지 않습니다"),
+        arguments(new FileNameTooLongException(), 400, "파일 이름이 깁니다"),
+        arguments(new ExtensionInvalidException(), 400, "허용하지 않는 확장자입니다."),
+        arguments(new FileUploadFailedException(), 500, "파일 업로드에 실패했습니다."),
+        arguments(new UnsupportedFileTypeException(), 400, "지원하지 않는 파일 형식입니다."),
         arguments(
-            new TokenGenerationFailedException(new RuntimeException()),
-            500,
-            "TOKEN_GENERATION_FAILED",
-            "로그인에 실패했습니다."),
-        arguments(new LoginRequiredException(), 401, "LOGIN_REQUIRED", "재로그인이 필요합니다."),
-        arguments(new PostNotFoundException(), 404, "POST_NOT_FOUND", "게시글을 찾을 수 없습니다."),
-        arguments(
-            new AlreadyAnsweredException(), 403, "ALREADY_ANSWERED", "답변이 달린 글은 수정 및 삭제가 불가능합니다."),
-        arguments(new OutOfFileSizeException(), 400, "OUT_OF_FILE_SIZE", "허용되지 않은 파일 크기입니다."),
-        arguments(new FileNameNotExistException(), 400, "FILE_NAME_NOT_EXIST", "파일 이름이 존재하지 않습니다"),
-        arguments(new FileNameTooLongException(), 400, "FILE_NAME_TOO_LONG", "파일 이름이 깁니다"),
-        arguments(new ExtensionInvalidException(), 400, "EXTENSION_INVALID", "허용하지 않는 확장자입니다."),
-        arguments(new FileUploadFailedException(), 500, "FILE_UPLOAD_FAILED", "파일 업로드에 실패했습니다."),
-        arguments(
-            new UnsupportedFileTypeException(), 400, "UNSUPPORTED_FILE_TYPE", "지원하지 않는 파일 형식입니다."),
-        arguments(
-            new ConvertFailedException("id=5", new RuntimeException()),
-            500,
-            "CONVERT_FAILED",
-            "파일 변환에 실패했습니다."),
+            new ConvertFailedException("id=5", new RuntimeException()), 500, "파일 변환에 실패했습니다."),
         arguments(
             new AiServerCommunicationException("id=5", new RuntimeException()),
             500,
-            "AI_SERVER_COMMUNICATION_ERROR",
             "AI 서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요."),
+        arguments(new AiServerResponseException(), 400, "퀴즈 생성에 실패했습니다"),
         arguments(
-            new AiServerResponseException(), 400, "AI_SERVER_RESPONSE_ERROR", "퀴즈 생성에 실패했습니다"),
-        arguments(
-            new UploadedFileDeletedException("id=5"),
-            410,
-            "UPLOADED_FILE_DELETED",
-            "업로드한 파일이 삭제되었습니다. 파일을 다시 업로드해주세요."),
-        arguments(new ExtensionNotExistException(), 400, "EXTENSION_NOT_EXIST", "확장자가 존재하지 않습니다"),
-        arguments(
-            new QuizCountNotAllowedException("id=5"),
-            422,
-            "QUIZ_COUNT_NOT_ALLOWED",
-            "선택할 수 없는 문제 수입니다."),
-        arguments(
-            new DuplicatedGenerationException(), 400, "AI_DUPLICATED_GENERATION", "이미 생성중인 퀴즈입니다."),
-        arguments(new ProblemNotFoundException(), 404, "PROBLEM_NOT_FOUND", "해당 문제를 찾을 수 없습니다."),
-        arguments(
-            new ProblemSetNotFoundException(), 404, "PROBLEM_SET_NOT_FOUND", "문제 세트를 찾을 수 없습니다."),
-        arguments(
-            new QualityReviewNoTargetException(),
-            400,
-            "QUALITY_REVIEW_NO_TARGET",
-            "품질 재검토할 문항이 없는 세트입니다."),
-        arguments(
-            new GradeUnsupportedQuizTypeException(),
-            400,
-            "GRADE_UNSUPPORTED_QUIZ_TYPE",
-            "REAL_BLANK 유형만 채점할 수 있습니다."),
-        arguments(new FailConvertException(), 500, "FAIL_CONVERT", "컨버팅에 실패했습니다."),
-        arguments(
-            new QuizHistoryNotFoundException(),
-            404,
-            "QUIZ_HISTORY_NOT_FOUND",
-            "퀴즈 히스토리를 찾을 수 없습니다."),
-        arguments(new FolderNotFoundException(), 404, "FOLDER_NOT_FOUND", "폴더를 찾을 수 없습니다."),
-        arguments(
-            new FolderLimitExceededException(),
-            409,
-            "FOLDER_LIMIT_EXCEEDED",
-            "폴더는 최대 100개까지 만들 수 있습니다."),
-        arguments(
-            new FolderNameInvalidException(),
-            400,
-            "FOLDER_NAME_INVALID",
-            "폴더 이름은 1자 이상 50자 이하여야 합니다."),
-        arguments(new FolderIdRequiredException(), 400, "FOLDER_ID_REQUIRED", "folderId가 필요합니다."));
+            new UploadedFileDeletedException("id=5"), 410, "업로드한 파일이 삭제되었습니다. 파일을 다시 업로드해주세요."),
+        arguments(new ExtensionNotExistException(), 400, "확장자가 존재하지 않습니다"),
+        arguments(new QuizCountNotAllowedException("id=5"), 422, "선택할 수 없는 문제 수입니다."),
+        arguments(new DuplicatedGenerationException(), 400, "이미 생성중인 퀴즈입니다."),
+        arguments(new ProblemNotFoundException(), 404, "해당 문제를 찾을 수 없습니다."),
+        arguments(new ProblemSetNotFoundException(), 404, "문제 세트를 찾을 수 없습니다."),
+        arguments(new QualityReviewNoTargetException(), 400, "품질 재검토할 문항이 없는 세트입니다."),
+        arguments(new GradeUnsupportedQuizTypeException(), 400, "REAL_BLANK 유형만 채점할 수 있습니다."),
+        arguments(new FailConvertException(), 500, "컨버팅에 실패했습니다."),
+        arguments(new QuizHistoryNotFoundException(), 404, "퀴즈 히스토리를 찾을 수 없습니다."),
+        arguments(new FolderNotFoundException(), 404, "폴더를 찾을 수 없습니다."),
+        arguments(new FolderLimitExceededException(), 409, "폴더는 최대 100개까지 만들 수 있습니다."),
+        arguments(new FolderNameInvalidException(), 400, "폴더 이름은 1자 이상 50자 이하여야 합니다."),
+        arguments(new FolderIdRequiredException(), 400, "folderId가 필요합니다."));
   }
 }

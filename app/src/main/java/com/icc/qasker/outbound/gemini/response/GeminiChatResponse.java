@@ -2,7 +2,6 @@ package com.icc.qasker.outbound.gemini.response;
 
 import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.common.model.QuizType;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.converter.BeanOutputConverter;
@@ -21,11 +20,11 @@ public record GeminiChatResponse(String text, GeminiTokenUsage usage) {
   }
 
   /** 응답의 첫 문항. 본문이나 문항이 없으면 빈 값이다. */
-  public Optional<AIProblem> firstProblem(QuizType quizType, List<Integer> sourcePages) {
+  public Optional<AIProblem> firstProblem(QuizType quizType) {
     if (text == null) {
       return Optional.empty();
     }
-    return GeminiQuizFormat.of(quizType).firstProblem(text, sourcePages);
+    return GeminiQuizFormat.of(quizType).firstProblem(text);
   }
 
   public <T> T parse(Class<T> type) {

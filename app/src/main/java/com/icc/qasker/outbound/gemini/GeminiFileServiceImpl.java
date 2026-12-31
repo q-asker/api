@@ -10,7 +10,6 @@ import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
 import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import com.icc.qasker.domain.oci.application.FileValidateService;
 import com.icc.qasker.domain.oci.exception.FileUploadFailedException;
-import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -101,7 +100,7 @@ public class GeminiFileServiceImpl implements GeminiFileService {
   }
 
   @Override
-  public FileMetadata resolvePdf(String cdnUrl) {
+  public String resolvePdf(String cdnUrl) {
     fileValidateService.checkCdnUrlWithThrowing(cdnUrl);
     String prefix = fileBaseUrl + "/";
     if (!cdnUrl.startsWith(prefix)) {
@@ -121,30 +120,7 @@ public class GeminiFileServiceImpl implements GeminiFileService {
       throw new UploadedFileDeletedException("pdfUrl=" + cdnUrl);
     }
 
-    return new FileMetadata(
-        objectName,
-        objectName,
-        "application/pdf",
-        String.valueOf(blob.getSize()),
-        null,
-        null,
-        "ACTIVE",
-        "gs://" + bucketName + "/" + objectName,
-        null);
-  }
-
-  @Override
-  public FileMetadata waitForProcessing(String fileName) {
-    return new FileMetadata(
-        fileName,
-        null,
-        "application/pdf",
-        null,
-        null,
-        null,
-        "ACTIVE",
-        "gs://" + bucketName + "/" + fileName,
-        null);
+    return "gs://" + bucketName + "/" + objectName;
   }
 
   private static String stripQuery(String path) {

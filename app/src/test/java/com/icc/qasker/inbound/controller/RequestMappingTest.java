@@ -81,7 +81,6 @@ class RequestMappingTest {
     generationMvc()
         .perform(json("/generation", generationBody(7)))
         .andExpect(status().is(422))
-        .andExpect(jsonPath("$.code").value("QUIZ_COUNT_NOT_ALLOWED"))
         .andExpect(jsonPath("$.message").value("선택할 수 없는 문제 수입니다."));
 
     verify(generationCommandService, never()).triggerGeneration(any(), any());

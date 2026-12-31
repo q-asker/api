@@ -1,6 +1,6 @@
 package com.icc.qasker.domain.quizset.usecase;
 
-import com.icc.qasker.domain.quizset.application.query.ExplanationService;
+import com.icc.qasker.domain.quizset.application.query.ProblemSetService;
 import com.icc.qasker.domain.quizset.exception.ProblemNotFoundException;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
 import com.icc.qasker.domain.quizset.model.Problem;
@@ -15,12 +15,12 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class GetExplanationUseCase {
 
-  private final ExplanationService explanationService;
+  private final ProblemSetService problemSetService;
 
   @Transactional(readOnly = true)
   public Output invoke(Input input) {
-    List<Problem> problems = explanationService.findProblemsWithExplanation(input.problemSetId());
-    ProblemSet problemSet = explanationService.getProblemSet(input.problemSetId());
+    List<Problem> problems = problemSetService.findProblemsWithExplanation(input.problemSetId());
+    ProblemSet problemSet = problemSetService.getProblemSet(input.problemSetId());
     if (problems.isEmpty()) {
       throw new ProblemNotFoundException();
     }

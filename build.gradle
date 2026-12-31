@@ -80,7 +80,7 @@ subprojects {
     }
 
     apply plugin: 'org.hibernate.orm'
-    if (project.path == ':app' && !project.hasProperty('disableHibernateEnhancement')) {
+    if (project.path == ':app') {
         hibernate {
             enhancement {}
         }

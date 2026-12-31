@@ -16,8 +16,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * mock 프로파일 생성 커맨드(@Primary). 실제 구현과 달리 가상 스레드로 넘기지 않고 요청 스레드에서 동기로 픽스처 파이프라인(MockAIServerAdapter)을
- * 끝까지 태운다 — 부하 계측(request.thread.* 힙·CPU, X-Query-Count)이 생성 작업을 온전히 요청에 귀속하고, E2E는 응답 시점에 저장
- * 완료(COMPLETED)가 보장된다. GenerationBatchConsumer(패키지 전용)를 쓰기 위해 service.mock이 아니라 이 패키지에 둔다.
+ * 끝까지 태운다 — E2E는 응답 시점에 저장 완료(COMPLETED)가 보장된다. GenerationBatchConsumer(패키지 전용)를 쓰기 위해 이 패키지에 둔다.
  */
 @Service
 @Primary

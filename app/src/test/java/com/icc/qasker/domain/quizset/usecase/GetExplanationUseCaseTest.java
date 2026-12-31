@@ -1,4 +1,4 @@
-package com.icc.qasker.domain.quizset.application.query;
+package com.icc.qasker.domain.quizset.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -6,13 +6,13 @@ import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizset.TestEntityFactory;
+import com.icc.qasker.domain.quizset.application.query.ProblemSetService;
 import com.icc.qasker.domain.quizset.exception.ProblemNotFoundException;
 import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.model.Problem;
 import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.domain.quizset.repository.ProblemRepository;
 import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
-import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class ExplanationServiceTest {
+class GetExplanationUseCaseTest {
 
   @Mock private ProblemRepository problemRepository;
   @Mock private ProblemSetRepository problemSetRepository;
@@ -33,7 +33,7 @@ class ExplanationServiceTest {
   @BeforeEach
   void setUp() {
     useCase =
-        new GetExplanationUseCase(new ExplanationService(problemRepository, problemSetRepository));
+        new GetExplanationUseCase(new ProblemSetService(problemSetRepository, problemRepository));
   }
 
   private ProblemSet setWithFileUrl() {

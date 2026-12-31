@@ -22,7 +22,6 @@ import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
 import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
-import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -63,9 +62,7 @@ class EssayChunkedContractTest {
     verifier = mock(QualityVerifier.class);
     when(verifier.verify(any(QualityVerificationRequest.class))).thenReturn(QualityVerdict.pass());
 
-    FileMetadata meta =
-        new FileMetadata(null, null, null, null, null, null, null, "gs://b/x.pdf", null);
-    when(fileService.resolvePdf("http://f/x.pdf")).thenReturn(meta);
+    when(fileService.resolvePdf("http://f/x.pdf")).thenReturn("gs://b/x.pdf");
     when(metricsRecorder.recordChunkResult(anyLong(), any())).thenReturn(0.0);
   }
 
@@ -85,16 +82,16 @@ class EssayChunkedContractTest {
     }
   }
 
-  private EssayQuizOrchestrator orchestrator() {
-    return new EssayQuizOrchestrator(
-        new ChunkedQuizGenerator(
+  private void generateQuiz(GenerationRequestToAI request) {
+    new ChunkedQuizGenerator(
             fileService,
             new GeminiChatClient(chatModel, new ObjectMapper()),
             new GeminiContextCacheManager(chatModel, metricsRecorder),
             new ObjectMapper(),
             metricsRecorder,
             aiProperties,
-            verifier));
+            verifier)
+        .generate(request, new EssayQuizOrchestrator());
   }
 
   private GenerationRequestToAI request(int quizCount, QuizConsumer consumer) {
@@ -140,7 +137,7 @@ class EssayChunkedContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(essayJson(3)));
 
-    orchestrator().generateQuiz(request(3, consumer));
+    generateQuiz(request(3, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1", "Q2");
   }
@@ -150,7 +147,7 @@ class EssayChunkedContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(essayJson(4)));
 
-    orchestrator().generateQuiz(request(2, consumer));
+    generateQuiz(request(2, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1");
   }
@@ -162,7 +159,7 @@ class EssayChunkedContractTest {
     when(chatModel.stream(any(Prompt.class)))
         .thenReturn(fluxOf(essayJson(1)), Flux.error(new RuntimeException("boom")));
 
-    orchestrator().generateQuiz(request(2, consumer));
+    generateQuiz(request(2, consumer));
 
     assertThat(consumer.contents()).containsExactly("Q0");
   }
@@ -172,7 +169,7 @@ class EssayChunkedContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(Flux.error(new RuntimeException("boom")));
 
-    assertThatThrownBy(() -> orchestrator().generateQuiz(request(1, consumer)))
+    assertThatThrownBy(() -> generateQuiz(request(1, consumer)))
         .isInstanceOf(GeminiInfraException.class);
     assertThat(consumer.saved).isEmpty();
   }
@@ -186,7 +183,7 @@ class EssayChunkedContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(essayJson(1)));
 
-    orchestrator().generateQuiz(request(1, consumer));
+    generateQuiz(request(1, consumer));
 
     assertThat(consumer.saved).hasSize(1);
     List<AISelection> selections = consumer.saved.getFirst().selections();
@@ -206,7 +203,7 @@ class EssayChunkedContractTest {
     when(verifier.verify(any(QualityVerificationRequest.class)))
         .thenReturn(QualityVerdict.below("모범답안 근거 불명확"));
 
-    orchestrator().generateQuiz(request(1, consumer));
+    generateQuiz(request(1, consumer));
 
     // v1은 저장 안 되고 재생성 v2만 저장(검증 없이).
     assertThat(consumer.contents()).containsExactly("Q0");

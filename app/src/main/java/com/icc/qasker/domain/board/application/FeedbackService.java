@@ -9,10 +9,7 @@ import com.icc.qasker.outbound.slack.request.SlackFeedbackRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/**
- * 피드백 등록. mock 프로파일에서 자기정리(save→delete) 구현({@code MockFeedbackService})으로 교체돼, 실 GitHub 이슈·Slack 알림
- * 없이 순증 0으로 트레이스한다.
- */
+/** 피드백 등록. 저장한 피드백을 GitHub 이슈로 올리고 그 링크를 Slack 으로 알린다. */
 @Service
 @RequiredArgsConstructor
 public class FeedbackService {

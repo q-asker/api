@@ -24,7 +24,6 @@ import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.outbound.gemini.GeminiChatClient;
 import com.icc.qasker.outbound.gemini.GeminiContextCacheManager;
 import com.icc.qasker.outbound.gemini.GeminiMetricsRecorder;
-import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -71,9 +70,7 @@ class ChunkedQuizOrchestratorContractTest {
     verifier = mock(QualityVerifier.class);
     when(verifier.verify(any(QualityVerificationRequest.class))).thenReturn(QualityVerdict.pass());
 
-    FileMetadata meta =
-        new FileMetadata(null, null, null, null, null, null, null, "gs://b/x.pdf", null);
-    when(fileService.resolvePdf("http://f/x.pdf")).thenReturn(meta);
+    when(fileService.resolvePdf("http://f/x.pdf")).thenReturn("gs://b/x.pdf");
     when(metricsRecorder.recordChunkResult(anyLong(), any())).thenReturn(0.0);
   }
 
@@ -93,7 +90,7 @@ class ChunkedQuizOrchestratorContractTest {
     }
   }
 
-  private QuizTypeOrchestrator orchestrator(String type) {
+  private void generateQuiz(String type, GenerationRequestToAI request) {
     ChunkedQuizGenerator generator =
         new ChunkedQuizGenerator(
             fileService,
@@ -103,10 +100,14 @@ class ChunkedQuizOrchestratorContractTest {
             metricsRecorder,
             aiProperties,
             verifier);
+    generator.generate(request, spec(type));
+  }
+
+  private QuizTypeSpec spec(String type) {
     return switch (type) {
-      case "MULTIPLE" -> new MultipleQuizOrchestrator(generator);
-      case "BLANK" -> new BlankQuizOrchestrator(generator);
-      case "OX" -> new OXQuizOrchestrator(generator);
+      case "MULTIPLE" -> new MultipleQuizOrchestrator();
+      case "BLANK" -> new BlankQuizOrchestrator();
+      case "OX" -> new OXQuizOrchestrator();
       default -> throw new IllegalArgumentException(type);
     };
   }
@@ -163,7 +164,7 @@ class ChunkedQuizOrchestratorContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(questionsJson(List.of(1, 1, 1))));
 
-    orchestrator(type).generateQuiz(request(type, 3, consumer));
+    generateQuiz(type, request(type, 3, consumer));
 
     // 검증이 비동기·병렬이라 저장 순서는 통과 순서(비결정적) → 집합으로만 검증한다.
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1", "Q2");
@@ -177,7 +178,7 @@ class ChunkedQuizOrchestratorContractTest {
         .thenReturn(fluxOf(questionsJson(List.of(1, 1, 1, 1))));
 
     // quizCount=2 이지만 4문항 방출 → 앞 2개(Q0,Q1)만 제출되고 Q2,Q3은 파싱 단계에서 잘림
-    orchestrator(type).generateQuiz(request(type, 2, consumer));
+    generateQuiz(type, request(type, 2, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1");
   }
@@ -191,7 +192,7 @@ class ChunkedQuizOrchestratorContractTest {
     when(chatModel.stream(any(Prompt.class)))
         .thenReturn(fluxOf(questionsJson(List.of(oversize, 1, 1))));
 
-    orchestrator(type).generateQuiz(request(type, 3, consumer));
+    generateQuiz(type, request(type, 3, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q1", "Q2");
   }
@@ -204,7 +205,7 @@ class ChunkedQuizOrchestratorContractTest {
     when(chatModel.stream(any(Prompt.class)))
         .thenReturn(fluxOf(questionsJson(List.of(1))), Flux.error(new RuntimeException("boom")));
 
-    orchestrator(type).generateQuiz(request(type, 2, consumer));
+    generateQuiz(type, request(type, 2, consumer));
 
     assertThat(consumer.contents()).containsExactly("Q0");
   }
@@ -215,7 +216,7 @@ class ChunkedQuizOrchestratorContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(Flux.error(new RuntimeException("boom")));
 
-    assertThatThrownBy(() -> orchestrator(type).generateQuiz(request(type, 1, consumer)))
+    assertThatThrownBy(() -> generateQuiz(type, request(type, 1, consumer)))
         .isInstanceOf(GeminiInfraException.class);
     assertThat(consumer.saved).isEmpty();
   }
@@ -228,7 +229,7 @@ class ChunkedQuizOrchestratorContractTest {
     when(chatModel.stream(any(Prompt.class)))
         .thenReturn(fluxOf(questionsJson(List.of(1))), fluxOf(questionsJson(List.of(1))));
 
-    orchestrator(type).generateQuiz(request(type, 2, consumer));
+    generateQuiz(type, request(type, 2, consumer));
 
     // Phase 1(문제)·Phase 2(해설) 모두 stream을 사용하므로 청크당 2회씩 호출된다. 각 요청의 마지막 메시지 = 사용자 프롬프트.
     ArgumentCaptor<Prompt> captor = ArgumentCaptor.forClass(Prompt.class);
@@ -248,7 +249,7 @@ class ChunkedQuizOrchestratorContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(questionsJson(List.of(1, 1, 1))));
 
-    orchestrator(type).generateQuiz(request(type, 3, consumer));
+    generateQuiz(type, request(type, 3, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1", "Q2");
     // 처음 2문항은 게이트를 우회하므로 검증 콜은 3번째 문항 1건뿐이다.
@@ -265,7 +266,7 @@ class ChunkedQuizOrchestratorContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(questionsJson(List.of(1, 1, 1))));
 
-    orchestrator(type).generateQuiz(request(type, 3, consumer));
+    generateQuiz(type, request(type, 3, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1", "Q2");
     verify(verifier, never()).verify(any(QualityVerificationRequest.class));
@@ -281,7 +282,7 @@ class ChunkedQuizOrchestratorContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(questionsJson(List.of(1, 1, 1))));
 
-    orchestrator(type).generateQuiz(request(type, 3, consumer));
+    generateQuiz(type, request(type, 3, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1", "Q2");
     verify(verifier, never()).verify(any(QualityVerificationRequest.class));
@@ -296,7 +297,7 @@ class ChunkedQuizOrchestratorContractTest {
     FakeConsumer consumer = new FakeConsumer();
     when(chatModel.stream(any(Prompt.class))).thenReturn(fluxOf(questionsJson(List.of(1, 1, 1))));
 
-    orchestrator(type).generateQuiz(request(type, 3, consumer));
+    generateQuiz(type, request(type, 3, consumer));
 
     assertThat(consumer.contents()).containsExactlyInAnyOrder("Q0", "Q1", "Q2");
     verify(metricsRecorder, never()).recordCacheCreate(anyBoolean());
@@ -316,7 +317,7 @@ class ChunkedQuizOrchestratorContractTest {
     when(chatModel.stream(any(Prompt.class)))
         .thenReturn(fluxOf(questionsJson(List.of(1))), fluxOf(questionsJson(List.of(1))));
 
-    orchestrator(type).generateQuiz(request(type, 2, consumer));
+    generateQuiz(type, request(type, 2, consumer));
 
     ArgumentCaptor<Prompt> captor = ArgumentCaptor.forClass(Prompt.class);
     verify(chatModel, times(2)).stream(captor.capture());

@@ -1,7 +1,5 @@
 package com.icc.qasker.outbound.gemini.response;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import org.springframework.ai.converter.BeanOutputConverter;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -10,27 +8,27 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * customInstruction 유무에 따라 적절한 JSON 스키마를 제공한다.
+ * Gemini 응답의 JSON 스키마. customInstruction 유무에 따라 appliedInstruction 필드를 포함하거나 뺀다.
  *
- * <p>지시사항이 없으면 appliedInstruction 필드를 스키마에서 제외하여 Gemini가 불필요한 값을 생성하지 않도록 한다. GeminiResponse 스키마
- * 하나에서 파생하므로 필드 정의 중복이 없다.
+ * <p>지시사항이 없으면 appliedInstruction 필드를 스키마에서 제외하여 Gemini가 불필요한 값을 생성하지 않도록 한다. 응답 타입 하나에서 파생하므로 필드
+ * 정의 중복이 없다.
+ *
+ * @param withInstruction appliedInstruction 포함 스키마 (사용자 지시사항 있을 때)
+ * @param withoutInstruction appliedInstruction 제외 스키마 (사용자 지시사항 없을 때)
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class GeminiResponseSchema {
+public record GeminiResponseSchema(String withInstruction, String withoutInstruction) {
 
-  /** appliedInstruction 포함 스키마 (사용자 지시사항 있을 때) */
-  private static final String WITH_INSTRUCTION =
-      new BeanOutputConverter<>(GeminiResponse.class).getJsonSchema();
-
-  /** appliedInstruction 제외 스키마 (사용자 지시사항 없을 때) */
-  private static final String WITHOUT_INSTRUCTION = stripAppliedInstruction(WITH_INSTRUCTION);
+  public static GeminiResponseSchema of(Class<?> responseType) {
+    String schema = new BeanOutputConverter<>(responseType).getJsonSchema();
+    return new GeminiResponseSchema(schema, stripAppliedInstruction(schema));
+  }
 
   /** customInstruction 유무에 따라 적절한 스키마를 반환한다. */
-  public static String forInstruction(String customInstruction) {
+  public String forInstruction(String customInstruction) {
     if (customInstruction == null || customInstruction.isBlank()) {
-      return WITHOUT_INSTRUCTION;
+      return withoutInstruction;
     }
-    return WITH_INSTRUCTION;
+    return withInstruction;
   }
 
   /** JSON 스키마에서 appliedInstruction 프로퍼티와 required 항목을 제거한다. */

@@ -13,10 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * 게시판 사용자 기능. mock 프로파일에서 자기정리(save→delete) write 구현({@code MockBoardService})으로 교체돼, 실 write
- * 엔드포인트를 순증 0으로 트레이스한다.
- */
+/** 게시판 사용자 기능. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

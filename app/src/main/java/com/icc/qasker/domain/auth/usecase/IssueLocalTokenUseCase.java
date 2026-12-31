@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/** 로컬/부하 전용 JWT 발급 유스케이스. {@code local} 프로파일에서만 빈으로 등록된다. */
+/** 로컬 전용 JWT 발급 유스케이스. {@code local} 프로파일에서만 빈으로 등록된다. */
 @Component
 @Profile("local")
 @RequiredArgsConstructor

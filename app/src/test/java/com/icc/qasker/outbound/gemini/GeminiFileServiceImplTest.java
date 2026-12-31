@@ -16,7 +16,6 @@ import com.icc.qasker.config.properties.QAskerAiProperties;
 import com.icc.qasker.domain.ai.exception.UploadedFileDeletedException;
 import com.icc.qasker.domain.common.exception.InvalidUrlException;
 import com.icc.qasker.domain.oci.application.FileValidateService;
-import com.icc.qasker.outbound.gemini.response.GeminiFileUploadResponse.FileMetadata;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,12 +62,11 @@ class GeminiFileServiceImplTest {
   @Test
   void resolvePdfMapsCdnUrlToGcsUriWithoutReupload() throws Exception {
     Blob blob = mock(Blob.class);
-    when(blob.getSize()).thenReturn(10L);
     when(storage.get(BlobId.of(BUCKET, "a.pdf"))).thenReturn(blob);
 
-    FileMetadata meta = service.resolvePdf(BASE + "/a.pdf");
+    String uri = service.resolvePdf(BASE + "/a.pdf");
 
-    assertThat(meta.uri()).isEqualTo("gs://" + BUCKET + "/a.pdf");
+    assertThat(uri).isEqualTo("gs://" + BUCKET + "/a.pdf");
     verify(storage, org.mockito.Mockito.never()).createFrom(any(BlobInfo.class), any(Path.class));
   }
 

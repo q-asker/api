@@ -1,6 +1,5 @@
 package com.icc.qasker.config;
 
-import static java.util.Map.entry;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
@@ -44,6 +43,7 @@ import com.icc.qasker.domain.quizset.exception.ProblemNotFoundException;
 import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
 import com.icc.qasker.domain.quizset.exception.QualityReviewNoTargetException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -65,70 +65,51 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-  /** 업무 예외마다 답할 상태 코드와 code. code 는 화면이 읽으므로 바꾸지 않는다. */
-  private static final Map<Class<? extends RuntimeException>, ErrorSpec> ERRORS =
-      Map.ofEntries(
-          entry(
+  /** 상태 코드마다 그 코드로 답할 업무 예외. */
+  private static final Map<HttpStatus, List<Class<? extends RuntimeException>>> EXCEPTIONS =
+      Map.of(
+          BAD_REQUEST,
+          List.of(
               AiServerResponseException.class,
-              new ErrorSpec(BAD_REQUEST, "AI_SERVER_RESPONSE_ERROR")),
-          entry(
               DuplicatedGenerationException.class,
-              new ErrorSpec(BAD_REQUEST, "AI_DUPLICATED_GENERATION")),
-          entry(ExtensionInvalidException.class, new ErrorSpec(BAD_REQUEST, "EXTENSION_INVALID")),
-          entry(
-              ExtensionNotExistException.class, new ErrorSpec(BAD_REQUEST, "EXTENSION_NOT_EXIST")),
-          entry(FileNameNotExistException.class, new ErrorSpec(BAD_REQUEST, "FILE_NAME_NOT_EXIST")),
-          entry(FileNameTooLongException.class, new ErrorSpec(BAD_REQUEST, "FILE_NAME_TOO_LONG")),
-          entry(FolderIdRequiredException.class, new ErrorSpec(BAD_REQUEST, "FOLDER_ID_REQUIRED")),
-          entry(
-              FolderNameInvalidException.class, new ErrorSpec(BAD_REQUEST, "FOLDER_NAME_INVALID")),
-          entry(
+              ExtensionInvalidException.class,
+              ExtensionNotExistException.class,
+              FileNameNotExistException.class,
+              FileNameTooLongException.class,
+              FolderIdRequiredException.class,
+              FolderNameInvalidException.class,
               GradeUnsupportedQuizTypeException.class,
-              new ErrorSpec(BAD_REQUEST, "GRADE_UNSUPPORTED_QUIZ_TYPE")),
-          entry(OutOfFileSizeException.class, new ErrorSpec(BAD_REQUEST, "OUT_OF_FILE_SIZE")),
-          entry(
+              OutOfFileSizeException.class,
               QualityReviewNoTargetException.class,
-              new ErrorSpec(BAD_REQUEST, "QUALITY_REVIEW_NO_TARGET")),
-          entry(
-              UnsupportedFileTypeException.class,
-              new ErrorSpec(BAD_REQUEST, "UNSUPPORTED_FILE_TYPE")),
-          entry(LoginRequiredException.class, new ErrorSpec(UNAUTHORIZED, "LOGIN_REQUIRED")),
-          entry(UnauthorizedException.class, new ErrorSpec(UNAUTHORIZED, "UNAUTHORIZED")),
-          entry(UserNotFoundException.class, new ErrorSpec(UNAUTHORIZED, "USER_NOT_FOUND")),
-          entry(AlreadyAnsweredException.class, new ErrorSpec(FORBIDDEN, "ALREADY_ANSWERED")),
-          entry(NotEnoughAccessException.class, new ErrorSpec(FORBIDDEN, "NOT_ENOUGH_ACCESS")),
-          entry(FolderNotFoundException.class, new ErrorSpec(NOT_FOUND, "FOLDER_NOT_FOUND")),
-          entry(PostNotFoundException.class, new ErrorSpec(NOT_FOUND, "POST_NOT_FOUND")),
-          entry(ProblemNotFoundException.class, new ErrorSpec(NOT_FOUND, "PROBLEM_NOT_FOUND")),
-          entry(
-              ProblemSetNotFoundException.class, new ErrorSpec(NOT_FOUND, "PROBLEM_SET_NOT_FOUND")),
-          entry(
-              QuizHistoryNotFoundException.class,
-              new ErrorSpec(NOT_FOUND, "QUIZ_HISTORY_NOT_FOUND")),
-          entry(
-              FolderLimitExceededException.class, new ErrorSpec(CONFLICT, "FOLDER_LIMIT_EXCEEDED")),
-          entry(UploadedFileDeletedException.class, new ErrorSpec(GONE, "UPLOADED_FILE_DELETED")),
-          entry(
-              InvalidUrlException.class,
-              new ErrorSpec(UNPROCESSABLE_CONTENT, "INVALID_URL_REQUEST")),
-          entry(
-              QuizCountNotAllowedException.class,
-              new ErrorSpec(UNPROCESSABLE_CONTENT, "QUIZ_COUNT_NOT_ALLOWED")),
-          entry(
+              UnsupportedFileTypeException.class),
+          UNAUTHORIZED,
+          List.of(
+              LoginRequiredException.class,
+              UnauthorizedException.class,
+              UserNotFoundException.class),
+          FORBIDDEN,
+          List.of(AlreadyAnsweredException.class, NotEnoughAccessException.class),
+          NOT_FOUND,
+          List.of(
+              FolderNotFoundException.class,
+              PostNotFoundException.class,
+              ProblemNotFoundException.class,
+              ProblemSetNotFoundException.class,
+              QuizHistoryNotFoundException.class),
+          CONFLICT,
+          List.of(FolderLimitExceededException.class),
+          GONE,
+          List.of(UploadedFileDeletedException.class),
+          UNPROCESSABLE_CONTENT,
+          List.of(InvalidUrlException.class, QuizCountNotAllowedException.class),
+          INTERNAL_SERVER_ERROR,
+          List.of(
               AiServerCommunicationException.class,
-              new ErrorSpec(INTERNAL_SERVER_ERROR, "AI_SERVER_COMMUNICATION_ERROR")),
-          entry(
-              ConvertFailedException.class, new ErrorSpec(INTERNAL_SERVER_ERROR, "CONVERT_FAILED")),
-          entry(FailConvertException.class, new ErrorSpec(INTERNAL_SERVER_ERROR, "FAIL_CONVERT")),
-          entry(
+              ConvertFailedException.class,
+              FailConvertException.class,
               FileUploadFailedException.class,
-              new ErrorSpec(INTERNAL_SERVER_ERROR, "FILE_UPLOAD_FAILED")),
-          entry(ServerErrorException.class, new ErrorSpec(INTERNAL_SERVER_ERROR, "DEFAULT_ERROR")),
-          entry(
-              TokenGenerationFailedException.class,
-              new ErrorSpec(INTERNAL_SERVER_ERROR, "TOKEN_GENERATION_FAILED")));
-
-  private record ErrorSpec(HttpStatus status, String code) {}
+              ServerErrorException.class,
+              TokenGenerationFailedException.class));
 
   @ExceptionHandler(NoResourceFoundException.class)
   public ResponseEntity<Void> handleNoResourceFoundException(NoResourceFoundException e) {
@@ -138,14 +119,21 @@ public class GlobalExceptionHandler {
   /** 업무 예외는 표대로 답한다. 표에 없는 예외는 문구를 내보내지 않고 서버 오류로 답한다. */
   @ExceptionHandler(RuntimeException.class)
   public ResponseEntity<CustomErrorResponse> handleRuntimeException(RuntimeException exception) {
-    ErrorSpec spec = ERRORS.get(exception.getClass());
-    if (spec == null) {
+    HttpStatus status = statusOf(exception);
+    if (status == null) {
       return handleUnexpectedException(exception);
     }
-    logBusinessException(spec.status(), exception);
+    logBusinessException(status, exception);
 
-    return ResponseEntity.status(spec.status())
-        .body(new CustomErrorResponse(spec.code(), exception.getMessage()));
+    return ResponseEntity.status(status).body(new CustomErrorResponse(exception.getMessage()));
+  }
+
+  private static HttpStatus statusOf(RuntimeException exception) {
+    return EXCEPTIONS.entrySet().stream()
+        .filter(entry -> entry.getValue().contains(exception.getClass()))
+        .map(Map.Entry::getKey)
+        .findFirst()
+        .orElse(null);
   }
 
   private void logBusinessException(HttpStatus status, RuntimeException exception) {

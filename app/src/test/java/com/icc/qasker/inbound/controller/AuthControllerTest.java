@@ -13,8 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.icc.qasker.config.properties.JwtProperties;
 import com.icc.qasker.config.properties.QAskerProperties;
-import com.icc.qasker.domain.auth.application.AccessTokenHandler;
-import com.icc.qasker.domain.auth.application.LogoutService;
+import com.icc.qasker.domain.auth.application.AccessTokenService;
 import com.icc.qasker.domain.auth.application.TokenRotationService;
 import com.icc.qasker.domain.auth.usecase.IssueRefreshTokenUseCase;
 import com.icc.qasker.domain.auth.usecase.LogoutUseCase;
@@ -27,6 +26,7 @@ import com.icc.qasker.util.RefreshTokenUtil;
 import com.icc.qasker.util.RefreshTokenUtil.RotateResult;
 import jakarta.servlet.http.Cookie;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,21 +43,21 @@ class AuthControllerTest {
   private static final long REFRESH_EXPIRATION_SECOND = 1_209_600;
 
   private RefreshTokenUtil refreshTokenUtil;
-  private AccessTokenHandler accessTokenHandler;
+  private AccessTokenService accessTokenService;
   private OAuth2LoginSuccessHandler loginSuccessHandler;
   private MockMvc mockMvc;
 
   @BeforeEach
   void setUp() {
     refreshTokenUtil = mock(RefreshTokenUtil.class);
-    accessTokenHandler = mock(AccessTokenHandler.class);
+    accessTokenService = mock(AccessTokenService.class);
     JwtProperties jwtProperties = mock(JwtProperties.class);
     when(jwtProperties.getRefreshExpirationSecond()).thenReturn(REFRESH_EXPIRATION_SECOND);
     QAskerProperties qAskerProperties = mock(QAskerProperties.class);
     when(qAskerProperties.getFrontendDeployUrl()).thenReturn("https://front.test");
 
     TokenRotationService tokenRotationService =
-        new TokenRotationService(refreshTokenUtil, accessTokenHandler);
+        new TokenRotationService(refreshTokenUtil, accessTokenService);
     RefreshTokenCookie refreshTokenCookie = new RefreshTokenCookie(jwtProperties);
     loginSuccessHandler =
         new OAuth2LoginSuccessHandler(
@@ -68,7 +68,7 @@ class AuthControllerTest {
         MockMvcBuilders.standaloneSetup(
                 new AuthController(
                     new RefreshTokenUseCase(tokenRotationService),
-                    new LogoutUseCase(new LogoutService(refreshTokenUtil)),
+                    new LogoutUseCase(tokenRotationService),
                     refreshTokenCookie))
             .build();
   }
@@ -78,7 +78,7 @@ class AuthControllerTest {
   void refreshRotatesTokens() throws Exception {
     when(refreshTokenUtil.validateAndRotate("old-rt"))
         .thenReturn(new RotateResult("user-1", "new-rt"));
-    when(accessTokenHandler.validateAndGenerate("user-1")).thenReturn("new-at");
+    when(accessTokenService.issue("user-1")).thenReturn(Optional.of("new-at"));
 
     var response =
         mockMvc

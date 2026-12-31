@@ -1,15 +1,12 @@
 package com.icc.qasker.domain.ai.application.realblank;
 
 import com.icc.qasker.domain.ai.application.ChunkedQuizGenerator;
-import com.icc.qasker.domain.ai.application.GenerationRequestToAI;
-import com.icc.qasker.domain.ai.application.QuizTypeOrchestrator;
 import com.icc.qasker.domain.ai.application.QuizTypeSpec;
 import com.icc.qasker.domain.ai.application.i18n.GuideLines;
 import com.icc.qasker.domain.ai.application.realblank.prompt.RealBlankGuideLine;
 import com.icc.qasker.domain.ai.application.realblank.prompt.RealBlankRequestPrompt;
 import com.icc.qasker.domain.ai.model.AIProblem;
 import com.icc.qasker.domain.common.model.QuizType;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,19 +16,11 @@ import org.springframework.stereotype.Component;
  * <p>생성 엔진은 {@link ChunkedQuizGenerator} 하나를 공유하고, 이 클래스는 이 유형의 차이만 정의한다.
  */
 @Component
-@RequiredArgsConstructor
-public class RealBlankQuizOrchestrator implements QuizTypeOrchestrator, QuizTypeSpec {
-
-  private final ChunkedQuizGenerator generator;
+public class RealBlankQuizOrchestrator implements QuizTypeSpec {
 
   @Override
   public QuizType getSupportedType() {
     return QuizType.REAL_BLANK;
-  }
-
-  @Override
-  public void generateQuiz(GenerationRequestToAI request) {
-    generator.generate(request, this);
   }
 
   @Override
