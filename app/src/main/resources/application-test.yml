@@ -18,9 +18,6 @@ oci:
     image-bucket-name: ci-dummy
 
 spring:
-  cache:
-    type: simple
-
   datasource:
     url: jdbc:h2:mem:test;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER
     driver-class-name: org.h2.Driver

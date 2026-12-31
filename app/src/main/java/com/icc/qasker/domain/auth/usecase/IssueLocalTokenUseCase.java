@@ -1,0 +1,26 @@
+package com.icc.qasker.domain.auth.usecase;
+
+import com.icc.qasker.domain.auth.application.AccessTokenService;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+
+/** 로컬 전용 JWT 발급 유스케이스. {@code local} 프로파일에서만 빈으로 등록된다. */
+@Component
+@Profile("local")
+@RequiredArgsConstructor
+public class IssueLocalTokenUseCase {
+
+  private final AccessTokenService accessTokenService;
+
+  /** 기존 User의 액세스 토큰을 발급한다. */
+  public Output invoke(Input input) {
+    return new Output(accessTokenService.issue(input.userId()));
+  }
+
+  public record Input(String userId) {}
+
+  /** 사용자가 없으면 accessToken 은 비어 있다. */
+  public record Output(Optional<String> accessToken) {}
+}

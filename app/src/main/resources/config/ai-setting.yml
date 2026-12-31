@@ -52,8 +52,6 @@ q-asker:
     fast-serve-count: ${FAST_SERVE_COUNT:3}
     # 생성 게이트(Pass 1) 검증 on/off. false 면 전 문항을 검증 없이 즉시 저장·전송한다(검증 캐시·재생성도 생략).
     quality-gate-enabled: ${QUALITY_GATE_ENABLED:false}
-    multiple:
-      chunk-mode: 1  # 1: 단일 호출, 2: 멀티턴 순차 (A→B→C 중복방지), 3: 패턴별 병렬 (A/B/C)
     essay:
       grading-model: gemini-3.5-flash-lite
       # 채점 모델 토큰 단가 (USD per 1M tokens)

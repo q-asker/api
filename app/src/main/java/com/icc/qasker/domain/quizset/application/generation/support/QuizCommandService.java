@@ -1,0 +1,74 @@
+package com.icc.qasker.domain.quizset.application.generation.support;
+
+import com.icc.qasker.domain.common.model.QuizType;
+import com.icc.qasker.domain.quizset.exception.ProblemSetNotFoundException;
+import com.icc.qasker.domain.quizset.model.GenerationFailure;
+import com.icc.qasker.domain.quizset.model.GenerationStatus;
+import com.icc.qasker.domain.quizset.model.Problem;
+import com.icc.qasker.domain.quizset.model.ProblemSet;
+import com.icc.qasker.domain.quizset.model.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
+import com.icc.qasker.domain.quizset.repository.ProblemRepository;
+import com.icc.qasker.domain.quizset.repository.ProblemSetRepository;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@AllArgsConstructor
+@Transactional
+public class QuizCommandService {
+
+  private final ProblemSetRepository problemSetRepository;
+  private final ProblemRepository problemRepository;
+
+  public ProblemSet initProblemSet(
+      String userId,
+      String sessionId,
+      String title,
+      Integer totalQuizCount,
+      QuizType quizType,
+      String uploadUrl,
+      String customInstruction,
+      List<Integer> pageNumbers,
+      String language) {
+    ProblemSet problemSet =
+        ProblemSet.builder()
+            .sessionId(sessionId)
+            .title(title)
+            .userId(userId)
+            .totalQuizCount(totalQuizCount)
+            .quizType(quizType)
+            .fileUrl(uploadUrl)
+            .customInstruction(customInstruction)
+            .pageNumbers(pageNumbers)
+            .language(language)
+            .build();
+    return problemSetRepository.save(problemSet);
+  }
+
+  public void updateStatus(Long problemSetId, GenerationStatus status) {
+    ProblemSet problemSet =
+        problemSetRepository
+            .findById(problemSetId)
+            .orElseThrow(() -> new ProblemSetNotFoundException());
+    problemSet.updateStatus(status);
+  }
+
+  public void markFailed(Long problemSetId, GenerationFailure reason) {
+    ProblemSet problemSet =
+        problemSetRepository
+            .findById(problemSetId)
+            .orElseThrow(() -> new ProblemSetNotFoundException());
+    problemSet.failGeneration(reason);
+  }
+
+  public List<Problem> saveBatch(List<QuizGeneratedFromAI> generatedProblems, Long problemSetId) {
+    ProblemSet problemSet = problemSetRepository.getReferenceById(problemSetId);
+
+    List<Problem> problems =
+        generatedProblems.stream().map(quiz -> Problem.of(quiz, problemSet)).toList();
+
+    return problemRepository.saveAll(problems);
+  }
+}

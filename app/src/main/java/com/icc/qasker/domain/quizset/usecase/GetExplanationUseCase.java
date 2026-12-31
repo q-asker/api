@@ -1,0 +1,61 @@
+package com.icc.qasker.domain.quizset.usecase;
+
+import com.icc.qasker.domain.quizset.application.query.ProblemSetService;
+import com.icc.qasker.domain.quizset.exception.ProblemNotFoundException;
+import com.icc.qasker.domain.quizset.model.GenerationStatus;
+import com.icc.qasker.domain.quizset.model.Problem;
+import com.icc.qasker.domain.quizset.model.ProblemSet;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 문제 세트 해설을 조회한다. */
+@Component
+@RequiredArgsConstructor
+public class GetExplanationUseCase {
+
+  private final ProblemSetService problemSetService;
+
+  @Transactional(readOnly = true)
+  public Output invoke(Input input) {
+    List<Problem> problems = problemSetService.findProblemsWithExplanation(input.problemSetId());
+    ProblemSet problemSet = problemSetService.getProblemSet(input.problemSetId());
+    if (problems.isEmpty()) {
+      throw new ProblemNotFoundException();
+    }
+
+    GenerationStatus status = problemSet.getGenerationStatus();
+    List<ProblemExplanation> results =
+        problems.stream().map(problem -> toProblemExplanation(problem, status)).toList();
+
+    return new Output(results, problemSet.getFileUrl(), status);
+  }
+
+  /**
+   * FE 하위호환: 현행 FE는 explanation null 분기가 없어(키 존재 기준) 치환 문자열을 유지한다. 치환 문구는 세트 상태에 따라 다르다 — 생성이
+   * 종결(COMPLETED·FAILED)됐는데도 해설이 없으면 영구 부재이므로 "해설 없음", 아직 진행 중(GENERATING)이면 곧 생성되므로 "해설 준비 중" 안내.
+   */
+  private ProblemExplanation toProblemExplanation(Problem problem, GenerationStatus status) {
+    String explanation = problem.getExplanationContent();
+    if (explanation == null) {
+      explanation =
+          (status == GenerationStatus.COMPLETED || status == GenerationStatus.FAILED)
+              ? "해설 없음"
+              : "해설 준비 중입니다. 잠시 후 기다려 주세요.";
+    }
+    return new ProblemExplanation(
+        problem.getId().getNumber(), explanation, problem.getReferencedPages());
+  }
+
+  public record Input(long problemSetId) {}
+
+  /**
+   * 세트 전체 해설. 아직 진행 중(GENERATING)인데 해설이 없는 문항은 "해설 준비 중"으로, 생성이 종결(COMPLETED·FAILED)됐는데도 해설이 없는 문항은
+   * "해설 없음"으로 표기된다.
+   */
+  public record Output(
+      List<ProblemExplanation> results, String fileUrl, GenerationStatus generationStatus) {}
+
+  public record ProblemExplanation(int number, String explanation, List<Integer> referencedPages) {}
+}
