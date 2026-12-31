@@ -1,4 +1,4 @@
-package com.icc.qasker.inbound;
+package com.icc.qasker.inbound.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

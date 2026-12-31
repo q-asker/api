@@ -1,4 +1,4 @@
-package com.icc.qasker.inbound;
+package com.icc.qasker.inbound.controller;
 
 import com.icc.qasker.domain.quizset.usecase.GetExplanationUseCase;
 import com.icc.qasker.inbound.annotation.RateLimit;

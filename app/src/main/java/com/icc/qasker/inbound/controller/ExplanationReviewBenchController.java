@@ -1,4 +1,4 @@
-package com.icc.qasker.inbound;
+package com.icc.qasker.inbound.controller;
 
 import com.icc.qasker.domain.quizset.usecase.CleanupBenchUseCase;
 import com.icc.qasker.domain.quizset.usecase.GetBenchModeUseCase;
