@@ -43,9 +43,9 @@ class ProblemSetServiceTest {
   void changes_title_when_owner_matches() {
     when(problemSetRepository.findById(1L)).thenReturn(Optional.of(setOwnedBy("user-1")));
 
-    String title = service.changeProblemSetTitle("user-1", 1L, "new");
+    ProblemSet changed = service.changeProblemSetTitle("user-1", 1L, "new");
 
-    assertThat(title).isEqualTo("new");
+    assertThat(changed.getTitle()).isEqualTo("new");
   }
 
   @Test

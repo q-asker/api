@@ -22,7 +22,7 @@ public class QuizCommandService {
   private final ProblemSetRepository problemSetRepository;
   private final ProblemRepository problemRepository;
 
-  public Long initProblemSet(
+  public ProblemSet initProblemSet(
       String userId,
       String sessionId,
       String title,
@@ -44,8 +44,7 @@ public class QuizCommandService {
             .pageNumbers(pageNumbers)
             .language(language)
             .build();
-    ProblemSet saved = problemSetRepository.save(problemSet);
-    return saved.getId();
+    return problemSetRepository.save(problemSet);
   }
 
   public void updateStatus(Long problemSetId, GenerationStatus status) {
@@ -64,13 +63,12 @@ public class QuizCommandService {
     problemSet.failGeneration(reason);
   }
 
-  public List<Integer> saveBatch(List<QuizGeneratedFromAI> generatedProblems, Long problemSetId) {
+  public List<Problem> saveBatch(List<QuizGeneratedFromAI> generatedProblems, Long problemSetId) {
     ProblemSet problemSet = problemSetRepository.getReferenceById(problemSetId);
 
     List<Problem> problems =
         generatedProblems.stream().map(quiz -> Problem.of(quiz, problemSet)).toList();
 
-    List<Problem> savedProblems = problemRepository.saveAll(problems);
-    return savedProblems.stream().map(problem -> problem.getId().getNumber()).toList();
+    return problemRepository.saveAll(problems);
   }
 }

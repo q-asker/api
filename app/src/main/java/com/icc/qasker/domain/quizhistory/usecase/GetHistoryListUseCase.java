@@ -3,6 +3,7 @@ package com.icc.qasker.domain.quizhistory.usecase;
 import com.icc.qasker.domain.common.model.QuizType;
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryQueryService;
 import com.icc.qasker.domain.quizhistory.model.HistoryScope;
+import com.icc.qasker.domain.quizhistory.model.QuizFolder;
 import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import com.icc.qasker.domain.quizset.dto.ProblemSetSummary;
 import com.icc.qasker.domain.quizset.model.ProblemSetOrigin;
@@ -43,14 +44,14 @@ public class GetHistoryListUseCase {
     Map<Long, ProblemSetSummary> problemSetMap =
         quizHistoryQueryService.findProblemSets(problemSetIds);
 
-    // 미분류 기록은 폴더명 조회 대상 아님
+    // 미분류 기록은 폴더 조회 대상 아님
     List<Long> folderIds =
         histories.stream()
             .map(QuizHistory::getFolderId)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
-    Map<Long, String> folderNameMap = quizHistoryQueryService.findFolderNames(folderIds);
+    Map<Long, QuizFolder> folderMap = quizHistoryQueryService.findFolders(folderIds);
 
     List<HistorySummary> content =
         histories.stream()
@@ -60,11 +61,9 @@ public class GetHistoryListUseCase {
                   if (problemSet == null) {
                     return null;
                   }
-                  String folderName =
-                      history.getFolderId() == null
-                          ? null
-                          : folderNameMap.get(history.getFolderId());
-                  return toSummary(history, problemSet, folderName);
+                  QuizFolder folder =
+                      history.getFolderId() == null ? null : folderMap.get(history.getFolderId());
+                  return toSummary(history, problemSet, folder == null ? null : folder.getName());
                 })
             .filter(Objects::nonNull)
             .toList();

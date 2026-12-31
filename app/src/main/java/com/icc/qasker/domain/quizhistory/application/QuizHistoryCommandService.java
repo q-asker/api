@@ -24,7 +24,7 @@ public class QuizHistoryCommandService {
   private final ProblemSetReadService problemSetReadService;
   private final QuizHistoryQueryService quizHistoryQueryService;
 
-  public Long initHistory(String userId, long problemSetId, String title) {
+  public QuizHistory initHistory(String userId, long problemSetId, String title) {
     QuizHistory quizHistory =
         QuizHistory.builder().userId(userId).problemSetId(problemSetId).title(title).build();
 
@@ -36,17 +36,17 @@ public class QuizHistoryCommandService {
               .findByUserIdAndProblemSetId(userId, problemSetId)
               .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
     }
-    return quizHistory.getId();
+    return quizHistory;
   }
 
-  public Long saveHistory(String userId, SaveHistoryCommand command) {
+  public QuizHistory saveHistory(String userId, SaveHistoryCommand command) {
     Long problemSetId = command.problemSetId();
     int score = resolveScore(userId, problemSetId, command);
 
     QuizHistory history = findOrCreateHistory(userId, problemSetId, command.title());
     history.completeQuiz(command.answers(), score, command.totalTime());
     quizHistoryRepository.save(history);
-    return history.getId();
+    return history;
   }
 
   /**

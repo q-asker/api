@@ -27,6 +27,7 @@ import com.icc.qasker.domain.quizmake.model.GenerationProgress;
 import com.icc.qasker.domain.quizset.application.generation.support.QuizCommandService;
 import com.icc.qasker.domain.quizset.dto.ProblemSetGeneratedEvent.QuizGeneratedFromAI;
 import com.icc.qasker.domain.quizset.model.GenerationStatus;
+import com.icc.qasker.domain.quizset.model.ProblemSet;
 import com.icc.qasker.outbound.gemini.AIServerAdapter;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -53,7 +54,7 @@ class GenerationCommandServiceTest {
 
     when(quizCommandService.initProblemSet(
             any(), any(), any(), anyInt(), any(), any(), any(), any(), any()))
-        .thenReturn(1L);
+        .thenReturn(ProblemSet.builder().id(1L).build());
 
     service =
         new GenerationCommandService(
@@ -281,12 +282,7 @@ class GenerationCommandServiceTest {
 
   /** streamRequest 호출 시 consumer에 deliverCount건의 문제를 순차 저장하도록 스텁한다(배치 인터리빙 Phase 1). */
   private void stubSink(int deliverCount) {
-    when(quizCommandService.saveBatch(anyList(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              List<QuizGeneratedFromAI> quizzes = invocation.getArgument(0);
-              return quizzes.stream().map(QuizGeneratedFromAI::getNumber).toList();
-            });
+    when(quizCommandService.saveBatch(anyList(), eq(1L))).thenReturn(List.of());
     doAnswer(
             invocation -> {
               GenerationRequestToAI req = invocation.getArgument(0);

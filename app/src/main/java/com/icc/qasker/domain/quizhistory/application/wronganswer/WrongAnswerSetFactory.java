@@ -46,8 +46,10 @@ public class WrongAnswerSetFactory {
       Instant now) {
     String title = title(quizType, now);
     Long problemSetId =
-        creationService.create(
-            new WrongAnswerSetCreation(userId, sessionId, title, quizType, folderId, sources));
+        creationService
+            .create(
+                new WrongAnswerSetCreation(userId, sessionId, title, quizType, folderId, sources))
+            .getId();
     QuizHistory history = saveHistory(userId, folderId, problemSetId, title);
     return new CreatedSet(
         problemSetId, history.getId(), quizType, title, sources.size(), truncated);

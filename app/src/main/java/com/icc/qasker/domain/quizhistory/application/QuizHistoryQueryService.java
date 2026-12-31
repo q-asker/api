@@ -64,12 +64,12 @@ public class QuizHistoryQueryService {
         .collect(Collectors.toMap(ProblemSetSummary::id, Function.identity()));
   }
 
-  /** 폴더명 IN 쿼리 1번으로 일괄 조회해 id 로 찾게 한다. 조회할 폴더가 없으면 쿼리하지 않는다. */
-  public Map<Long, String> findFolderNames(List<Long> folderIds) {
+  /** 폴더 IN 쿼리 1번으로 일괄 조회해 id 로 찾게 한다. 조회할 폴더가 없으면 쿼리하지 않는다. */
+  public Map<Long, QuizFolder> findFolders(List<Long> folderIds) {
     return folderIds.isEmpty()
         ? Map.of()
         : quizFolderRepository.findAllById(folderIds).stream()
-            .collect(Collectors.toMap(QuizFolder::getId, QuizFolder::getName));
+            .collect(Collectors.toMap(QuizFolder::getId, Function.identity()));
   }
 
   /** 본인 기록만 돌려준다. 남의 기록이거나 없으면 QUIZ_HISTORY_NOT_FOUND. */

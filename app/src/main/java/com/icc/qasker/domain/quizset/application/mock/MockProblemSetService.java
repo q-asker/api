@@ -39,7 +39,7 @@ public class MockProblemSetService extends ProblemSetService {
 
   @Override
   @Transactional
-  public String changeProblemSetTitle(String userId, long problemSetId, String title) {
+  public ProblemSet changeProblemSetTitle(String userId, long problemSetId, String title) {
     ProblemSet throwaway =
         ProblemSet.builder()
             .userId(userId)
@@ -53,6 +53,6 @@ public class MockProblemSetService extends ProblemSetService {
     problemSetRepository.saveAndFlush(throwaway); // UPDATE flush → 트레이스
     // 자기정리: 롤백으로 INSERT·UPDATE 를 되돌린다(트레이스엔 남고 DB엔 안 남음).
     TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-    return title;
+    return throwaway;
   }
 }

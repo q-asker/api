@@ -108,9 +108,9 @@ class QuizHistoryCommandServiceTest {
     SaveHistoryCommand request = new SaveHistoryCommand(10L, "t", List.of(), 3, "00:01:00");
 
     // 충돌을 던지지 않고(=500 없음) 기존 행으로 흡수해 완료 처리한다.
-    Long result = service.saveHistory("u1", request);
+    QuizHistory result = service.saveHistory("u1", request);
 
-    assertThat(result).isEqualTo(7L);
+    assertThat(result.getId()).isEqualTo(7L);
     assertThat(existing.getStatus()).isEqualTo(QuizHistoryStatus.COMPLETED);
     assertThat(existing.getScore()).isEqualTo(3);
   }
@@ -125,10 +125,10 @@ class QuizHistoryCommandServiceTest {
         .thenReturn(Optional.of(existing));
     when(quizHistoryRepository.save(existing)).thenReturn(existing);
 
-    Long result =
+    QuizHistory result =
         service.saveHistory("u1", new SaveHistoryCommand(10L, "t", List.of(), 5, "00:02:00"));
 
-    assertThat(result).isEqualTo(7L);
+    assertThat(result.getId()).isEqualTo(7L);
     assertThat(existing.getStatus()).isEqualTo(QuizHistoryStatus.COMPLETED);
     assertThat(existing.getScore()).isEqualTo(5);
   }

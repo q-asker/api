@@ -1,12 +1,12 @@
 package com.icc.qasker.domain.auth.application;
 
-import com.icc.qasker.domain.auth.dto.UserInfoResponse;
 import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.repository.UserRepository;
 import com.icc.qasker.domain.common.error.CustomException;
 import com.icc.qasker.domain.common.error.ExceptionMessage;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,12 +18,10 @@ public class UserService {
 
   private final UserRepository userRepository;
 
-  public String getUserNickname(String userId) {
-    User user =
-        userRepository
-            .findById(userId)
-            .orElseThrow(() -> new CustomException(ExceptionMessage.USER_NOT_FOUND));
-    return user.getNickname();
+  public User getUser(String userId) {
+    return userRepository
+        .findById(userId)
+        .orElseThrow(() -> new CustomException(ExceptionMessage.USER_NOT_FOUND));
   }
 
   public void checkUserExists(String userId) {
@@ -41,9 +39,9 @@ public class UserService {
     user.changeNickname(nickname);
   }
 
-  public Map<String, String> getNickNames(List<String> userIds) {
-    List<UserInfoResponse> userInfoResponses = userRepository.findNicknamesByUserIds(userIds);
-    return userInfoResponses.stream()
-        .collect(Collectors.toMap(UserInfoResponse::userId, UserInfoResponse::nickname));
+  /** User IN 쿼리 1번으로 일괄 조회해 id 로 찾게 한다. */
+  public Map<String, User> findUsers(List<String> userIds) {
+    return userRepository.findAllById(userIds).stream()
+        .collect(Collectors.toMap(User::getUserId, Function.identity()));
   }
 }

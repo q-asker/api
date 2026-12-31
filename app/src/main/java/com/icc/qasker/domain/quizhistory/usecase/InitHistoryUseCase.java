@@ -1,6 +1,7 @@
 package com.icc.qasker.domain.quizhistory.usecase;
 
 import com.icc.qasker.domain.quizhistory.application.QuizHistoryCommandService;
+import com.icc.qasker.domain.quizhistory.model.QuizHistory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,8 +13,9 @@ public class InitHistoryUseCase {
   private final QuizHistoryCommandService quizHistoryCommandService;
 
   public Output invoke(Input input) {
-    return new Output(
-        quizHistoryCommandService.initHistory(input.userId(), input.problemSetId(), input.title()));
+    QuizHistory history =
+        quizHistoryCommandService.initHistory(input.userId(), input.problemSetId(), input.title());
+    return new Output(history.getId());
   }
 
   public record Input(String userId, long problemSetId, String title) {}

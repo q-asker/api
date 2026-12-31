@@ -25,7 +25,7 @@ public class GetPostUseCase {
     Board board = boardService.getPost(input.boardId());
 
     boolean isUpdateLog = board.getCategory() == BoardCategory.UPDATE_LOG;
-    String nickname = isUpdateLog ? null : userService.getUserNickname(board.getUserId());
+    String nickname = isUpdateLog ? null : userService.getUser(board.getUserId()).getNickname();
     boolean isWriter = Objects.equals(input.userId(), board.getUserId());
     List<String> replies =
         isUpdateLog ? List.of() : board.getReplies().stream().map(Reply::getContent).toList();

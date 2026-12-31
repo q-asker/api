@@ -55,16 +55,18 @@ public class MockGenerationCommandService extends GenerationCommandService {
     Long problemSetId;
     try {
       problemSetId =
-          quizCommandService.initProblemSet(
-              userId,
-              command.sessionId(),
-              command.title(),
-              command.quizCount(),
-              command.quizType(),
-              command.uploadedUrl(),
-              command.customInstruction(),
-              command.pageNumbers(),
-              command.language().name());
+          quizCommandService
+              .initProblemSet(
+                  userId,
+                  command.sessionId(),
+                  command.title(),
+                  command.quizCount(),
+                  command.quizType(),
+                  command.uploadedUrl(),
+                  command.customInstruction(),
+                  command.pageNumbers(),
+                  command.language().name())
+              .getId();
     } catch (DataIntegrityViolationException e) {
       throw new CustomException(ExceptionMessage.AI_DUPLICATED_GENERATION);
     }

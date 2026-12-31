@@ -42,12 +42,12 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
   }
 
   @Override
-  public Long initHistory(String userId, long problemSetId, String title) {
+  public QuizHistory initHistory(String userId, long problemSetId, String title) {
     return selfCleanWrite(userId, title);
   }
 
   @Override
-  public Long saveHistory(String userId, SaveHistoryCommand command) {
+  public QuizHistory saveHistory(String userId, SaveHistoryCommand command) {
     return selfCleanWrite(userId, command.title());
   }
 
@@ -76,9 +76,9 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
     selfCleanWrite(userId, "mock");
   }
 
-  /** throwaway QuizHistory를 save→delete하고 id를 돌려준다(순증 0). */
+  /** throwaway QuizHistory를 save→delete하고 돌려준다(순증 0). */
   @Transactional
-  public Long selfCleanWrite(String userId, String title) {
+  public QuizHistory selfCleanWrite(String userId, String title) {
     QuizHistory history =
         QuizHistory.builder()
             .userId(userId)
@@ -87,6 +87,6 @@ public class MockQuizHistoryCommandService extends QuizHistoryCommandService {
             .build();
     quizHistoryRepository.save(history);
     quizHistoryRepository.delete(history);
-    return history.getId();
+    return history;
   }
 }

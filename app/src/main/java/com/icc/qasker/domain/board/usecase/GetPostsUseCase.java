@@ -1,6 +1,7 @@
 package com.icc.qasker.domain.board.usecase;
 
 import com.icc.qasker.domain.auth.application.UserService;
+import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.board.application.BoardService;
 import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.model.Board;
@@ -33,12 +34,15 @@ public class GetPostsUseCase {
     }
 
     List<String> userIds = boards.stream().map(Board::getUserId).distinct().toList();
-    Map<String, String> nicknames = userService.getNickNames(userIds);
+    Map<String, User> users = userService.findUsers(userIds);
 
     List<PostSummary> posts =
         boards
             .map(
-                board -> toPost(board, nicknames.getOrDefault(board.getUserId(), UNKNOWN_USERNAME)))
+                board -> {
+                  User writer = users.get(board.getUserId());
+                  return toPost(board, writer == null ? UNKNOWN_USERNAME : writer.getNickname());
+                })
             .getContent();
 
     return toPage(boards, posts);

@@ -18,7 +18,7 @@ public class SaveHistoryUseCase {
     SaveHistoryCommand command =
         new SaveHistoryCommand(
             input.problemSetId(), input.title(), input.answers(), input.score(), input.totalTime());
-    return new Output(quizHistoryCommandService.saveHistory(input.userId(), command));
+    return new Output(quizHistoryCommandService.saveHistory(input.userId(), command).getId());
   }
 
   public record Input(

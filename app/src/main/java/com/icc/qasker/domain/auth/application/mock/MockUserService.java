@@ -1,6 +1,7 @@
 package com.icc.qasker.domain.auth.application.mock;
 
 import com.icc.qasker.domain.auth.application.UserService;
+import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.auth.repository.UserRepository;
 import java.util.List;
 import java.util.Map;
@@ -29,8 +30,8 @@ public class MockUserService extends UserService {
   }
 
   @Override
-  public String getUserNickname(String userId) {
-    return real.getUserNickname(userId);
+  public User getUser(String userId) {
+    return real.getUser(userId);
   }
 
   @Override
@@ -42,13 +43,13 @@ public class MockUserService extends UserService {
   // 상위 클래스 메서드의 @Transactional 이 상속되지 않도록 비트랜잭션을 명시한다 — 변경·원복이 별개 트랜잭션 2건이어야 한다.
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
   public void changeNickName(String userId, String nickname) {
-    String original = real.getUserNickname(userId);
+    String original = real.getUser(userId).getNickname();
     real.changeNickName(userId, nickname);
     real.changeNickName(userId, original);
   }
 
   @Override
-  public Map<String, String> getNickNames(List<String> userIds) {
-    return real.getNickNames(userIds);
+  public Map<String, User> findUsers(List<String> userIds) {
+    return real.findUsers(userIds);
   }
 }

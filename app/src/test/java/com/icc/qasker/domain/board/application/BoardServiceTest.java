@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.icc.qasker.domain.auth.application.UserService;
+import com.icc.qasker.domain.auth.model.User;
 import com.icc.qasker.domain.board.dto.BoardCategory;
 import com.icc.qasker.domain.board.model.Board;
 import com.icc.qasker.domain.board.model.BoardStatus;
@@ -72,7 +73,8 @@ class BoardServiceTest {
 
       when(boardRepository.findByCategoryOrderByCreatedAtDesc(BoardCategory.INQUIRY, pageable))
           .thenReturn(page);
-      when(userService.getNickNames(List.of("user1"))).thenReturn(Map.of("user1", "닉네임1"));
+      when(userService.findUsers(List.of("user1")))
+          .thenReturn(Map.of("user1", user("user1", "닉네임1")));
 
       GetPostsUseCase.Output result =
           new GetPostsUseCase(boardService, userService)
@@ -91,7 +93,7 @@ class BoardServiceTest {
 
       when(boardRepository.findByCategoryOrderByCreatedAtDesc(BoardCategory.INQUIRY, pageable))
           .thenReturn(page);
-      when(userService.getNickNames(any())).thenReturn(Map.of());
+      when(userService.findUsers(any())).thenReturn(Map.of());
 
       GetPostsUseCase.Output result =
           new GetPostsUseCase(boardService, userService)
@@ -109,7 +111,7 @@ class BoardServiceTest {
 
       when(boardRepository.findByCategoryOrderByCreatedAtDesc(BoardCategory.INQUIRY, pageable))
           .thenReturn(page);
-      when(userService.getNickNames(any())).thenReturn(Map.of("user1", "닉1"));
+      when(userService.findUsers(any())).thenReturn(Map.of("user1", user("user1", "닉1")));
 
       GetPostsUseCase.Output result =
           new GetPostsUseCase(boardService, userService)
@@ -168,7 +170,7 @@ class BoardServiceTest {
       board.getReplies().add(reply);
 
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
-      when(userService.getUserNickname("user1")).thenReturn("닉네임1");
+      when(userService.getUser("user1")).thenReturn(user("user1", "닉네임1"));
 
       GetPostUseCase.Output result =
           new GetPostUseCase(boardService, userService)
@@ -185,7 +187,7 @@ class BoardServiceTest {
     void inquiry_isWriter_true() {
       Board board = inquiryBoard("user1");
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
-      when(userService.getUserNickname(any())).thenReturn("닉네임");
+      when(userService.getUser(any())).thenReturn(user("user1", "닉네임"));
 
       GetPostUseCase.Output result =
           new GetPostUseCase(boardService, userService)
@@ -199,7 +201,7 @@ class BoardServiceTest {
     void inquiry_isWriter_false() {
       Board board = inquiryBoard("user1");
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
-      when(userService.getUserNickname(any())).thenReturn("닉네임");
+      when(userService.getUser(any())).thenReturn(user("user1", "닉네임"));
 
       GetPostUseCase.Output result =
           new GetPostUseCase(boardService, userService)
@@ -213,7 +215,7 @@ class BoardServiceTest {
     void inquiry_viewCountIncrement() {
       Board board = inquiryBoard("user1");
       when(boardRepository.findByIdWithReplies(1L)).thenReturn(Optional.of(board));
-      when(userService.getUserNickname(any())).thenReturn("닉네임");
+      when(userService.getUser(any())).thenReturn(user("user1", "닉네임"));
 
       GetPostUseCase.Output result =
           new GetPostUseCase(boardService, userService)
@@ -384,5 +386,9 @@ class BoardServiceTest {
 
       assertThat(board.getStatus()).isEqualTo(BoardStatus.DELETED);
     }
+  }
+
+  private static User user(String userId, String nickname) {
+    return User.builder().userId(userId).nickname(nickname).build();
   }
 }

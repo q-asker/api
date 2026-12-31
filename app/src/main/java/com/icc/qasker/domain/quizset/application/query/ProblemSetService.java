@@ -21,11 +21,11 @@ public class ProblemSetService {
         .orElseThrow(() -> new CustomException(ExceptionMessage.PROBLEM_SET_NOT_FOUND));
   }
 
-  /** 소유자 확인 후 제목을 바꾸고 바뀐 제목을 돌려준다. */
+  /** 소유자 확인 후 제목을 바꾸고 바뀐 세트를 돌려준다. */
   @Transactional
-  public String changeProblemSetTitle(String userId, long problemSetId, String title) {
+  public ProblemSet changeProblemSetTitle(String userId, long problemSetId, String title) {
     ProblemSet ps = getProblemSet(problemSetId);
     ps.changeTitle(userId, title);
-    return ps.getTitle();
+    return ps;
   }
 }

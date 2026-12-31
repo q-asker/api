@@ -83,7 +83,8 @@ class WrongAnswerSetCreationServiceTest extends JpaIntegrationTestBase {
                     "wa-key-MULTIPLE",
                     List.of(
                         new ProblemLineage(origin.getId(), 9),
-                        new ProblemLineage(origin.getId(), 4))));
+                        new ProblemLineage(origin.getId(), 4))))
+            .getId();
     flushAndClear();
 
     List<Problem> clones = problemRepository.findExplanationsBySetId(createdId);
@@ -108,7 +109,8 @@ class WrongAnswerSetCreationServiceTest extends JpaIntegrationTestBase {
 
     Long createdId =
         service()
-            .create(creation("wa-key-MULTIPLE", List.of(new ProblemLineage(origin.getId(), 1))));
+            .create(creation("wa-key-MULTIPLE", List.of(new ProblemLineage(origin.getId(), 1))))
+            .getId();
     flushAndClear();
 
     assertThat(problemRepository.findExplanationsBySetId(createdId).getFirst().getReferencedPages())
@@ -124,7 +126,8 @@ class WrongAnswerSetCreationServiceTest extends JpaIntegrationTestBase {
 
     Long createdId =
         service()
-            .create(creation("wa-key-MULTIPLE", List.of(new ProblemLineage(origin.getId(), 1))));
+            .create(creation("wa-key-MULTIPLE", List.of(new ProblemLineage(origin.getId(), 1))))
+            .getId();
     flushAndClear();
 
     ProblemSet created = problemSetRepository.findById(createdId).orElseThrow();
@@ -143,12 +146,15 @@ class WrongAnswerSetCreationServiceTest extends JpaIntegrationTestBase {
     flushAndClear();
 
     Long firstGeneration =
-        service().create(creation("wa-1-MULTIPLE", List.of(new ProblemLineage(origin.getId(), 7))));
+        service()
+            .create(creation("wa-1-MULTIPLE", List.of(new ProblemLineage(origin.getId(), 7))))
+            .getId();
     flushAndClear();
 
     Long secondGeneration =
         service()
-            .create(creation("wa-2-MULTIPLE", List.of(new ProblemLineage(firstGeneration, 1))));
+            .create(creation("wa-2-MULTIPLE", List.of(new ProblemLineage(firstGeneration, 1))))
+            .getId();
     flushAndClear();
 
     Problem second = problemRepository.findExplanationsBySetId(secondGeneration).getFirst();

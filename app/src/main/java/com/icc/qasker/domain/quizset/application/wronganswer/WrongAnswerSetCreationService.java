@@ -33,11 +33,11 @@ public class WrongAnswerSetCreationService {
   private final ProblemRepository problemRepository;
 
   /**
-   * 세트와 문항을 만들고 새 세트 id를 돌려준다. 호출자의 트랜잭션에 참여하므로, 세트·문항·호출자가 함께 남기는 것이 한 번에 커밋되거나 한 번에 사라진다.
+   * 세트와 문항을 만들고 새 세트를 돌려준다. 호출자의 트랜잭션에 참여하므로, 세트·문항·호출자가 함께 남기는 것이 한 번에 커밋되거나 한 번에 사라진다.
    *
    * @throws org.springframework.dao.DataIntegrityViolationException 같은 sessionId의 세트가 이미 있을 때
    */
-  public Long create(WrongAnswerSetCreation request) {
+  public ProblemSet create(WrongAnswerSetCreation request) {
     ProblemSet problemSet =
         problemSetRepository.save(
             ProblemSet.builder()
@@ -55,7 +55,7 @@ public class WrongAnswerSetCreationService {
                 .build());
 
     problemRepository.saveAll(cloneProblems(request.sources(), problemSet));
-    return problemSet.getId();
+    return problemSet;
   }
 
   /** 요청된 순서대로 1..N 번을 다시 매겨 복제한다. 조회는 한 번에 하고, 순서는 요청 순서를 따른다. */

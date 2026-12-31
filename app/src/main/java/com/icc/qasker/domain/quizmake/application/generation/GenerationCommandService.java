@@ -50,16 +50,18 @@ public class GenerationCommandService {
     Long problemSetId;
     try {
       problemSetId =
-          quizCommandService.initProblemSet(
-              userId,
-              command.sessionId(),
-              command.title(),
-              command.quizCount(),
-              command.quizType(),
-              command.uploadedUrl(),
-              command.customInstruction(),
-              command.pageNumbers(),
-              command.language().name());
+          quizCommandService
+              .initProblemSet(
+                  userId,
+                  command.sessionId(),
+                  command.title(),
+                  command.quizCount(),
+                  command.quizType(),
+                  command.uploadedUrl(),
+                  command.customInstruction(),
+                  command.pageNumbers(),
+                  command.language().name())
+              .getId();
     } catch (DataIntegrityViolationException e) {
       log.info("[생성 멱등] 같은 sessionId 재요청 무시 — 진행 중 생성 유지 sessionId={}", command.sessionId());
       return;
